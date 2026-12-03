@@ -1,0 +1,90 @@
+// EFDI — encabezado tipo toldo + navegación inferior.
+// Una sola acción por pantalla, botones enormes.
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { ClipboardList, House, QrCode, ReceiptText, ScanLine, Store, UserRound } from "lucide-react";
+import { TRAZO } from "./Icono";
+
+export function Header({ titulo, subtitulo, compacto }: { titulo: string; subtitulo?: string; compacto?: boolean }) {
+  // Compacto (modo caja): una sola línea de ~56 px para que el último pago,
+  // el total y los pagos recientes quepan en la pantalla sin scroll.
+  if (compacto) {
+    return (
+      <header className="flex flex-wrap items-center gap-x-3 border-b-4 border-naranja bg-melon px-5 py-3">
+        <span className="font-display text-base font-extrabold text-naranjaOscuro">EFDI</span>
+        <h1 id="titulo-pagina" tabIndex={-1} className="min-w-0 break-words text-xl font-extrabold leading-tight text-tinta">
+          {titulo}
+        </h1>
+      </header>
+    );
+  }
+  return (
+    // Franja recta tipo toldo, con un remate rosa abajo (antes: esquinas
+    // redondeadas y "EFDI" en mayúsculas espaciadas, de plantilla).
+    <header className="border-b-4 border-naranja bg-melon px-5 pb-5 pt-5">
+      <p className="font-display text-lg font-extrabold leading-none text-naranjaOscuro">EFDI</p>
+      <h1 id="titulo-pagina" tabIndex={-1} className="mt-2 text-3xl font-extrabold leading-tight text-tinta">
+        {titulo}
+      </h1>
+      {subtitulo && <p className="mt-1 text-base text-tintaSuave">{subtitulo}</p>}
+    </header>
+  );
+}
+
+/** Rutas del modo Compro: tienen su propia barra inferior. */
+export function esRutaCompro(ruta: string | null): boolean {
+  return !!ruta && (ruta.startsWith("/compro") || ruta.startsWith("/negocio") || ruta.startsWith("/carrito") || ruta.startsWith("/t/"));
+}
+
+export function BottomNav() {
+  const ruta = usePathname();
+  const compro = esRutaCompro(ruta);
+  // Dos modos, dos barras: el vendedor no ve cosas de comprador y al revés.
+  const items = compro
+    ? [
+        { href: "/compro", label: "Inicio", icono: House },
+        { href: "/compro/escanear", label: "Escanear", icono: ScanLine },
+        { href: "/compro/pedidos", label: "Pedidos", icono: ReceiptText },
+        { href: "/compro/cuenta", label: "Cuenta", icono: UserRound },
+      ]
+    : [
+        { href: "/", label: "Inicio", icono: House },
+        { href: "/mi-qr", label: "Mi QR", icono: QrCode },
+        { href: "/comerciante", label: "Pedidos", icono: Store },
+        { href: "/historial", label: "Historial", icono: ClipboardList },
+      ];
+  const esActiva = (href: string) => {
+    if (href === "/") return ruta === "/";
+    // La tienda y el carrito cuelgan de Inicio del comprador.
+    if (href === "/compro") return ruta === "/compro" || !!ruta?.startsWith("/negocio") || !!ruta?.startsWith("/carrito");
+    return !!ruta?.startsWith(href);
+  };
+  return (
+    <nav
+      aria-label={compro ? "Navegación de compras" : "Navegación principal"}
+      className="fixed bottom-0 left-0 right-0 mx-auto flex max-w-md border-t border-borde bg-white px-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] pt-1 shadow-lg"
+    >
+      {items.map((item) => {
+        // Pestaña activa: marcada con color, barra superior y aria-current
+        // (antes no se sabía en qué pantalla estabas).
+        const activa = esActiva(item.href);
+        return (
+          <Link
+            key={item.href}
+            href={item.href}
+            aria-current={activa ? "page" : undefined}
+            className={`relative flex min-h-[60px] min-w-0 flex-1 flex-col items-center justify-center break-words rounded-xl text-center text-sm font-bold ${
+              activa ? "text-naranja" : "text-tinta"
+            }`}
+          >
+            {activa && <span aria-hidden className="absolute top-0 h-1 w-10 rounded-full bg-naranja" />}
+            <item.icono aria-hidden size={26} strokeWidth={activa ? 2.5 : TRAZO} />
+            {item.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}

@@ -1,0 +1,14 @@
+# Dependencias
+node_modules/
+# Build
+.next/
+out/
+# Entorno — NUNCA subir claves
+.env
+.env.local
+.env*.local
+# Vercel
+.vercel
+# Sistema
+.DS_Store
+*.log

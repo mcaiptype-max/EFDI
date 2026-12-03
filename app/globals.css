@@ -1,0 +1,151 @@
+/* Hallmark · checked: 2026-12-02 · genre: editorial (inferred: app de cobro para puestos y tiendas) · shape: app screen
+ * floor: 0 FAIL · fixed: 34, 48, 7a, 10a, 19, 63, 67, 30a, 49b, F16, F19 · structural: printed, not rebuilt
+ * built: the project · redesign: polish · v2.0.0 */
+/* Hallmark · waive 39b · controles de 56 a 72 px con el área táctil completa · vendedores mayores cobran al sol con las manos ocupadas y necesitan botones grandes */
+/* Hallmark · dismissed 49 · las franjas de aviso de pago ocupan todo el ancho y su texto es el aviso mismo, cabe en dos líneas sin cortarse */
+/* Hallmark · waive 28b · el video de /compro/escanear es la cámara en vivo · no hay póster posible para la cámara del comprador al escanear la tienda */
+/* Hallmark · answered F3 · títulos cortos en español que a 360 px van en dos líneas; balance evita una palabra suelta */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Tokens: los colores que el CSS usa fuera de Tailwind. Deben coincidir
+   con tailwind.config.js y lib/colores.ts. */
+:root {
+  --color-accion: #be185d;
+  --color-tinta: #24180f;
+  --color-tinta-suave: #5b4636;
+  --color-placeholder: #76604f;
+  --color-seleccion: #fbd9e6;
+  --color-papel: #fffdfa; /* blanco de hoja, apenas cálido (letrero impreso) */
+  --color-anillo-dinero: #16a34a;
+}
+
+/* EFDI — base sencilla: fondo kraft, texto oscuro grande, sin sorpresas.
+   (El fondo lo pone bg-fondo en el layout; aquí ya no se repite.) */
+/* Nada se sale de lado a lado (clip, no hidden: no rompe sticky). */
+html, body { overflow-x: clip; }
+html {
+  scroll-behavior: smooth;
+}
+/* Títulos con la fuente de rótulo; el cuerpo queda en Atkinson. */
+h1, h2 { font-family: var(--font-titulo), var(--font-cuerpo), system-ui, sans-serif; letter-spacing: -0.01em; }
+/* El feedback del toque lo dan los propios botones (:active); sin el
+   recuadro azul/gris que Android pone encima. */
+button, a, summary { -webkit-tap-highlight-color: transparent; }
+input,
+select {
+  font-size: 1.125rem; /* evita zoom en iPhone al tocar un campo */
+}
+
+/* --- Modo caja (Mi QR fijo): llegada de un pago ---------------------------
+   El momento central de EFDI: "¡llegó el dinero!". La tarjeta del último
+   pago se ilumina y el monto entra con una deceleración firme. Con
+   "reducir movimiento" se quita el desplazamiento pero se conserva el
+   destello de color, que es la información (llegó algo nuevo). */
+/* Destello: un anillo verde (::after) que solo cambia de OPACIDAD, así
+   corre en el compositor y no repinta la tarjeta en un Android sencillo
+   (antes se animaban box-shadow y background-color durante 3 s). */
+.efdi-destello::after {
+  content: "";
+  position: absolute;
+  inset: -8px;
+  border: 8px solid var(--color-anillo-dinero);
+  border-radius: 2rem;
+  opacity: 0;
+  pointer-events: none;
+  animation: efdi-anillo 2400ms ease-out;
+}
+@keyframes efdi-anillo {
+  0%, 100% { opacity: 0; }
+  12% { opacity: 1; }
+  30% { opacity: 0.25; }
+  45% { opacity: 1; }
+  62% { opacity: 0.25; }
+  78% { opacity: 0.9; }
+}
+/* Franja de pago: entra desde arriba (200 ms) y sale igual de rápido. */
+@keyframes efdi-aviso-baja {
+  from { transform: translateY(-100%); }
+  to { transform: none; }
+}
+@keyframes efdi-aviso-sube {
+  from { transform: none; }
+  to { transform: translateY(-100%); }
+}
+.efdi-aviso-baja { animation: efdi-aviso-baja 200ms cubic-bezier(0.23, 1, 0.32, 1); }
+.efdi-aviso-sube { animation: efdi-aviso-sube 150ms ease-out forwards; }
+/* Si llega otro pago con la franja abierta, el texto nuevo aparece. */
+@keyframes efdi-aparece {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.efdi-aparece { animation: efdi-aparece 150ms ease-out; }
+/* El monto es la información: entra rápido y SIN desenfoque (antes
+   650 ms con blur, ilegible justo cuando el vendedor lo leía). */
+@keyframes efdi-monto-entra {
+  from { transform: translateY(8px) scale(0.96); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes efdi-fila-entra {
+  from { transform: translateY(-8px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+@keyframes efdi-latido {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+.efdi-monto-entra { animation: efdi-monto-entra 250ms cubic-bezier(0.23, 1, 0.32, 1); }
+.efdi-fila-entra { animation: efdi-fila-entra 400ms cubic-bezier(0.16, 1, 0.3, 1); }
+.efdi-latido { animation: efdi-latido 1.6s ease-in-out 4; } /* 4 latidos y se detiene (WCAG 2.2.2) */
+
+@media (prefers-reduced-motion: reduce) {
+  .efdi-monto-entra, .efdi-fila-entra { animation: none; }
+  .efdi-latido { animation: none; }
+  .efdi-aviso-baja, .efdi-aviso-sube, .efdi-aparece { animation: none; }
+  /* El anillo deja de parpadear: se queda visible un momento y ya. */
+  .efdi-destello::after { animation: efdi-aparece 150ms ease-out reverse; }
+}
+
+/* Detalles plegables sin el triángulo del navegador. */
+.efdi-plegable > summary { list-style: none; }
+.efdi-plegable > summary::-webkit-details-marker { display: none; }
+
+/* --- Letrero imprimible del QR fijo (impeccable harden) -------------------
+   "Imprimir" ya no saca la app completa: solo el letrero para el cliente.
+   En pantalla el letrero no existe (display none); al imprimir se oculta
+   todo lo demás y solo se ve él, a una hoja tamaño carta. */
+.letrero-impresion { display: none; }
+@media print {
+  @page { size: letter portrait; margin: 12mm; }
+  body { background: var(--color-papel) !important; }
+  /* display:none (no solo visibility) para que lo oculto no ocupe hojas. */
+  .no-imprimir { display: none !important; }
+  /* El layout pone la app en una columna de celular (max-w-md, fondo
+     crema, sombra): al imprimir, la hoja completa y en blanco. */
+  main { padding: 0 !important; max-width: none !important; background: var(--color-papel) !important; box-shadow: none !important; min-height: 0 !important; }
+  .letrero-impresion { display: block !important; break-inside: avoid; }
+  .letrero-impresion { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+/* Textos de ejemplo en campos: legibles (5:1), pero más claros que lo escrito. */
+input::placeholder, textarea::placeholder { color: var(--color-placeholder); opacity: 1; }
+
+/* --- Pulido (impeccable polish): superficies del navegador ---------------
+   Foco de teclado visible y del color de la marca, selección de texto en
+   rosa claro, y títulos/párrafos sin palabras sueltas en la última línea. */
+/* Sin border-radius: el contorno ya sigue la forma de cada elemento
+   (antes los botones redondos se volvían cuadrados al enfocarlos). */
+:focus-visible { outline: 3px solid var(--color-accion); outline-offset: 3px; }
+::selection { background: var(--color-seleccion); color: var(--color-tinta); }
+html { caret-color: var(--color-accion); scrollbar-color: var(--color-tinta-suave) transparent; }
+h1, h2, h3 { text-wrap: balance; }
+p, li, summary { text-wrap: pretty; }
+
+/* --- Accesibilidad (design:accessibility-review, 3.ª revisión) -----------
+   - La barra inferior fija (y la franja de aviso) no deben tapar el
+     elemento con foco al tabular (WCAG 2.4.7): margen de desplazamiento.
+   - En la franja verde, el anillo de foco naranja solo daba 2.3:1: ahí va
+     oscuro y por dentro (7.6:1). */
+html { scroll-padding-top: 96px; scroll-padding-bottom: 104px; }
+.efdi-foco-oscuro:focus-visible { outline: 3px solid var(--color-tinta); outline-offset: -6px; }

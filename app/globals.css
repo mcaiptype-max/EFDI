@@ -12,16 +12,17 @@
 /* Tokens: los colores que el CSS usa fuera de Tailwind. Deben coincidir
    con tailwind.config.js y lib/colores.ts. */
 :root {
-  --color-accion: #be185d;
-  --color-tinta: #24180f;
-  --color-tinta-suave: #5b4636;
-  --color-placeholder: #76604f;
-  --color-seleccion: #fbd9e6;
-  --color-papel: #fffdfa; /* blanco de hoja, apenas cálido (letrero impreso) */
+  --color-accion: #552583;
+  --color-tinta: #111111;
+  --color-tinta-suave: #4b4357;
+  --color-placeholder: #6b6478;
+  --color-seleccion: #fdb927;
+  --color-papel: #fffefb; /* blanco de hoja, apenas cálido (letrero impreso) */
   --color-anillo-dinero: #16a34a;
+  --color-oro: #fdb927;
 }
 
-/* EFDI — base sencilla: fondo kraft, texto oscuro grande, sin sorpresas.
+/* EFDI — base sencilla: fondo claro, texto oscuro grande, sin sorpresas.
    (El fondo lo pone bg-fondo en el layout; aquí ya no se repite.) */
 /* Nada se sale de lado a lado (clip, no hidden: no rompe sticky). */
 html, body { overflow-x: clip; }
@@ -133,10 +134,12 @@ input::placeholder, textarea::placeholder { color: var(--color-placeholder); opa
 
 /* --- Pulido (impeccable polish): superficies del navegador ---------------
    Foco de teclado visible y del color de la marca, selección de texto en
-   rosa claro, y títulos/párrafos sin palabras sueltas en la última línea. */
+   oro, y títulos/párrafos sin palabras sueltas en la última línea. */
 /* Sin border-radius: el contorno ya sigue la forma de cada elemento
    (antes los botones redondos se volvían cuadrados al enfocarlos). */
 :focus-visible { outline: 3px solid var(--color-accion); outline-offset: 3px; }
+/* Sobre la barra negra el morado no se ve (1.8:1): ahí el foco va en oro. */
+nav a:focus-visible { outline-color: var(--color-oro); outline-offset: -3px; }
 ::selection { background: var(--color-seleccion); color: var(--color-tinta); }
 html { caret-color: var(--color-accion); scrollbar-color: var(--color-tinta-suave) transparent; }
 h1, h2, h3 { text-wrap: balance; }

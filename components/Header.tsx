@@ -21,7 +21,7 @@ export function Header({ titulo, subtitulo, compacto }: { titulo: string; subtit
     );
   }
   return (
-    // Franja recta tipo toldo, con un remate rosa abajo (antes: esquinas
+    // Franja recta color oro, con un remate morado abajo (antes: esquinas
     // redondeadas y "EFDI" en mayúsculas espaciadas, de plantilla).
     <header className="border-b-4 border-naranja bg-melon px-5 pb-5 pt-5">
       <p className="font-display text-lg font-extrabold leading-none text-naranjaOscuro">EFDI</p>
@@ -64,7 +64,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label={compro ? "Navegación de compras" : "Navegación principal"}
-      className="fixed bottom-0 left-0 right-0 mx-auto flex max-w-md border-t border-borde bg-white px-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] pt-1 shadow-lg"
+      className="fixed bottom-0 left-0 right-0 mx-auto flex max-w-md bg-tinta px-1 pb-[max(0.25rem,env(safe-area-inset-bottom))] pt-1 shadow-lg"
     >
       {items.map((item) => {
         // Pestaña activa: marcada con color, barra superior y aria-current
@@ -76,10 +76,11 @@ export function BottomNav() {
             href={item.href}
             aria-current={activa ? "page" : undefined}
             className={`relative flex min-h-[60px] min-w-0 flex-1 flex-col items-center justify-center break-words rounded-xl text-center text-sm font-bold ${
-              activa ? "text-naranja" : "text-tinta"
+              activa ? "text-melon" : "text-white"
             }`}
           >
-            {activa && <span aria-hidden className="absolute top-0 h-1 w-10 rounded-full bg-naranja" />}
+            {/* Barra negra: la pestaña activa va en oro, con su marca arriba. */}
+            {activa && <span aria-hidden className="absolute top-0 h-1 w-10 rounded-full bg-melon" />}
             <item.icono aria-hidden size={26} strokeWidth={activa ? 2.5 : TRAZO} />
             {item.label}
           </Link>

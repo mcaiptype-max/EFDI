@@ -159,7 +159,7 @@ export default function NegocioPage({ params }: { params: { id: string } }) {
               <span className="block text-base">Tu pedido: {piezas} {piezas === 1 ? "pieza" : "piezas"}</span>
               <span className="block font-display text-2xl font-extrabold tabular-nums">{mxn(total)}</span>
             </span>
-            <span className="rounded-full bg-naranja px-4 py-2 text-lg font-bold">Continuar</span>
+            <span className="rounded-full bg-melon px-4 py-2 text-lg font-bold text-tinta">Continuar</span>
           </button>
         </div>
       )}

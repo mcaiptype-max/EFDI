@@ -12,3 +12,7 @@ out/
 # Sistema
 .DS_Store
 *.log
+
+# Windows / OneDrive
+desktop.ini
+Thumbs.db

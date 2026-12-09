@@ -1,164 +1,104 @@
-# EFDI — Efectivo Digital para PyMEs
+# EFDI: Efectivo Digital para PyMEs
 
-**Hackatón México 2026 · CoDi + Pey**
+**Hackatón México 2026 · CoDi + Pey · Categoría 1: Negocios que cobran y entregan**
 
-**La forma principal de cobrar (v2): tu QR fijo.** El negocio genera su QR fijo una sola vez, lo imprime y lo pega en su mostrador. El cliente lo escanea con su banco, escribe el monto que acordaron —como si pagara en efectivo— y paga. El vendedor lo ve automático en su panel, sin revisar su banco: Pey manda un webhook verificado, se guarda el pago en Supabase y aparece en vivo en la pantalla “Mi QR fijo”.
+EFDI es una app de pagos para PyMEs de Puebla y Tlaxcala hecha con CoDi y Pey. El dinero va directo de la cuenta del cliente a la CLABE del negocio; **EFDI nunca guarda dinero ni datos bancarios**.
 
-Sin catálogo, sin precios que actualizar y sin stock que se acabe en la app: el precio de la fruta se acuerda en persona, como siempre, y por eso los precios dinámicos y la manzana agotada ya no son un problema.
-
-> **Nombre:** EFDI — Efectivo Digital. En el código queda "SuperCoDi" como nombre interno (carpeta, claves de almacenamiento y comentarios).
-> **Nicho:** negocios en general, PyMEs y MiPyMEs de Puebla, Puebla y Tlaxcala.
-> **Pilotos:** Frutas y Verduras El Güero · Abarrotes Doña Mary · Ruta Puebla.
+> Nombre interno en el código: "SuperCoDi" (carpeta, claves de almacenamiento y comentarios).
+> Negocios de ejemplo en la demo: Frutas y Verduras El Güero · Abarrotes Doña Mary · Ruta Puebla.
 
 ---
 
-## Cómo funciona la v2, la principal: QR fijo
+## Dos modos en la misma app
 
-1. **El negocio genera su QR fijo una vez** en **Mi QR fijo** (`/mi-qr`): la app llama a Pey con `amount: 0` (monto libre), concepto “Pago en mostrador” y `expiration: 0` (**QR permanente, no vence**; según la documentación de Pey). El QR se guarda en el celular y en Supabase (tabla `qr_fijo`).
-2. **Lo imprime o lo descarga** y lo pega en el mostrador.
-3. **El cliente escanea con su banco**, escribe el monto acordado y confirma. No necesita tener EFDI instalada, solo su app bancaria.
-4. **El vendedor lo ve al instante** en “Mi QR fijo”: monto, hora y folio/transacción de cada pago, con el total cobrado hoy. Pey avisa por webhook verificado (`codi.qr.payment_received`) y el servidor crea **un pago nuevo por cada cobro** que llega a ese QR, así que dos clientes que pagan lo mismo al mismo tiempo se distinguen por la hora y por la confirmación que el cliente enseña en su banco.
-5. El dinero va directo de la cuenta del cliente a la CLABE del negocio, sin comisión y sin que EFDI guarde dinero.
+Al abrir EFDI se elige **Vendo** o **Compro**. Cada modo tiene su inicio y su barra inferior, y se puede cambiar cuando sea.
 
-## La v1 como extra opcional: pedidos en la app
+| | **Vendo** (negocio) | **Compro** (cliente) |
+|---|---|---|
+| Forma principal | **QR del mostrador**: se imprime una vez, el cliente lo escanea con **su banco** y escribe el monto acordado, como si pagara en efectivo | **Escanear el QR de la tienda** con la cámara de EFDI, pedir y pagar |
+| Cómo se paga | El cliente no necesita EFDI, solo su app bancaria | **Cobro por mensaje**: la solicitud CoDi llega a la app del banco del comprador, en su mismo celular, y él la aprueba ahí |
+| Qué ve | Cada pago en grande al instante (sonido, vibración, total del día) | Seguimiento en vivo: Pagado → Preparando → Listo / En camino → Entregado |
+| Extras | Cobrar monto exacto (QR dinámico), pedidos de la app, QR de la tienda imprimible | Pagar un monto acordado en el puesto, Mis pedidos, Mi cuenta para pagar (solo nombre y celular) |
 
-Si un negocio sí quiere catálogo y pedidos por app, queda la v1 (QR dinámico): el cliente pide en Frutas, Abarrotes o Ruta Puebla, la app calcula el total y genera un QR único con ese monto ya adentro; el cliente solo confirma en su banco, sin escribir el monto. Es la segunda opción en la Home, bajo “Pedidos en la app (opcional)”.
+### Vendo: el QR del mostrador
+1. El negocio crea su QR en **Mi QR del mostrador** (`/mi-qr`). La app llama a Pey con `amount: 0` (el cliente escribe el monto) y `expiration: 0` (sin vencimiento según la documentación de Pey; **falta probarlo con una cuenta real**).
+2. Imprime el letrero (1 hoja carta) y lo pega en el mostrador.
+3. El cliente escanea con su banco, escribe el monto y confirma.
+4. Pey avisa por webhook verificado (`codi.qr.payment_received`) y el pago aparece en grande: monto, "Pago N de hoy", hora con segundos y total cobrado hoy. Cada pago al mismo QR se guarda por separado, así que dos pagos iguales se distinguen.
 
----
+Sin catálogo ni precios que actualizar: el precio de la fruta se acuerda en persona, como siempre.
 
+### Compro: pedir y pagar desde el celular
+1. El comprador escanea el **QR de la tienda** (una liga `/t/<negocio>`, distinta del QR de cobro) con la cámara de EFDI o con la cámara normal.
+2. Arma su pedido (recoger o a domicilio) o usa **Pagar un monto** si ya acordó el precio.
+3. Toca **Pagar**: EFDI pide a Pey un cobro por mensaje (`POST /codi/pn`) a su celular de 10 dígitos.
+4. Aprueba la solicitud en la app de su banco. La pantalla cambia sola y el pedido aparece en el panel del negocio.
 
-## Qué ya funciona (modo DEMO, sin cuenta)
-
-Sin poner ninguna clave, la app ya corre completa en modo simulado:
-
-1. **Mi QR fijo (v2, principal)** — genera una vez tu QR con monto libre, imprímelo o descárgalo, y mira en vivo cada pago que llega: monto, hora y folio.
-2. **Home** — “Mi QR fijo” es lo primero y más grande; luego Cobrar (QR dinámico), Escanear, Enviar y Dividir, y los pedidos en la app como opción secundaria.
-3. **Cobrar (v1, dinámico)** — el comerciante escribe monto + concepto y genera su QR.
-4. **Catálogo + carrito (v1, opcional)** — elige productos por kilo/pieza, suma el total y paga con CoDi.
-5. **Pantalla de pago** — QR + espera + botón **“Simular pago recibido”** → pantalla verde **¡PAGADO!** con folio.
-6. **Panel del comerciante** — ventas del día y pedidos en vivo: pagado → en preparación → listo → entregado.
-7. **Dividir cuenta** — crea una cuenta entre varias personas, barra de progreso en vivo.
-8. **Historial** — pagos con folio, negocio, monto y estado.
-
-Todo mobile-first, en español, con botones enormes y una sola acción por pantalla.
-Diseño melón suave: fondo `#FFF8F1`, melón `#FFB88C`, naranja `#FF8A4C`, texto `#2B2118`.
+**Por qué así:** un pago CoDi solo se aprueba dentro de la app del banco, y nadie puede escanear su propia pantalla. El cobro por mensaje resuelve las dos cosas sin que EFDI toque el dinero. Si la cámara de EFDI lee un QR de cobro CoDi, le explica al comprador que lo pague desde su banco.
 
 ---
 
-## Cómo crear tu cuenta Pey (paso a paso)
+## Qué funciona hoy
 
-Haz esto **hoy**, porque la activación con Banxico tarda ~5 días hábiles.
+Sin ninguna clave, la app corre completa en **modo de prueba**: los pagos simulados se marcan en amarillo como "Prueba: no es dinero real".
 
-1. Entra a **portal.pey.mx** y crea tu cuenta (correo + contraseña).
-2. **Agrega una cuenta de pago:** ve a Cuentas de pago → Agregar → elige tu banco y escribe tu **CLABE** (18 dígitos). Es la cuenta donde cae el dinero de tus ventas.
-3. **Espera la activación:** Pey registra tu cuenta con Banxico. Tarda hasta **5 días hábiles**. Mientras tanto, Pey te da una **cuenta de prueba** que se activa de inmediato: úsala para probar.
-4. **Crea tu API key:** en el portal ve a **Developers → Crear API Key**. Cópiala, solo se muestra una vez.
-5. **Crea el webhook:** en la misma sección de Developers, registra la URL de tu app en Vercel:
-   `https://tu-app.vercel.app/api/webhooks/pey`
-   Copia el **secreto del webhook** que te muestra.
-6. En tu archivo `.env.local` pon:
-   ```
-   PEY_API_KEY=tu_api_key_aqui
-   PEY_WEBHOOK_SECRET=tu_secreto_aqui
-   NEXT_PUBLIC_APP_URL=https://tu-app.vercel.app
-   ```
-
-> Sin `PEY_API_KEY` la app sigue funcionando en **modo DEMO** (QR simulado).
-> Con la key, el mismo botón genera un **QR CoDi real**.
+- [x] Modo Vendo: QR del mostrador, letrero imprimible, pagos en vivo, cobrar monto exacto, panel de pedidos, QR de la tienda
+- [x] Modo Compro: cámara (lector del navegador + `jsqr` de respaldo), tienda, pedido, cobro por mensaje, seguimiento, Mis pedidos, Mi cuenta
+- [x] Webhook de Pey con firma verificada (Standard Webhooks, HMAC-SHA256) e idempotencia
+- [x] Supabase opcional: sin él, todo funciona con los datos del celular
+- [x] Accesible (WCAG 2.1 AA, revisado con axe), funciona a 320 px y con letra al 200 %
+- [ ] **Sin probar con dinero real:** QR del mostrador con `amount: 0` y `expiration: 0`, cobro por mensaje, y el tipo de webhook que manda Pey al pagarse un cobro por mensaje (no aparece en la documentación; el pago se busca por `transactionId`)
 
 ---
 
-## Cómo correrlo en tu computadora
+## Variables de entorno
 
-```bash
-cd super-codi
-cp .env.example .env.local   # y llena tus claves (o déjalo vacío para DEMO)
-npm install
-npm run dev
-```
+Copia `.env.example` a `.env.local` (en tu computadora) o pégalas en **Vercel → Settings → Environment Variables**. Sin ellas, la app corre en modo de prueba.
 
-Abre **http://localhost:3000** en tu celular (misma Wi-Fi) o en el navegador en modo móvil.
-Para producción: `npm run build` y luego `npm start`.
+| Variable | Para qué |
+|---|---|
+| `PEY_API_KEY` | Crear cobros reales en Pey |
+| `PEY_WEBHOOK_SECRET` | Verificar que el aviso de pago viene de Pey (`whsec_...`) |
+| `NEXT_PUBLIC_SUPABASE_URL` | Base de datos (opcional) |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Base de datos (opcional) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Base de datos, solo servidor (opcional) |
+| `NEXT_PUBLIC_APP_URL` | La liga de tu app en Vercel |
 
-**Supabase (opcional):** si no lo configuras, la app usa datos locales (localStorage).
-Para activarlo: crea un proyecto en Supabase → SQL Editor → pega `supabase/schema.sql` →
-llena `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_ANON_KEY` en `.env.local`.
-
----
-
-## Cómo probar el pago real de $1
-
-### Con el QR fijo (v2, la prueba principal)
-1. Pon tu `PEY_API_KEY` real en `.env.local` y reinicia `npm run dev`.
-2. En la app, entra a **Mi QR fijo** y genera tu QR (monto libre).
-3. Escanea el QR con la app de **tu banco** → Pagar con CoDi → escribe **$1.00 MXN** (o $0.01, el mínimo que recomienda Pey) y autoriza.
-4. En segundos debe llegar el webhook de Pey y el pago debe aparecer en la lista de **“Pagos recibidos en vivo”** de Mi QR fijo, con su monto, hora y folio.
-5. Si Pey rechaza el QR, genera uno nuevo desde la misma pantalla y revisa el error que muestra.
-
-### Con un pedido / QR dinámico (v1)
-1. En la app, entra a **Frutas El Güero** y agrega **1 producto barato** o usa **Cobrar → $1.00 → “Prueba $1”**.
-2. Escanea el QR con la app de **tu banco** → Pagar con CoDi → autoriza $1.00 MXN.
-3. En segundos debe llegar el webhook de Pey y la pantalla debe cambiar a **¡PAGADO!** en verde.
-4. Revisa el folio en **Historial** y que el pedido aparezca en **Mi negocio**.
-
-Si el QR dinámico expira (10 min), genera uno nuevo. Si el webhook no llega, revisa en Vercel → Logs que la URL `/api/webhooks/pey` haya recibido la llamada.
+> **Nunca** subas `.env.local` a GitHub: ya está en `.gitignore`.
 
 ---
 
-## Qué se programó en lo crítico (pago real sincronizado)
+## Cuenta de Pey (fuente: docs.pey.mx)
 
-Lo que antes era solo DEMO en `localStorage` ahora es pago real entre 2 celulares:
+1. Crea tu perfil en **portal.pey.mx**.
+2. **Finanzas** → agrega una cuenta de pago tipo **codi** con tu CLABE. El alta con Banxico tarda unos **5 días hábiles**.
+3. **Desarrollador** → **Crear API Key** y vincúlala a la cuenta `codi`.
+4. En esa misma key registra el webhook: `https://tu-app.vercel.app/api/webhooks/pey` y copia el secreto `whsec_...`.
 
-1. **Webhook de Pey verificado de verdad** (`lib/pey.ts`, `app/api/webhooks/pey/route.ts`): verificación Standard Webhooks con HMAC-SHA256, cabeceras `webhook-signature` / `webhook-id` / `webhook-timestamp`, tolerancia de 5 minutos, comparación en tiempo constante y secreto `whsec_...` decodificado en base64. Sin secreto, sin firma o con firma inválida responde 401 y **nunca** marca pagado. Solo el evento `codi.qr.payment_received` marca pagado; otros tipos se confirman con 200 y se ignoran. El payload completo se registra en logs para depurar.
-2. **Idempotencia:** el webhook se registra en la tabla `webhook_events` por `webhook-id` y no se procesa dos veces. `marcarPagoPagado` solo actualiza si el pago sigue en `pendiente`; si ya estaba pagado, responde `yaPagado: true` sin duplicar ni avanzar el pedido dos veces.
-3. **Supabase real** (`lib/db.ts`, `supabase/schema.sql`): funciones `crearPago`, `buscarPagoPorId`, `buscarPagoPorPeyId`, `marcarPagoPagado`, `crearPedido`, `listarPedidosPorMerchant`, `avanzarPedido`, `listarPagos`, `crearSplit` y `actualizarSplit`. Los pedidos nacen en estado `pendiente` (nuevo valor en el esquema) y solo el webhook los pasa a `pagado`; nunca se prepara un pedido sin pago. Si Supabase no está configurado, todo hace fallback a `localStorage` sin romper la demo.
-4. **Sincronización entre 2 celulares:** el pago y el pedido se guardan en el servidor con `POST /api/pagos/guardar` **antes** de mostrar el QR; el webhook lo encuentra por `codiQrId`. (El folio `SC-...` es interno: **no** se manda a Pey como `numRef`, porque Pey solo acepta de 1 a 7 dígitos.) La pantalla de pago consulta `GET /api/pago/[id]` cada 3 segundos y cambia sola a ¡PAGADO! cuando llega el webhook. El panel del comerciante consulta `GET /api/pedidos` cada 3 segundos y además se suscribe a Realtime de Supabase (canal `orders`; `schema.sql` agrega `orders` y `payments` a la publicación `supabase_realtime`).
-5. **Simulación solo en DEMO:** `POST /api/simular-pago` responde 403 si hay `PEY_API_KEY`, y el botón "Simular pago recibido" solo aparece en modo demo.
-6. **Errores y expiración:** contador de 10 minutos en la pantalla de pago dinámico, mensaje y botón "Generar nuevo QR" al expirar, validación de monto (0 = monto libre para QR fijo, > 0 para QR dinámico, máx $20,000 —límite nuestro, Pey no documenta un máximo—) y concepto ≤ 40 caracteres, mensajes de error de Pey traducidos a español (401 = API key inválida, 403 = cuenta no activada, etc.), y anti doble envío con `X-Idempotency-Key` y botón deshabilitado mientras se crea el cobro.
-7. **QR fijo (v2) como principal** (`app/mi-qr/page.tsx`, `lib/qr-fijo.ts`, `app/api/mi-qr/route.ts`, `app/api/mi-qr/pagos/route.ts`, tabla `qr_fijo` en `supabase/schema.sql`): `validarCobro()` ya acepta `amount: 0` como monto libre; `POST /api/crear-cobro` acepta `expiration` (0 = permanente, o ≥ 360 s; el QR fijo usa 0). El QR se guarda en localStorage + `qr_fijo`. El webhook, si el `codiQrId` es un QR fijo, crea **un pago nuevo por cada cobro** con su monto real, folio derivado de `transactionId` y hora (`crearPagoQrFijo` en `lib/db.ts`), en vez de marcar pagado un único registro de $0. Para que eso funcione, el índice en `payments.pey_id` ya no es único (un QR fijo comparte su `pey_id` entre muchos pagos) y `payments.amount` acepta `>= 0`. La pantalla lista los pagos en vivo (polling 3 s + Realtime) y en DEMO tiene un simulador de pago con monto. La Home pone “Mi QR fijo” primero y más grande, y la v1 queda como “Pedidos en la app (opcional)”.
-
-### Cómo probar el pago real $0.01 y $1, paso a paso
-
-1. Crea tu cuenta Pey y tu API key (sección de arriba). Pon `PEY_API_KEY` y `PEY_WEBHOOK_SECRET` en `.env.local` y en Vercel.
-2. En Supabase, ejecuta `supabase/schema.sql` (incluye la tabla `webhook_events` y el estado `pendiente`) y pon `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` en `.env.local` y en Vercel.
-3. Registra el webhook en el portal de Pey: `https://tu-app.vercel.app/api/webhooks/pey`.
-4. Corre `npm install && npm run build && npm run dev` y abre la app en **dos celulares** (o dos navegadores): uno como cliente y otro en **Mi negocio**.
-5. En el cliente, compra algo de **$0.01 MXN** (usa Cobrar → $0.01) o de **$1.00 MXN**. Escanea el QR con tu app bancaria y autoriza.
-6. Sin tocar nada, la pantalla del cliente debe cambiar sola a **¡PAGADO!** en menos de 10 segundos, y el pedido debe aparecer en el panel del comerciante con estado "Pagado — preparar".
-7. Si no cambia: revisa Vercel → Logs → busca `[webhook Pey]`. Si dice "Firma inválida", revisa `PEY_WEBHOOK_SECRET`. Si dice "Pago no encontrado", revisa que Supabase esté configurado y que el pago se haya guardado antes del webhook.
-8. Prueba también el caso de expiración: genera un QR, espera 10 minutos (o cambia la hora en el código solo para probar) y usa "Generar nuevo QR".
-
-### Qué queda pendiente (NO es lo crítico)
-
-- **Verificar con cuenta Pey real el QR fijo:** la documentación de Pey (openapi.json) ya confirma que `amount: 0` deja que el cliente escriba el monto, que `expiration: 0` es sin vencimiento y que un QR se puede pagar varias veces (cada pago con su `transactionId`). Falta comprobarlo en producción: (a) que `POST /codi/qr` con `amount: 0` y `expiration: 0` responda 201; (b) que el webhook de cada pago al QR fijo cree el pago nuevo con su monto real en Supabase y aparezca en “Mi QR fijo”.
-- **Prueba real del QR fijo:** pagar $0.01 y luego $1 escaneando el QR fijo con el banco, y comprobar que aparecen DOS pagos distintos en la lista (mismo QR, montos/horas/folios distintos).
-- Cámara real en Escanear (hoy se elige el negocio manualmente, a propósito).
-- Enviar dinero real con Pey (hoy es formulario simulado).
-- Dividir cuenta con QR por persona (hoy la barra sube en local).
-- Login real y alta de negocios con su CLABE desde la app.
-- PWA instalable (manifest e íconos).
+Mientras se activa tu cuenta, Pey publica una **cuenta de prueba** que se activa de inmediato. Los pagos a esa cuenta **no se devuelven**: prueba solo con **$0.01**. Pey solo tiene producción, no hay sandbox.
 
 ---
 
-## Cómo subirlo a GitHub y Vercel (lo haces tú manual)
+## Publicar (GitHub Desktop → GitHub → Vercel)
 
-Max lo hace manual para no gastar tokens:
+1. **GitHub Desktop:** cada cambio aparece en *Changes* → escribe un resumen → **Commit to main** → **Push origin**.
+2. **Vercel** (una sola vez): Add New → Project → importa el repositorio → Deploy. Desde ahí, **cada push se publica solo**.
+3. Con las claves listas: pégalas en Vercel → Settings → Environment Variables → **Redeploy**.
+4. **Supabase** (opcional): SQL Editor → pega `supabase/schema.sql` → Run.
 
-```bash
-cd super-codi
-git init
-git add .
-git commit -m "EFDI MVP Hackatón México 2026"
-git branch -M main
-git remote add origin https://github.com/TU_USUARIO/super-codi.git
-git push -u origin main
-```
+Para verlo en tu computadora: `npm install` y luego `npm run dev`, y abre http://localhost:3000. La cámara solo funciona en `localhost` o con https (Vercel).
 
-Luego en **vercel.com** → Add New → Project → importa el repo `super-codi` →
-en **Environment Variables** pega `PEY_API_KEY`, `PEY_WEBHOOK_SECRET` y
-`NEXT_PUBLIC_APP_URL` → Deploy.
+---
 
-> **Nunca** subas `.env.local` a GitHub. Ya está en `.gitignore`.
+## Prueba real de $1 (cuando tengas la cuenta de Pey)
+
+| Prueba | Pasos | Debe pasar |
+|---|---|---|
+| QR del mostrador | Crea tu QR → escanéalo con tu banco → paga $0.01 y luego $1 | Aparecen **dos** pagos distintos en Mi QR del mostrador |
+| Cobro por mensaje | Modo Compro → pide algo de $1 con **tu** celular → aprueba en tu banco | El seguimiento cambia solo a "Pagado" y el pedido aparece en el panel del negocio |
+| Monto exacto | Vendo → Cobrar monto exacto → $1 → escanea con tu banco | La pantalla cambia sola a ¡PAGADO! |
+
+Si algo no llega: Vercel → Logs → busca `[webhook Pey]`. "Firma inválida" = revisa `PEY_WEBHOOK_SECRET`. "Pago no encontrado" = revisa Supabase.
 
 ---
 
@@ -167,61 +107,43 @@ en **Environment Variables** pega `PEY_API_KEY`, `PEY_WEBHOOK_SECRET` y
 ```
 super-codi/
 ├── app/
-│   ├── page.tsx                 # Home SuperApp (Mi QR fijo primero)
-│   ├── mi-qr/page.tsx           # Mi QR fijo (v2, principal)
-│   ├── negocio/[id]/page.tsx    # Catálogo + carrito (v1, opcional)
-│   ├── carrito/page.tsx         # Confirmar pedido
-│   ├── pago/[id]/page.tsx       # QR, espera y ¡PAGADO!
-│   ├── cobrar/page.tsx          # Cobrar (comerciante, QR dinámico)
-│   ├── escanear/page.tsx        # Escanear para pagar
-│   ├── enviar/page.tsx          # Enviar dinero
-│   ├── dividir/page.tsx         # Dividir cuenta
-│   ├── historial/page.tsx       # Historial y comprobantes
-│   ├── comerciante/page.tsx     # Panel del negocio
+│   ├── page.tsx                  # Elegir modo + Inicio del vendedor
+│   ├── mi-qr/                    # QR del mostrador (Vendo, principal)
+│   ├── cobrar/, pago/[id]/       # Cobrar monto exacto (QR dinámico en el celular del vendedor)
+│   ├── comerciante/              # Panel de pedidos + qr-tienda/ (QR de la tienda imprimible)
+│   ├── historial/                # Pagos del vendedor
+│   ├── compro/                   # Inicio, escanear/, pedido/[id]/ (seguimiento), pedidos/, cuenta/
+│   ├── negocio/[id]/, carrito/   # Tienda y pago del comprador
+│   ├── t/[id]/                   # Liga corta del QR de la tienda
+│   ├── fonts/                    # Bricolage Grotesque + Atkinson Hyperlegible (autoalojadas)
 │   └── api/
-│       ├── crear-cobro/route.ts # POST → Pey /codi/qr (real o DEMO, acepta amount 0 y expiration 0 = permanente)
-│       ├── mi-qr/route.ts       # POST registrar QR fijo en Supabase
-│       ├── mi-qr/pagos/route.ts # GET pagos en vivo del QR fijo
-│       ├── pago/[id]/route.ts   # GET estado del pago (polling 3 s)
-│       ├── pagos/guardar/route.ts # POST guardar pago+pedido en Supabase
-│       ├── pedidos/route.ts     # GET pedidos en vivo
-│       ├── pedidos/avanzar/route.ts # POST avanzar pedido
-│       ├── webhooks/pey/route.ts# Webhook de Pey (firma verificada; QR fijo crea un pago nuevo por cobro)
-│       └── simular-pago/route.ts# Solo DEMO, 403 en modo real
-├── components/                  # BigButton, QrCard, MerchantCard, OrderCard, ProgressBar, Header
+│       ├── crear-cobro/          # POST → Pey /codi/qr
+│       ├── cobro-celular/        # POST → Pey /codi/pn (cobro por mensaje)
+│       ├── webhooks/pey/         # Webhook con firma verificada
+│       ├── mi-qr/, pago/[id]/, pagos/guardar/, pedidos/, pedido/[id]/
+│       └── simular-pago/         # Solo modo de prueba (403 con clave real)
+├── components/                   # Header + barras de cada modo, BigButton, QrCard, tarjetas
 ├── lib/
-│   ├── pey.ts                   # Integración REAL con Pey + verificación webhook (amount 0 = monto libre)
-│   ├── qr-fijo.ts               # QR fijo: guardar/leer en localStorage + registrar en servidor
-│   ├── db.ts                    # Capa de datos Supabase (servidor; qr_fijo, pagos por peyId)
-│   ├── sync.ts                  # Guardar en servidor desde el cliente
-│   ├── data.ts                  # 3 negocios piloto + productos
-│   ├── store.ts                 # Datos locales (fallback DEMO)
-│   ├── supabase.ts              # Cliente Supabase (navegador + servidor)
-│   └── types.ts                 # Tipos compartidos
-├── supabase/schema.sql          # Tablas + datos semilla (incluye qr_fijo)
-├── .env.example                 # Variables necesarias (sin valores reales)
-└── README.md
+│   ├── pey.ts                    # Integración con Pey + verificación del webhook
+│   ├── comprador.ts              # Modo, Mi cuenta para pagar, carrito
+│   ├── db.ts, supabase.ts, sync.ts, store.ts   # Datos (Supabase o el celular)
+│   └── data.ts, letrero.ts, colores.ts, aviso-pago.ts, qr-fijo.ts, types.ts
+└── supabase/schema.sql           # Tablas + datos de ejemplo
 ```
 
 ---
 
-## Qué NO está incluido (a propósito)
+## Lo que EFDI no hace (a propósito)
 
-- **No guardamos dinero:** EFDI no es monedero ni banco. El dinero va directo a la CLABE del negocio por CoDi/SPEI.
-- **No hay préstamos, ni inversión, ni pago con cara.**
-- **Login simple:** nombre + teléfono + PIN simulado. Sin CURP, INE ni validación bancaria en el MVP.
-- **Escanear con cámara real:** en el MVP se elige el negocio manualmente para que la demo no falle. La cámara se conecta después al QR del comerciante.
-- **Verificación del webhook:** ya está implementada (Standard Webhooks, HMAC-SHA256). Lo que falta probar con la key real es que la firma que manda Pey coincida con la verificación; si Pey usa otro formato de secreto, revisa los logs de `[webhook Pey]`.
-- **Sin datos personales reales:** los negocios y precios son de ejemplo para la demo.
+- **No guarda dinero** ni es banco o monedero: el dinero va directo a la CLABE del negocio por CoDi.
+- **No guarda datos bancarios** del comprador: ni CLABE, ni tarjeta, ni contraseñas. Solo nombre y celular, en su propio teléfono.
+- **No paga QR CoDi desde la app:** los pagos se aprueban siempre en la app del banco.
+- Enviar dinero y Dividir cuenta siguen siendo pantallas simuladas.
+
+## Nota técnica
+
+Next.js **14.2.35** (último parche de la rama 14). La rama 14 ya no recibe más arreglos de seguridad; EFDI no usa las funciones afectadas (`next/image`, middleware, rewrites, Server Actions), pero conviene **migrar a Next 16 después del hackatón**.
 
 ---
 
-## Flujo para el video demo (2 minutos)
-
-1. Comerciante abre EFDI → **Mi QR fijo** → genera su QR una vez, lo imprime.
-2. Cliente escanea ese QR con su banco, escribe **$1** (como efectivo) y paga.
-3. El pago aparece al instante en “Pagos recibidos en vivo” de Mi QR fijo, con monto, hora y folio.
-4. Como extra, muestra el pedido v1: cliente abre Frutas El Güero → agrega aguacate + jitomate → Pagar con CoDi → pantalla verde ¡PAGADO! + folio, y el pedido aparece en el panel del negocio, que lo avanza a “Listo”.
-5. Cierra con Dividir cuenta: 4 personas, barra subiendo a 100%.
-
-**Entrega del hackatón:** 12 de diciembre de 2026 · Resultados: 14 de diciembre.
+**Entrega del hackatón:** 12 de diciembre de 2026 · **Resultados:** 14 de diciembre de 2026.

@@ -1,2 +1,7 @@
-# Auto detect text files and perform LF normalization
-* text=auto
+# Siempre saltos de línea LF (igual en Windows, GitHub y Vercel).
+# Así GitHub Desktop no avisa de conversiones LF/CRLF.
+* text=auto eol=lf
+# Archivos binarios: no tocarlos.
+*.woff2 binary
+*.png binary
+*.ico binary

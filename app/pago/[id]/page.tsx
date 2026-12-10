@@ -182,7 +182,7 @@ export default function PagoPage({ params }: { params: { id: string } }) {
             {pago.peyId && <p><b>ID Pey:</b> {pago.peyId}</p>}
             {pago.paidAt && <p><b>Pagado:</b> {new Date(pago.paidAt).toLocaleString("es-MX")}</p>}
           </div>
-          <BigButton href="/historial">Ver mi comprobante</BigButton>
+          <BigButton href="/comerciante">Ver mis cobros</BigButton>
           <BigButton href="/comerciante" variante="secundario">Ver panel del negocio</BigButton>
           <BigButton href="/" variante="secundario">Volver al inicio</BigButton>
         </div>

@@ -1,168 +1,220 @@
-// EFDI — Tienda de un negocio (modo Compro).
-// Se llega desde la lista de negocios o escaneando el QR de la tienda
-// (/t/<id>). Productos con + y −; abajo, el pedido y su total. Si el
-// precio ya se acordó en el puesto, "Pagar un monto" salta el catálogo.
+// EFDI — Pagar a un negocio (modo Compro).
+// Como el efectivo: escaneas el QR de la tienda, escribes cuánto pagas y
+// lo apruebas en tu banco. Sin catálogo, sin carrito, sin pedidos: el
+// precio se acuerda en persona, como siempre.
+// EFDI pide a Pey un "cobro por mensaje" (CoDi push): te llega una
+// notificación de tu banco, la tocas y confirmas con tu huella o NIP.
+// EFDI no ve tu cuenta ni tu tarjeta y nunca toca el dinero.
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { getMerchant, getProducts, mxn } from "@/lib/data";
+import { getMerchant, mxnCorto } from "@/lib/data";
 import BigButton from "@/components/BigButton";
 import { BottomNav, Header } from "@/components/Header";
-import type { CartItem } from "@/lib/types";
+import { guardarPago, nuevoFolio } from "@/lib/store";
+import { guardarEnServidor } from "@/lib/sync";
+import { agregarMiPedido, celularBonito, guardarCuenta, guardarModo, leerCuenta, type CuentaCompra } from "@/lib/comprador";
+import type { Payment } from "@/lib/types";
+import { ShieldCheck } from "lucide-react";
 import { TRAZO } from "@/components/Icono";
-import { iconoCategoria } from "@/components/IconoNegocio";
-import { guardarModo, KEY_CARRITO, type CarritoGuardado } from "@/lib/comprador";
-import { HandCoins, Minus, Plus } from "lucide-react";
+import { iconoNegocio } from "@/components/IconoNegocio";
 
-export default function NegocioPage({ params }: { params: { id: string } }) {
+const CAMPO =
+  "mt-2 w-full rounded-2xl border-2 border-bordeFuerte bg-white px-4 py-3 text-lg text-tinta outline-none focus:border-naranja";
+const RAPIDOS = [20, 50, 100, 200];
+
+export default function PagarANegocio({ params }: { params: { id: string } }) {
   const merchant = getMerchant(params.id);
-  const products = getProducts(params.id);
   const router = useRouter();
-  const [carrito, setCarrito] = useState<CartItem[]>([]);
+  const [monto, setMonto] = useState("");
+  const [queCompraste, setQueCompraste] = useState("");
+  const [cuenta, setCuenta] = useState<CuentaCompra | null | undefined>(undefined);
+  const [editando, setEditando] = useState(false);
+  const [nombre, setNombre] = useState("");
+  const [celular, setCelular] = useState("");
+  const [cargando, setCargando] = useState(false);
+  const [error, setError] = useState("");
+  const enviando = useRef(false); // anti doble toque: un solo cobro
 
-  // Si regresas del pedido, tu carrito sigue ahí (antes se vaciaba).
   useEffect(() => {
     guardarModo("compro");
-    try {
-      const raw = sessionStorage.getItem(KEY_CARRITO);
-      const c = raw ? (JSON.parse(raw) as CarritoGuardado) : null;
-      if (c && c.merchantId === params.id && !c.montoLibre) setCarrito(c.items);
-    } catch {
-      /* carrito dañado: se empieza vacío */
+    const c = leerCuenta();
+    setCuenta(c);
+    if (c) {
+      setNombre(c.nombre);
+      setCelular(c.celular);
     }
-  }, [params.id]);
-
-  const total = useMemo(() => carrito.reduce((s, i) => s + i.product.precio * i.cantidad, 0), [carrito]);
-  const piezas = carrito.reduce((s, i) => s + i.cantidad, 0);
+  }, []);
 
   if (!merchant) {
     return (
       <div>
-        <Header titulo="No encontramos esa tienda" subtitulo="Puede que el código esté dañado o el negocio ya no esté en EFDI." />
+        <Header titulo="No encontramos esa tienda" />
         <div className="space-y-3 px-5 pt-5">
+          <p className="text-lg text-tinta">Puede que el código esté dañado o que el negocio ya no esté en EFDI.</p>
           <BigButton href="/compro/escanear">Escanear otra vez</BigButton>
-          <BigButton href="/compro" variante="secundario">Ver negocios</BigButton>
+          <BigButton href="/compro" variante="secundario">Volver al inicio</BigButton>
         </div>
         <BottomNav />
       </div>
     );
   }
 
-  function cambiar(productId: string, delta: number) {
-    setCarrito((prev) => {
-      const item = prev.find((i) => i.product.id === productId);
-      const product = products.find((p) => p.id === productId)!;
-      if (!item && delta > 0) return [...prev, { product, cantidad: 1 }];
-      return prev
-        .map((i) => (i.product.id === productId ? { ...i, cantidad: i.cantidad + delta } : i))
-        .filter((i) => i.cantidad > 0);
-    });
-  }
+  const Icono = iconoNegocio(merchant.id);
+  const total = Math.round(Number(monto) * 100) / 100;
+  const celularLimpio = celular.replace(/[^0-9]/g, "");
+  const pedirCuenta = cuenta === null || editando;
 
-  function continuar(montoLibre = false) {
-    const guardado: CarritoGuardado = montoLibre
-      ? { merchantId: merchant!.id, items: [], total: 0, montoLibre: true }
-      : { merchantId: merchant!.id, items: carrito, total };
-    sessionStorage.setItem(KEY_CARRITO, JSON.stringify(guardado));
-    router.push("/carrito");
+  async function pagar() {
+    if (enviando.current) return;
+    setError("");
+    if (!(total > 0)) return setError("Escribe cuánto vas a pagar.");
+    if (total > 20000) return setError("Puedes pagar hasta $20,000 por compra.");
+    if (!nombre.trim()) return setError("Escribe tu nombre, para que el negocio sepa quién le pagó.");
+    if (!/^[0-9]{10}$/.test(celularLimpio)) return setError("Escribe tu celular de 10 dígitos, sin +52.");
+
+    enviando.current = true;
+    setCargando(true);
+    const concepto = `${merchant!.nombre}${queCompraste.trim() ? `: ${queCompraste.trim()}` : ""}`.slice(0, 40);
+    try {
+      const res = await fetch("/api/cobro-celular", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amount: total, phoneNumber: celularLimpio, concept: concepto, bankAccountId: merchant!.bankAccountId }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.error || "No se pudo enviar la solicitud de pago. Intenta de nuevo.");
+
+      // Se recuerda en este celular para que la próxima vez sea un toque.
+      guardarCuenta({ nombre: nombre.trim(), celular: celularLimpio, banco: cuenta?.banco });
+
+      const pago: Payment = {
+        id: nuevoFolio(),
+        peyId: data.transactionId, // el webhook lo busca por aquí
+        merchantId: merchant!.id,
+        merchantNombre: merchant!.nombre,
+        concept: concepto,
+        amount: total,
+        status: "pendiente",
+        modo: data.modo,
+        createdAt: new Date().toISOString(),
+        transactionId: data.transactionId,
+      };
+      await guardarEnServidor(pago);
+      guardarPago(pago);
+      agregarMiPedido(pago.id);
+      sessionStorage.setItem(`efdi:cel:${pago.id}`, celularLimpio); // para "enviar otra vez"
+      router.push(`/compro/pedido/${encodeURIComponent(pago.id)}`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "No se pudo enviar la solicitud de pago. Intenta de nuevo.");
+    } finally {
+      setCargando(false);
+      enviando.current = false;
+    }
   }
 
   return (
     <div>
-      <Header titulo={merchant.nombre} subtitulo={`${merchant.descripcion.replace(/\.+$/, "")}. ${merchant.ciudad}.`} />
-      <div className="space-y-4 px-5 pt-5">
-        <button
-          type="button"
-          onClick={() => continuar(true)}
-          className="flex w-full items-center gap-3 rounded-3xl border-2 border-bordeFuerte bg-white px-4 py-3 text-left transition-transform duration-150 ease-out active:scale-[0.99]"
-        >
-          <HandCoins aria-hidden size={28} strokeWidth={TRAZO} className="shrink-0 text-naranjaOscuro" />
-          <span className="min-w-0">
-            <span className="block text-lg font-bold text-tinta">Pagar un monto</span>
-            <span className="block text-sm text-tintaSuave">Si ya acordaste el precio en el puesto</span>
+      <Header titulo={`Pagar a ${merchant.nombre}`} compacto />
+      <div className="space-y-5 px-5 pt-5">
+        <div className="flex items-center gap-3">
+          <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-melonClaro text-naranjaOscuro">
+            <Icono aria-hidden size={30} strokeWidth={TRAZO} />
           </span>
-        </button>
-
-        <section aria-labelledby="titulo-productos">
-          <h2 id="titulo-productos" className="text-xl font-bold text-tinta">O arma tu pedido</h2>
-          <ul className="mt-3 divide-y divide-borde overflow-hidden rounded-3xl border border-borde bg-white">
-            {products.map((p) => {
-              const enCarrito = carrito.find((i) => i.product.id === p.id)?.cantidad ?? 0;
-              const IconoProducto = iconoCategoria(p.categoria);
-              return (
-                <li key={p.id} className="flex items-center gap-3 px-4 py-3">
-                  <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-melonClaro text-naranjaOscuro">
-                    <IconoProducto aria-hidden size={26} strokeWidth={TRAZO} />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <p className="text-lg font-bold leading-snug text-tinta">{p.nombre}</p>
-                    <p className="text-sm text-tintaSuave">
-                      <span className="font-bold tabular-nums text-tinta">{mxn(p.precio)}</span> por {p.unidad}
-                    </p>
-                  </div>
-                  {enCarrito === 0 ? (
-                    <button
-                      type="button"
-                      aria-label={`Agregar ${p.nombre}`}
-                      onClick={() => cambiar(p.id, 1)}
-                      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-naranja text-white transition-transform duration-150 ease-out active:scale-[0.94]"
-                    >
-                      <Plus aria-hidden size={22} strokeWidth={2.5} />
-                    </button>
-                  ) : (
-                    <div className="flex shrink-0 items-center gap-1">
-                      <button
-                        type="button"
-                        aria-label={`Quitar uno de ${p.nombre}`}
-                        onClick={() => cambiar(p.id, -1)}
-                        className="flex h-11 w-11 items-center justify-center rounded-full bg-melonClaro text-naranjaOscuro transition-transform duration-150 ease-out active:scale-[0.94]"
-                      >
-                        <Minus aria-hidden size={22} strokeWidth={2.5} />
-                      </button>
-                      <span aria-live="polite" className="w-7 text-center text-xl font-bold tabular-nums">
-                        {enCarrito}
-                      </span>
-                      <button
-                        type="button"
-                        aria-label={`Agregar uno más de ${p.nombre}`}
-                        onClick={() => cambiar(p.id, 1)}
-                        className="flex h-11 w-11 items-center justify-center rounded-full bg-naranja text-white transition-transform duration-150 ease-out active:scale-[0.94]"
-                      >
-                        <Plus aria-hidden size={22} strokeWidth={2.5} />
-                      </button>
-                    </div>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-
-        <p className="text-center text-sm text-tintaSuave">
-          ¿No es esta tienda? <Link href="/compro/escanear" className="font-bold text-naranjaOscuro underline underline-offset-4">Escanear otra</Link>
-        </p>
-
-        {/* Espacio para que la barra del pedido no tape el último producto. */}
-        {total > 0 && <div aria-hidden className="h-28" />}
-      </div>
-
-      {total > 0 && (
-        <div className="fixed inset-x-0 bottom-[84px] z-30 mx-auto max-w-md px-4">
-          <button
-            type="button"
-            onClick={() => continuar(false)}
-            className="flex w-full items-center justify-between gap-3 rounded-3xl bg-tinta px-5 py-4 text-left text-white shadow-lg transition-transform duration-150 ease-out active:scale-[0.99]"
-          >
-            <span>
-              <span className="block text-base">Tu pedido: {piezas} {piezas === 1 ? "pieza" : "piezas"}</span>
-              <span className="block font-display text-2xl font-extrabold tabular-nums">{mxn(total)}</span>
-            </span>
-            <span className="rounded-full bg-melon px-4 py-2 text-lg font-bold text-tinta">Continuar</span>
-          </button>
+          <p className="min-w-0 text-base text-tintaSuave">{merchant.ciudad}</p>
         </div>
-      )}
+
+        <div>
+          <label htmlFor="monto-pago" className="text-lg font-bold text-tinta">¿Cuánto vas a pagar?</label>
+          <input
+            id="monto-pago"
+            type="number"
+            min="1"
+            step="0.01"
+            inputMode="decimal"
+            autoFocus
+            value={monto}
+            onChange={(e) => setMonto(e.target.value)}
+            placeholder="0"
+            className="mt-2 w-full rounded-3xl border-2 border-bordeFuerte bg-white px-5 py-4 font-display text-4xl font-extrabold text-tinta outline-none placeholder:font-normal placeholder:text-tintaSuave/60 focus:border-naranja"
+          />
+          <div className="mt-3 grid grid-cols-4 gap-2" role="group" aria-label="Montos rápidos">
+            {RAPIDOS.map((m) => (
+              <button
+                key={m}
+                type="button"
+                onClick={() => setMonto(String(m))}
+                className="min-h-[48px] rounded-full bg-melonClaro text-lg font-bold tabular-nums text-naranjaOscuro transition-transform duration-150 ease-out active:scale-[0.96]"
+              >
+                ${m}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="que-compraste" className="text-lg font-bold text-tinta">
+            ¿Qué compraste? <span className="font-normal text-tintaSuave">(opcional)</span>
+          </label>
+          <input id="que-compraste" maxLength={24} value={queCompraste} onChange={(e) => setQueCompraste(e.target.value)} placeholder="Ej: 2 kg de manzana" className={CAMPO} />
+        </div>
+
+        {/* Mi cuenta para pagar: solo nombre y celular. Nada bancario. */}
+        {cuenta !== undefined && (
+          <section aria-labelledby="titulo-cuenta" className="rounded-3xl border border-borde bg-white p-4">
+            <h2 id="titulo-cuenta" className="text-lg font-bold text-tinta">Te llega la solicitud a tu celular</h2>
+            {!pedirCuenta && cuenta ? (
+              <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
+                <p className="text-base text-tinta">
+                  {cuenta.nombre}, <b className="tabular-nums">{celularBonito(cuenta.celular, true)}</b>
+                  {cuenta.banco && cuenta.banco !== "Otro" ? <>, en tu app de <b>{cuenta.banco}</b></> : null}
+                </p>
+                <button type="button" onClick={() => setEditando(true)} className="min-h-[44px] text-base font-bold text-naranjaOscuro underline underline-offset-4">
+                  Cambiar
+                </button>
+              </div>
+            ) : (
+              <div className="mt-2 space-y-3">
+                <div>
+                  <label htmlFor="nombre-comprador" className="text-base font-bold text-tinta">Tu nombre</label>
+                  <input id="nombre-comprador" value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="given-name" placeholder="Ej: Ana" className={CAMPO} />
+                </div>
+                <div>
+                  <label htmlFor="celular-comprador" className="text-base font-bold text-tinta">Tu celular</label>
+                  <input
+                    id="celular-comprador"
+                    type="tel"
+                    inputMode="numeric"
+                    autoComplete="tel-national"
+                    maxLength={14}
+                    value={celular}
+                    onChange={(e) => setCelular(e.target.value)}
+                    placeholder="10 dígitos"
+                    aria-describedby="ayuda-celular"
+                    className={`${CAMPO} tabular-nums`}
+                  />
+                  <p id="ayuda-celular" className="mt-1 text-sm text-tintaSuave">El número con el que tienes CoDi en tu banco. Se guarda en este celular.</p>
+                </div>
+              </div>
+            )}
+          </section>
+        )}
+
+        {error && <p role="alert" className="rounded-2xl bg-peligroClaro p-3 font-bold text-peligro">{error}</p>}
+
+        <BigButton onClick={pagar} disabled={cargando}>
+          {cargando ? "Enviando a tu banco…" : total > 0 ? `Pagar ${mxnCorto(total)}` : "Pagar"}
+        </BigButton>
+        <p className="text-center text-sm text-tintaSuave">
+          <ShieldCheck aria-hidden size={16} strokeWidth={TRAZO} className="mr-1 inline-block align-[-3px] text-exito" />
+          Lo apruebas en tu banco con tu huella o NIP. El dinero va directo al negocio.
+        </p>
+        <p className="text-center text-base">
+          <Link href="/compro/escanear" className="font-bold text-naranjaOscuro underline underline-offset-4">¿No es este negocio? Escanear otro</Link>
+        </p>
+      </div>
       <BottomNav />
     </div>
   );

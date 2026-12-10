@@ -3,8 +3,8 @@
 
 import Link from "next/link";
 import type { Merchant } from "@/lib/types";
-import { ChevronRight, Star } from "lucide-react";
-import { ConIcono, TRAZO } from "./Icono";
+import { ChevronRight } from "lucide-react";
+import { TRAZO } from "./Icono";
 import { iconoNegocio } from "./IconoNegocio";
 
 export default function MerchantCard({ merchant }: { merchant: Merchant }) {
@@ -21,9 +21,6 @@ export default function MerchantCard({ merchant }: { merchant: Merchant }) {
         <span className="block truncate text-lg font-bold text-tinta">{merchant.nombre}</span>
         <span className="block text-sm text-tintaSuave">
           {merchant.ciudad}, a {merchant.distancia}
-        </span>
-        <span className="mt-1 block text-sm font-bold text-naranjaOscuro">
-          <ConIcono icono={Star} tam={16} className="!justify-start">{merchant.rating}, entrega {merchant.tiempo}</ConIcono>
         </span>
       </span>
       <ChevronRight aria-hidden size={24} strokeWidth={TRAZO} className="shrink-0 text-naranja" />

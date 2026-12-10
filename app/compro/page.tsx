@@ -1,6 +1,6 @@
 // EFDI — Inicio del COMPRADOR.
 // Lo primero y más grande: escanear el QR de la tienda. Debajo, lo que
-// tengo en curso (para no perder un pedido) y los negocios cerca.
+// tengo por aprobar (para no perder un pago) y los negocios cerca.
 "use client";
 
 import Link from "next/link";
@@ -26,7 +26,7 @@ export default function InicioComprador() {
     setSinCuenta(!leerCuenta());
     const cargar = () => setEnMarcha(misCompras().filter(enCurso));
     cargar();
-    const t = setInterval(cargar, 3000); // el negocio avanza el pedido
+    const t = setInterval(cargar, 3000); // la solicitud puede aprobarse o vencer
     return () => clearInterval(t);
   }, []);
 
@@ -46,7 +46,7 @@ export default function InicioComprador() {
           <ScanLine aria-hidden size={56} strokeWidth={2} className="shrink-0" />
           <span className="min-w-0">
             <span className="block font-display text-3xl font-extrabold leading-tight">Escanear QR de la tienda</span>
-            <span className="mt-1 block text-lg leading-snug">Ve sus productos, pide y paga.</span>
+            <span className="mt-1 block text-lg leading-snug">Escribe cuánto pagas y apruébalo en tu banco.</span>
           </span>
         </Link>
 
@@ -65,7 +65,7 @@ export default function InicioComprador() {
 
         {enMarcha.length > 0 && (
           <section aria-labelledby="titulo-en-curso">
-            <h2 id="titulo-en-curso" className="text-xl font-bold text-tinta">En curso</h2>
+            <h2 id="titulo-en-curso" className="text-xl font-bold text-tinta">Por aprobar</h2>
             <ul className="mt-3 divide-y divide-borde overflow-hidden rounded-3xl border border-borde bg-white">
               {enMarcha.map((c) => (
                 <li key={c.pago.id}>
@@ -77,7 +77,7 @@ export default function InicioComprador() {
         )}
 
         <section aria-labelledby="titulo-cerca">
-          <h2 id="titulo-cerca" className="text-xl font-bold text-tinta">Negocios cerca de ti</h2>
+          <h2 id="titulo-cerca" className="text-xl font-bold text-tinta">Pagar a un negocio cercano</h2>
           <p className="text-sm text-tintaSuave">Negocios de ejemplo para la demo.</p>
           <div className="mt-3 space-y-3">
             {MERCHANTS.map((m) => (

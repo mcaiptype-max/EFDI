@@ -896,7 +896,7 @@ export default function MiQrPage() {
 
         {seccionQr}
 
-        <BigButton href="/comerciante" variante="secundario">Ver pedidos y ventas</BigButton>
+        <BigButton href="/comerciante" variante="secundario">Ver todos mis cobros</BigButton>
 
         {/* Herramienta de prueba: al final y con aspecto de herramienta. */}
         {qr.modo === "demo" && (

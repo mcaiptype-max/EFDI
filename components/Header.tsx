@@ -4,8 +4,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ClipboardList, House, QrCode, ReceiptText, ScanLine, Store, UserRound } from "lucide-react";
+import { Banknote, House, QrCode, ReceiptText, ScanLine, Settings, UserRound } from "lucide-react";
 import { TRAZO } from "./Icono";
+import { LogoEfdi } from "./Logo";
 
 export function Header({ titulo, subtitulo, compacto }: { titulo: string; subtitulo?: string; compacto?: boolean }) {
   // Compacto (modo caja): una sola línea de ~56 px para que el último pago,
@@ -13,7 +14,10 @@ export function Header({ titulo, subtitulo, compacto }: { titulo: string; subtit
   if (compacto) {
     return (
       <header className="flex flex-wrap items-center gap-x-3 border-b-4 border-naranja bg-melon px-5 py-3">
-        <span className="font-display text-base font-extrabold text-naranjaOscuro">EFDI</span>
+        <span className="flex items-center gap-1.5 font-display text-base font-extrabold text-naranjaOscuro">
+          <LogoEfdi tam={24} />
+          EFDI
+        </span>
         <h1 id="titulo-pagina" tabIndex={-1} className="min-w-0 break-words text-xl font-extrabold leading-tight text-tinta">
           {titulo}
         </h1>
@@ -24,7 +28,10 @@ export function Header({ titulo, subtitulo, compacto }: { titulo: string; subtit
     // Franja recta color oro, con un remate morado abajo (antes: esquinas
     // redondeadas y "EFDI" en mayúsculas espaciadas, de plantilla).
     <header className="border-b-4 border-naranja bg-melon px-5 pb-5 pt-5">
-      <p className="font-display text-lg font-extrabold leading-none text-naranjaOscuro">EFDI</p>
+      <p className="flex items-center gap-2 font-display text-lg font-extrabold leading-none text-naranjaOscuro">
+        <LogoEfdi tam={32} />
+        EFDI
+      </p>
       <h1 id="titulo-pagina" tabIndex={-1} className="mt-2 text-3xl font-extrabold leading-tight text-tinta">
         {titulo}
       </h1>
@@ -46,19 +53,22 @@ export function BottomNav() {
     ? [
         { href: "/compro", label: "Inicio", icono: House },
         { href: "/compro/escanear", label: "Escanear", icono: ScanLine },
-        { href: "/compro/pedidos", label: "Pedidos", icono: ReceiptText },
+        { href: "/compro/pedidos", label: "Pagos", icono: ReceiptText },
         { href: "/compro/cuenta", label: "Cuenta", icono: UserRound },
       ]
     : [
         { href: "/", label: "Inicio", icono: House },
         { href: "/mi-qr", label: "Mi QR", icono: QrCode },
-        { href: "/comerciante", label: "Pedidos", icono: Store },
-        { href: "/historial", label: "Historial", icono: ClipboardList },
+        { href: "/comerciante", label: "Cobros", icono: Banknote },
+        { href: "/ajustes", label: "Ajustes", icono: Settings },
       ];
   const esActiva = (href: string) => {
     if (href === "/") return ruta === "/";
-    // La tienda y el carrito cuelgan de Inicio del comprador.
-    if (href === "/compro") return ruta === "/compro" || !!ruta?.startsWith("/negocio") || !!ruta?.startsWith("/carrito");
+    // "Pagar a un negocio" cuelga de Inicio del comprador.
+    if (href === "/compro") return ruta === "/compro" || !!ruta?.startsWith("/negocio");
+    // El QR para pagar con EFDI se abre desde Ajustes.
+    if (href === "/ajustes") return !!ruta?.startsWith("/ajustes") || ruta === "/comerciante/qr-tienda";
+    if (href === "/comerciante") return ruta === "/comerciante";
     return !!ruta?.startsWith(href);
   };
   return (

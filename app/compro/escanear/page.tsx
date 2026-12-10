@@ -140,7 +140,7 @@ export default function Escanear() {
 
   const mensaje: Record<Estado, string> = {
     inicio: "Abriendo la cámara…",
-    escaneando: "Apunta al QR de la tienda.",
+    escaneando: "Apunta al QR de EFDI del negocio.",
     "sin-permiso": "",
     "sin-camara": "",
     "es-codi": "",
@@ -182,7 +182,7 @@ export default function Escanear() {
             </p>
             <p className="mt-1 text-base text-tinta">
               Se paga con la app de tu banco: ábrela, busca &ldquo;CoDi&rdquo; o &ldquo;Pagar con QR&rdquo; y escanéalo desde ahí.
-              Aquí solo se escanea el QR de la tienda, para pedir.
+              Aquí se escanea el QR de EFDI del negocio, para pagarle con tu celular.
             </p>
             <div className="mt-3">
               <BigButton onClick={seguir} variante="secundario">Escanear otro</BigButton>
@@ -205,7 +205,7 @@ export default function Escanear() {
 
         {/* Plan B siempre visible: elegir la tienda sin cámara. */}
         <section aria-labelledby="titulo-lista">
-          <h2 id="titulo-lista" className="text-lg font-bold text-tinta">¿No funciona la cámara? Elige la tienda</h2>
+          <h2 id="titulo-lista" className="text-lg font-bold text-tinta">¿No funciona la cámara? Elige el negocio</h2>
           <ul className="mt-2 divide-y divide-borde overflow-hidden rounded-3xl border border-borde bg-white">
             {MERCHANTS.map((m) => {
               const Icono = iconoNegocio(m.id);

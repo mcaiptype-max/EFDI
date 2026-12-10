@@ -40,7 +40,7 @@ export default function TarjetaPedido({ pago, pedido }: { pago: Payment; pedido:
       <span className="min-w-0 flex-1">
         <span className="block truncate text-lg font-bold text-tinta">{pago.merchantNombre}</span>
         <span className="block text-sm text-tintaSuave tabular-nums">
-          {horaMx(pago.paidAt ?? pago.createdAt)}, {pedido ? `${pedido.items.reduce((s, i) => s + i.cantidad, 0)} piezas` : "pago en el puesto"}
+          {horaMx(pago.paidAt ?? pago.createdAt)}{pago.modo !== "real" ? ", prueba" : ""}
         </span>
       </span>
       <span className="flex shrink-0 flex-col items-end gap-1">

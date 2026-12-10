@@ -15,10 +15,10 @@ Al abrir EFDI se elige **Vendo** o **Compro**. Cada modo tiene su inicio y su ba
 
 | | **Vendo** (negocio) | **Compro** (cliente) |
 |---|---|---|
-| Forma principal | **QR del mostrador**: se imprime una vez, el cliente lo escanea con **su banco** y escribe el monto acordado, como si pagara en efectivo | **Escanear el QR de la tienda** con la cámara de EFDI, pedir y pagar |
+| Forma principal | **QR del mostrador**: se imprime una vez (o se enseña en el celular), el cliente lo escanea con **su banco** y escribe el monto acordado, como si pagara en efectivo | **Escanear el QR de EFDI del negocio**, escribir cuánto paga y aprobarlo en su banco |
 | Cómo se paga | El cliente no necesita EFDI, solo su app bancaria | **Cobro por mensaje**: la solicitud CoDi llega a la app del banco del comprador, en su mismo celular, y él la aprueba ahí |
-| Qué ve | Cada pago en grande al instante (sonido, vibración, total del día) | Seguimiento en vivo: Pagado → Preparando → Listo / En camino → Entregado |
-| Extras | Cobrar monto exacto (QR dinámico), pedidos de la app, QR de la tienda imprimible | Pagar un monto acordado en el puesto, Mis pedidos, Mi cuenta para pagar (solo nombre y celular) |
+| Qué ve | Cada pago en grande al instante (sonido, vibración, total del día) y la lista de **Cobros** | "Aprueba en tu banco" y luego "Pagaste $X" con su comprobante |
+| Extras | Cobrar monto exacto (QR dinámico), QR para pagar con EFDI, Ajustes | Montos rápidos, Mis pagos, Mi cuenta para pagar (solo nombre y celular) |
 
 ### Vendo: el QR del mostrador
 1. El negocio crea su QR en **Mi QR del mostrador** (`/mi-qr`). La app llama a Pey con `amount: 0` (el cliente escribe el monto) y `expiration: 0` (sin vencimiento según la documentación de Pey; **falta probarlo con una cuenta real**).
@@ -28,13 +28,15 @@ Al abrir EFDI se elige **Vendo** o **Compro**. Cada modo tiene su inicio y su ba
 
 Sin catálogo ni precios que actualizar: el precio de la fruta se acuerda en persona, como siempre.
 
-### Compro: pedir y pagar desde el celular
-1. El comprador escanea el **QR de la tienda** (una liga `/t/<negocio>`, distinta del QR de cobro) con la cámara de EFDI o con la cámara normal.
-2. Arma su pedido (recoger o a domicilio) o usa **Pagar un monto** si ya acordó el precio.
+### Compro: pagar como si fuera efectivo
+1. El comprador escanea el **QR de EFDI del negocio** (una liga `/t/<negocio>`, distinta del QR de cobro) con la cámara de EFDI o con la cámara normal.
+2. Escribe cuánto paga (o toca $20, $50, $100, $200). Su nombre y celular se recuerdan en su teléfono: la segunda vez es un toque.
 3. Toca **Pagar**: EFDI pide a Pey un cobro por mensaje (`POST /codi/pn`) a su celular de 10 dígitos.
-4. Aprueba la solicitud en la app de su banco. La pantalla cambia sola y el pedido aparece en el panel del negocio.
+4. Le llega una **notificación de su banco**; la toca y confirma con su huella o NIP. La pantalla cambia sola a "Pagaste $X" y el cobro aparece en **Cobros** del negocio.
 
-**Por qué así:** un pago CoDi solo se aprueba dentro de la app del banco, y nadie puede escanear su propia pantalla. El cobro por mensaje resuelve las dos cosas sin que EFDI toque el dinero. Si la cámara de EFDI lee un QR de cobro CoDi, le explica al comprador que lo pague desde su banco.
+**Sin catálogo, sin pedidos, sin inventario (decidido el 09/12/2026):** una compra en el puesto dura minutos y el precio se acuerda en persona. EFDI es efectivo digital, no un sistema para administrar el negocio.
+
+**Por qué no paga dentro de EFDI:** un pago CoDi solo se aprueba en la app del banco, y nadie puede escanear su propia pantalla. El cobro por mensaje resuelve las dos cosas sin que EFDI toque el dinero. Si la cámara de EFDI lee un QR de cobro CoDi, le explica al comprador que lo pague desde su banco.
 
 ---
 
@@ -42,8 +44,8 @@ Sin catálogo ni precios que actualizar: el precio de la fruta se acuerda en per
 
 Sin ninguna clave, la app corre completa en **modo de prueba**: los pagos simulados se marcan en amarillo como "Prueba: no es dinero real".
 
-- [x] Modo Vendo: QR del mostrador, letrero imprimible, pagos en vivo, cobrar monto exacto, panel de pedidos, QR de la tienda
-- [x] Modo Compro: cámara (lector del navegador + `jsqr` de respaldo), tienda, pedido, cobro por mensaje, seguimiento, Mis pedidos, Mi cuenta
+- [x] Modo Vendo: QR del mostrador (imprimir, descargar o mostrar en pantalla), pagos en vivo, Cobros del día, cobrar monto exacto, QR para pagar con EFDI, Ajustes
+- [x] Modo Compro: cámara (lector del navegador + `jsqr` de respaldo), pagar a un negocio, cobro por mensaje, Mis pagos, Mi cuenta
 - [x] Webhook de Pey con firma verificada (Standard Webhooks, HMAC-SHA256) e idempotencia
 - [x] Supabase opcional: sin él, todo funciona con los datos del celular
 - [x] Accesible (WCAG 2.1 AA, revisado con axe), funciona a 320 px y con letra al 200 %
@@ -95,7 +97,7 @@ Para verlo en tu computadora: `npm install` y luego `npm run dev`, y abre http:/
 | Prueba | Pasos | Debe pasar |
 |---|---|---|
 | QR del mostrador | Crea tu QR → escanéalo con tu banco → paga $0.01 y luego $1 | Aparecen **dos** pagos distintos en Mi QR del mostrador |
-| Cobro por mensaje | Modo Compro → pide algo de $1 con **tu** celular → aprueba en tu banco | El seguimiento cambia solo a "Pagado" y el pedido aparece en el panel del negocio |
+| Cobro por mensaje | Modo Compro → paga $1 a un negocio con **tu** celular → aprueba en tu banco | La pantalla cambia sola a "Pagaste $1" y el cobro aparece en Cobros |
 | Monto exacto | Vendo → Cobrar monto exacto → $1 → escanea con tu banco | La pantalla cambia sola a ¡PAGADO! |
 
 Si algo no llega: Vercel → Logs → busca `[webhook Pey]`. "Firma inválida" = revisa `PEY_WEBHOOK_SECRET`. "Pago no encontrado" = revisa Supabase.
@@ -110,12 +112,13 @@ super-codi/
 │   ├── page.tsx                  # Elegir modo + Inicio del vendedor
 │   ├── mi-qr/                    # QR del mostrador (Vendo, principal)
 │   ├── cobrar/, pago/[id]/       # Cobrar monto exacto (QR dinámico en el celular del vendedor)
-│   ├── comerciante/              # Panel de pedidos + qr-tienda/ (QR de la tienda imprimible)
-│   ├── historial/                # Pagos del vendedor
-│   ├── compro/                   # Inicio, escanear/, pedido/[id]/ (seguimiento), pedidos/, cuenta/
-│   ├── negocio/[id]/, carrito/   # Tienda y pago del comprador
+│   ├── comerciante/              # Cobros (historial del día) + qr-tienda/ (QR para pagar con EFDI)
+│   ├── ajustes/                  # Nombre del negocio, sonido, cambiar de modo
+│   ├── compro/                   # Inicio, escanear/, pedido/[id]/ (aprobar y comprobante), pedidos/ (Mis pagos), cuenta/
+│   ├── negocio/[id]/             # Pagar a un negocio (monto + cobro por mensaje)
 │   ├── t/[id]/                   # Liga corta del QR de la tienda
 │   ├── fonts/                    # Bricolage Grotesque + Atkinson Hyperlegible (autoalojadas)
+│   ├── icon.svg, apple-icon.png  # Logo de EFDI (moneda que se vuelve pixeles)
 │   └── api/
 │       ├── crear-cobro/          # POST → Pey /codi/qr
 │       ├── cobro-celular/        # POST → Pey /codi/pn (cobro por mensaje)
@@ -137,7 +140,8 @@ super-codi/
 
 - **No guarda dinero** ni es banco o monedero: el dinero va directo a la CLABE del negocio por CoDi.
 - **No guarda datos bancarios** del comprador: ni CLABE, ni tarjeta, ni contraseñas. Solo nombre y celular, en su propio teléfono.
-- **No paga QR CoDi desde la app:** los pagos se aprueban siempre en la app del banco.
+- **No paga QR CoDi desde la app ni guarda tarjetas:** los pagos se aprueban siempre en la app del banco.
+- **Sin catálogo ni pedidos:** el precio se acuerda en persona, como con el efectivo.
 - Enviar dinero y Dividir cuenta siguen siendo pantallas simuladas.
 
 ## Nota técnica

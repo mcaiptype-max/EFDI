@@ -1,8 +1,8 @@
-// EFDI — QR de la tienda (modo Vendo).
-// Distinto del QR del mostrador: este NO cobra. Es una liga que abre tu
-// tienda en el celular del cliente (con la cámara de EFDI o la normal)
-// para que pida y pague desde ahí. En la demo se elige uno de los
-// negocios de ejemplo, porque son los que tienen catálogo.
+// EFDI — QR para pagar con EFDI (modo Vendo).
+// Distinto del QR del mostrador (que se paga con la app del banco): este
+// es una liga que abre "Pagar a <negocio>" en EFDI. El cliente escribe el
+// monto y le llega la solicitud a su banco (cobro por mensaje). En la
+// demo se elige uno de los negocios de ejemplo.
 "use client";
 
 import { useEffect, useState } from "react";
@@ -43,11 +43,10 @@ export default function QrTienda() {
   return (
     <div>
       <div className="no-imprimir">
-        <Header titulo="QR de tu tienda" subtitulo="Para que tus clientes pidan y paguen desde su celular." />
+        <Header titulo="QR para pagar con EFDI" />
         <div className="space-y-4 px-5 pt-5">
           <div className="rounded-3xl border-2 border-aviso bg-avisoClaro p-4 text-base text-tinta">
-            <b>Este QR no cobra.</b> Abre tu tienda en el celular del cliente. Para cobrar en el puesto, usa tu QR del
-            mostrador.
+            Tu cliente lo escanea con <b>EFDI o la cámara de su celular</b>, escribe cuánto paga y lo aprueba en su banco. Es <b>otro QR</b>, distinto del QR del mostrador.
           </div>
           <div>
             <label htmlFor="negocio-qr" className="text-lg font-bold text-tinta">Negocio</label>
@@ -66,7 +65,7 @@ export default function QrTienda() {
           <figure className="rounded-3xl border border-borde bg-white p-5 text-center">
             {imagen ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={imagen} alt={`QR que abre la tienda de ${negocio.nombre}`} className="mx-auto aspect-square w-64 max-w-full" />
+              <img src={imagen} alt={`QR para pagar a ${negocio.nombre} con EFDI`} className="mx-auto aspect-square w-64 max-w-full" />
             ) : (
               <div aria-busy="true" className="mx-auto aspect-square w-64 max-w-full rounded-2xl bg-melonClaro" />
             )}
@@ -84,12 +83,12 @@ export default function QrTienda() {
           <div style={{ fontFamily: "var(--font-cuerpo), system-ui, sans-serif", color: COLOR.tinta, textAlign: "center" }}>
             <div style={{ background: COLOR.accion, color: COLOR.blanco, padding: "18px 12px", borderRadius: 16 }}>
               <p style={{ fontSize: 34, fontWeight: 800, margin: "0 0 6px" }}>{negocio.nombre}</p>
-              <p style={{ fontSize: 52, fontWeight: 800, margin: 0, lineHeight: 1.05 }}>Pide desde tu celular</p>
+              <p style={{ fontSize: 52, fontWeight: 800, margin: 0, lineHeight: 1.05 }}>Paga con EFDI</p>
             </div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={imagen} alt="" style={{ width: "11cm", height: "11cm", margin: "24px auto 0", display: "block" }} />
             <p style={{ fontSize: 26, fontWeight: 700, margin: "20px 0 0" }}>Escanéalo con la cámara de tu celular o con EFDI.</p>
-            <p style={{ fontSize: 22, margin: "10px 0 0" }}>Ves los productos, pides y pagas con la app de tu banco.</p>
+            <p style={{ fontSize: 22, margin: "10px 0 0" }}>Escribe cuánto pagas y apruébalo en tu banco con tu huella.</p>
             <p style={{ fontSize: 13, color: COLOR.tintaSuave, marginTop: 24 }}>EFDI · Efectivo Digital</p>
           </div>
         </div>

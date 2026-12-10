@@ -3,7 +3,7 @@
 // "Compro" (pedir y pagar en negocios). Cada modo tiene su inicio y su
 // barra inferior; se puede cambiar cuando sea.
 // Inicio del VENDEDOR: lo primero y más grande es el QR del mostrador
-// (la forma principal de cobrar). Los pedidos por app quedan después.
+// (la forma principal de cobrar). Las otras formas quedan después.
 "use client";
 
 import Link from "next/link";
@@ -13,13 +13,13 @@ import { leerQrFijo } from "@/lib/qr-fijo";
 import { guardarModo, leerModo, type Modo } from "@/lib/comprador";
 import BigButton from "@/components/BigButton";
 import { BottomNav, Header } from "@/components/Header";
-import { HandCoins, Lightbulb, QrCode, ScanQrCode, ShoppingBag, Store } from "lucide-react";
+import { Banknote, HandCoins, Lightbulb, QrCode, ScanQrCode, ShoppingBag, Store } from "lucide-react";
 import { TRAZO } from "@/components/Icono";
 
 const ACCIONES = [
   { href: "/cobrar", icono: HandCoins, label: "Cobrar monto exacto", desc: "Un QR solo para esa venta" },
-  { href: "/comerciante", icono: Store, label: "Pedidos y ventas", desc: "Lo que te piden por la app" },
-  { href: "/comerciante/qr-tienda", icono: ScanQrCode, label: "QR de tu tienda", desc: "Para que te pidan desde su celular" },
+  { href: "/comerciante/qr-tienda", icono: ScanQrCode, label: "QR para pagar con EFDI", desc: "Tu cliente paga desde su celular, sin abrir su banco" },
+  { href: "/comerciante", icono: Banknote, label: "Cobros", desc: "Todo lo que ha entrado hoy" },
 ];
 
 function ElegirModo({ onElegir }: { onElegir: (m: Modo) => void }) {

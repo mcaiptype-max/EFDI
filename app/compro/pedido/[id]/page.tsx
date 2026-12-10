@@ -186,7 +186,7 @@ export default function SeguimientoPage({ params }: { params: { id: string } }) 
     return (
       <div>
         <Header titulo="No encontramos ese pago" subtitulo="Puede que lo hayas hecho desde otro celular." />
-        <div className="px-5 pt-5"><BigButton href="/compro/pedidos">Ver mis pedidos</BigButton></div>
+        <div className="px-5 pt-5"><BigButton href="/compro/pedidos">Ver mis pagos</BigButton></div>
         <BottomNav />
       </div>
     );
@@ -324,10 +324,10 @@ export default function SeguimientoPage({ params }: { params: { id: string } }) 
         )}
 
         {pagado && (
-          <BigButton href="/compro" variante="secundario">Seguir comprando</BigButton>
+          <BigButton href="/compro" variante="secundario">Listo</BigButton>
         )}
         <p className="text-center text-base">
-          <Link href="/compro/pedidos" className="font-bold text-naranjaOscuro underline underline-offset-4">Ver todos mis pedidos</Link>
+          <Link href="/compro/pedidos" className="font-bold text-naranjaOscuro underline underline-offset-4">Ver todos mis pagos</Link>
         </p>
       </div>
       <BottomNav />

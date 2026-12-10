@@ -69,7 +69,7 @@ export default function MiCuenta() {
         <div>
           <label htmlFor="cuenta-nombre" className="text-lg font-bold text-tinta">Tu nombre</label>
           <input id="cuenta-nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="given-name" placeholder="Ej: Ana" className={CAMPO} />
-          <p className="mt-1 text-sm text-tintaSuave">El negocio lo ve en tu pedido.</p>
+          <p className="mt-1 text-sm text-tintaSuave">El negocio ve quién le pagó.</p>
         </div>
         <div>
           <label htmlFor="cuenta-celular" className="text-lg font-bold text-tinta">Tu celular</label>

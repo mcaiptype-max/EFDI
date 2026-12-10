@@ -1,4 +1,4 @@
-// EFDI — Mis pedidos (modo Compro): todo lo que pedí o pagué desde
+// EFDI — Mis pagos (modo Compro): todo lo que pagué desde
 // este celular, lo más reciente primero.
 "use client";
 
@@ -23,15 +23,15 @@ export default function MisPedidos() {
 
   return (
     <div>
-      <Header titulo="Mis pedidos" subtitulo="Lo que pediste o pagaste desde este celular." />
+      <Header titulo="Mis pagos" />
       <div className="px-5 pt-5">
         {compras === null ? (
-          <p aria-busy="true" className="text-lg text-tintaSuave">Revisando tus pedidos…</p>
+          <p aria-busy="true" className="text-lg text-tintaSuave">Revisando tus pagos…</p>
         ) : compras.length === 0 ? (
           <div className="rounded-3xl border border-borde bg-white p-6 text-center">
             <ReceiptText aria-hidden size={40} strokeWidth={TRAZO} className="mx-auto text-naranjaOscuro" />
-            <p className="mt-2 text-lg font-bold text-tinta">Todavía no has pedido nada.</p>
-            <p className="text-tintaSuave">Escanea el QR de una tienda para empezar.</p>
+            <p className="mt-2 text-lg font-bold text-tinta">Todavía no has pagado con EFDI.</p>
+            <p className="text-tintaSuave">Escanea el QR de una tienda para pagar.</p>
             <div className="mt-4">
               <BigButton href="/compro/escanear">Escanear QR de la tienda</BigButton>
             </div>

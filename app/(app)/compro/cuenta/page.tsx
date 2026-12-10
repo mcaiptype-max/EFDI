@@ -9,7 +9,7 @@ import { useRouter } from "next/navigation";
 import BigButton from "@/components/BigButton";
 import { BottomNav, Header } from "@/components/Header";
 import { BANCOS, borrarCuenta, celularBonito, guardarCuenta, guardarModo, leerCuenta, type CuentaCompra } from "@/lib/comprador";
-import { CircleCheck, ShieldCheck } from "lucide-react";
+import { CircleCheck, ShieldCheck, Store } from "lucide-react";
 import { ConIcono, TRAZO } from "@/components/Icono";
 
 const CAMPO =
@@ -132,12 +132,14 @@ export default function MiCuenta() {
             Borrar mis datos de este celular
           </button>
         )}
+        {/* Igual que en Ajustes (Vendo): el cambio de modo vive aquí, no en Inicio. */}
         <button
           type="button"
           onClick={irAVentas}
-          className="block min-h-[48px] w-full rounded-2xl text-center text-base font-bold text-naranjaOscuro underline underline-offset-4"
+          className="flex min-h-[56px] w-full items-center justify-center gap-2 rounded-3xl border-2 border-bordeFuerte bg-white px-4 text-lg font-bold text-tinta transition-transform duration-150 ease-out active:scale-[0.98]"
         >
-          Tengo un negocio: cambiar a modo Vendo
+          <Store aria-hidden size={22} strokeWidth={TRAZO} />
+          Cambiar a modo Vendo
         </button>
       </form>
       <BottomNav />

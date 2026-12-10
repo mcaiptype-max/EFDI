@@ -4,7 +4,6 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { MERCHANTS } from "@/lib/data";
 import MerchantCard from "@/components/MerchantCard";
@@ -17,7 +16,6 @@ import { ScanLine, Smartphone } from "lucide-react";
 import { TRAZO } from "@/components/Icono";
 
 export default function InicioComprador() {
-  const router = useRouter();
   const [enMarcha, setEnMarcha] = useState<{ pago: Payment; pedido: Order | null }[]>([]);
   const [sinCuenta, setSinCuenta] = useState(false);
 
@@ -29,11 +27,6 @@ export default function InicioComprador() {
     const t = setInterval(cargar, 3000); // la solicitud puede aprobarse o vencer
     return () => clearInterval(t);
   }, []);
-
-  function irAVentas() {
-    guardarModo("vendo");
-    router.push("/app");
-  }
 
   return (
     <div>
@@ -85,14 +78,6 @@ export default function InicioComprador() {
             ))}
           </div>
         </section>
-
-        <button
-          type="button"
-          onClick={irAVentas}
-          className="block min-h-[48px] w-full rounded-2xl text-center text-base font-bold text-naranjaOscuro underline underline-offset-4"
-        >
-          Tengo un negocio: cambiar a modo Vendo
-        </button>
       </div>
       <BottomNav />
     </div>

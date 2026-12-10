@@ -28,6 +28,7 @@ import { guardarPago, listarPagos, nuevoFolio } from "@/lib/store";
 import { supabase } from "@/lib/supabase";
 import { esHoyMx, fechaCortaMx, folioCorto, haceCuanto, horaMx, mxnCorto } from "@/lib/data";
 import {
+  audioListo,
   desbloquearAudio,
   guardarPreferenciaSonido,
   mantenerPantallaEncendida,
@@ -50,7 +51,7 @@ import { COLOR, FUENTE_TITULO } from "@/lib/colores";
 import type { Payment } from "@/lib/types";
 import { BellOff, BellRing, CircleCheck, Download, FlaskConical, Printer, QrCode, Smartphone, TriangleAlert, WifiOff } from "lucide-react";
 import { ConIcono, TRAZO } from "@/components/Icono";
-import { claveLocal } from "@/lib/prueba";
+import { claveLocal, enPruebaCliente } from "@/lib/prueba";
 
 // Mismo valor que QR_FIJO_EXPIRACION_SEGUNDOS en lib/pey.ts (no se
 // importa lib/pey.ts aquí porque usa node:crypto, solo servidor).
@@ -133,6 +134,10 @@ export default function MiQrPage() {
   const refBorrar = useRef<HTMLButtonElement | null>(null); // "Borrar mi QR…"
   const refNoBorrar = useRef<HTMLButtonElement | null>(null); // "No, conservar"
   const borrarAbiertoAntes = useRef(false);
+
+  // Solo en el navegador (cookie del modo prueba): evita diferencias al hidratar.
+  const [esPiloto, setEsPiloto] = useState(false);
+  useEffect(() => setEsPiloto(!enPruebaCliente()), []);
 
   useEffect(() => {
     const guardado = leerQrFijo();
@@ -263,6 +268,12 @@ export default function MiQrPage() {
   // primer toque en la pantalla (regla de los navegadores).
   useEffect(() => {
     if (!sonidoGuardado()) return;
+    // Ya desbloqueado en esta visita (por ejemplo, vienes de Cobros sin
+    // recargar): no hace falta pedir otro toque.
+    if (audioListo()) {
+      setSonidoOn(true);
+      return;
+    }
     setAudioPendiente(true);
     const alTocar = () => {
       setAudioPendiente(false);
@@ -500,12 +511,29 @@ export default function MiQrPage() {
     .filter((p) => esHoyMx(p.paidAt ?? p.createdAt))
     .reduce((s, p) => s + p.amount, 0);
 
+  // Aviso del piloto (solo en la app real): hoy EFDI cobra con UNA sola
+  // cuenta de Pey, la de EFDI. Un QR real creado por otra persona cobra
+  // a esa cuenta, no a la suya: se dice claro y se ofrece la demo.
+  const avisoPiloto = esPiloto && (
+    <aside aria-label="Aviso del piloto" className="rounded-3xl border-2 border-aviso bg-avisoClaro p-4 text-base leading-relaxed text-tinta">
+      <p className="font-bold">Piloto del hackatón</p>
+      <p className="mt-1">
+        Por ahora los cobros de este QR llegan a la cuenta de banco de EFDI, no a la tuya.
+        Para probar sin dinero real, usa la demo.
+      </p>
+      <a href="/app?prueba=1" className="mt-2 inline-block font-bold text-naranjaOscuro underline underline-offset-4">
+        Abrir la demo
+      </a>
+    </aside>
+  );
+
   // --- Sin QR todavía: generar uno ---
   if (!qr) {
     return (
       <div>
         <Header titulo="Mi QR del mostrador" subtitulo="Imprímelo, pégalo en tu mostrador y cobra todo el día." />
         <div className="space-y-4 px-5 pt-5">
+          {avisoPiloto}
           {/* El botón va primero: antes quedaba debajo de la barra inferior. */}
           {error && <p role="alert" className="rounded-2xl bg-peligroClaro p-3 font-bold text-peligro">{error}</p>}
           <div>
@@ -526,9 +554,11 @@ export default function MiQrPage() {
           <BigButton onClick={generarQr} disabled={cargando}>
             {cargando ? "Creando tu QR…" : "Crear mi QR"}
           </BigButton>
-          <p className="text-center text-sm text-tintaSuave">
-            Sin terminal. El dinero llega directo a tu cuenta de banco.
-          </p>
+          {!esPiloto && (
+            <p className="text-center text-sm text-tintaSuave">
+              Sin terminal. El dinero llega directo a tu cuenta de banco.
+            </p>
+          )}
           <div className="rounded-3xl border border-borde bg-white p-5 text-lg leading-relaxed">
             <QrCode aria-hidden size={32} strokeWidth={TRAZO} className="text-naranjaOscuro" />
             <p className="mt-2 font-bold text-tinta">¿Cómo funciona?</p>
@@ -693,10 +723,10 @@ export default function MiQrPage() {
           <button
             type="button"
             onClick={() => setAudioPendiente(false)}
-            className="efdi-aviso-baja efdi-foco-oscuro flex w-full items-center gap-3 bg-prueba px-5 py-3 text-left text-base font-bold text-tinta shadow-lg"
+            className="efdi-aviso-baja efdi-foco-oscuro flex w-full items-center gap-3 border-b-2 border-naranja bg-melonClaro px-5 py-3 text-left text-base font-bold text-tinta shadow-lg"
           >
             <BellRing aria-hidden size={24} strokeWidth={TRAZO} className="shrink-0" />
-            Toca para activar sonido y vibración
+            Toca la pantalla para que suene cuando te paguen
           </button>
         </div>
       )}
@@ -880,6 +910,8 @@ export default function MiQrPage() {
         {seccionQr}
 
         <BigButton href="/comerciante" variante="secundario">Ver todos mis cobros</BigButton>
+
+        {qr.modo === "real" && avisoPiloto}
 
         {/* Herramienta de prueba: al final y con aspecto de herramienta. */}
         {qr.modo === "demo" && (

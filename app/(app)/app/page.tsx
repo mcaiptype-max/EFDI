@@ -75,11 +75,6 @@ export default function Home() {
     else setModo("vendo");
   }
 
-  function irACompras() {
-    guardarModo("compro");
-    router.push("/compro");
-  }
-
   if (modo === undefined) return <div aria-busy="true" className="min-h-screen" />;
   if (modo === null) return <ElegirModo onElegir={elegir} />;
 
@@ -139,13 +134,6 @@ export default function Home() {
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={irACompras}
-          className="block min-h-[48px] w-full rounded-2xl text-center text-base font-bold text-naranjaOscuro underline underline-offset-4"
-        >
-          Hoy voy a comprar: cambiar a modo Compro
-        </button>
       </div>
 
       <BottomNav />

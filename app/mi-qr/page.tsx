@@ -14,7 +14,7 @@
 // - QR permanente: se pide a Pey expiration 0 (sin vencimiento),
 //   según docs.pey.mx/openapi.json. Falta probarlo con una key real.
 // - MODO CAJA (impeccable critique P0, 02/12/2026): con el QR ya
-//   generado, lo primero en pantalla es el ÚLTIMO PAGO en grande. Al
+//   generado, lo primero en pantalla es el QR y debajo el último pago. Al
 //   llegar uno nuevo: destello verde, vibración, sonido corto (si se
 //   activó) y aviso para lector de pantalla. La pantalla se mantiene
 //   encendida. El QR para imprimir pasa a una sección plegable.
@@ -22,7 +22,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
-import QrCard from "@/components/QrCard";
 import BigButton from "@/components/BigButton";
 import { BottomNav, Header } from "@/components/Header";
 import { guardarPago, listarPagos, nuevoFolio } from "@/lib/store";
@@ -455,7 +454,7 @@ export default function MiQrPage() {
       setAviso1(null);
       setAvisoSaliendo(false);
       // El botón desaparece: el foco pasa a la tarjeta del último pago.
-      refUltimo.current?.focus();
+      refUltimo.current?.focus({ preventScroll: true }); // sin mover la pantalla bajo el dedo
     }, 150);
   }
 
@@ -563,57 +562,10 @@ export default function MiQrPage() {
     </button>
   );
 
-  // Mi QR del mostrador: SIEMPRE al final y en el mismo lugar (antes
-  // saltaba de arriba a abajo con el primer pago).
+  // Al final de la pantalla: solo "Borrar mi QR" (con confirmación). El
+  // nombre del negocio se cambia en Ajustes.
   const seccionQr = (
-    <details
-      className="efdi-plegable rounded-3xl border border-tinta/15 bg-white"
-      open={qrAbierto}
-      onToggle={(e) => setQrAbierto((e.currentTarget as HTMLDetailsElement).open)}
-    >
-      <summary className="flex min-h-[64px] cursor-pointer items-center justify-between gap-3 rounded-3xl px-4 text-lg font-bold text-tinta transition-colors duration-150 active:bg-tinta/5">
-        <ConIcono icono={QrCode} className="!justify-start">Ver e imprimir mi QR</ConIcono>
-        <span aria-hidden className="text-2xl">{qrAbierto ? "−" : "+"}</span>
-      </summary>
-      <div className="space-y-4 px-4 pb-4">
-        <div className="space-y-3">
-          <BigButton onClick={imprimirLetrero}><ConIcono icono={Printer}>Imprimir letrero</ConIcono></BigButton>
-          <BigButton onClick={() => void descargarQr()} variante="secundario"><ConIcono icono={Download}>Descargar letrero</ConIcono></BigButton>
-          <BigButton onClick={() => setMostrarQr(true)} variante="secundario"><ConIcono icono={Smartphone}>Mostrar en pantalla</ConIcono></BigButton>
-        </div>
         <div>
-          <label htmlFor="negocio-letrero" className="block text-base font-bold text-tinta">Nombre en el letrero</label>
-          <div className="mt-2 flex flex-wrap gap-2">
-            <input
-              id="negocio-letrero"
-              type="text"
-              maxLength={40}
-              value={negocio}
-              onChange={(e) => setNegocio(e.target.value)}
-              placeholder="Ej: Frutas El Güero"
-              className="min-w-0 flex-1 rounded-2xl border-2 border-bordeFuerte bg-white px-3 py-3 text-lg font-bold text-tinta outline-none focus:border-naranja"
-            />
-            <button
-              type="button"
-              onClick={guardarNegocio}
-              disabled={(qr.negocio ?? "") === negocio.trim()}
-              className="min-h-[52px] rounded-2xl bg-tinta px-4 text-base font-bold text-white transition-transform duration-150 ease-out active:scale-[0.97] disabled:opacity-40"
-            >
-              Guardar nombre
-            </button>
-          </div>
-          <p className="mt-1 text-sm text-tintaSuave">Si lo cambias, vuelve a imprimir tu letrero.</p>
-        </div>
-        <QrCard
-          qrString={qr.qrString}
-          qrImage={qr.qrImage}
-          amount={0}
-          concept={qr.concept}
-          modo={qr.modo}
-          montoLibre
-          plano
-        />
-        <div className="border-t border-tinta/10 pt-4">
           {!confirmarBorrar ? (
             <button
               ref={refBorrar}
@@ -658,8 +610,6 @@ export default function MiQrPage() {
             </div>
           )}
         </div>
-      </div>
-    </details>
   );
 
   return (
@@ -727,40 +677,53 @@ export default function MiQrPage() {
           </p>
         )}
 
-        {/* Primeros pasos: solo mientras no hay pagos. */}
-        {sinPagos && (
-          <section
-            ref={refPasos}
-            tabIndex={-1}
-            aria-labelledby="titulo-pasos"
-            className="rounded-3xl border-2 border-naranja bg-white p-4"
-          >
-            <h2 id="titulo-pasos" className="text-xl font-extrabold text-tinta">Primeros pasos</h2>
-            <ol className="mt-3 space-y-4">
-              <li>
-                <p className="text-lg font-bold text-tinta">1. Imprime tu letrero y pégalo en tu mostrador</p>
-                <div className="mt-3 space-y-3">
-                  <BigButton onClick={imprimirLetrero}><ConIcono icono={Printer}>Imprimir letrero</ConIcono></BigButton>
-                  <BigButton onClick={() => void descargarQr()} variante="secundario"><ConIcono icono={Download}>Descargar letrero</ConIcono></BigButton>
-                  <BigButton onClick={() => setMostrarQr(true)} variante="secundario"><ConIcono icono={Smartphone}>Mostrar en pantalla</ConIcono></BigButton>
-                </div>
-                <p className="mt-2 text-sm text-tintaSuave">¿Aún no lo imprimes? Enséñalo desde tu celular.</p>
-              </li>
-              <li>
-                <p className="text-lg font-bold text-tinta">2. Deja esta pantalla abierta junto a la caja</p>
-                <p className="text-base text-tinta">
-                  Aquí aparece cada pago en grande{sonidoOn ? ", suena" : ""} y vibra. La pantalla no se apaga.
-                </p>
-              </li>
-              <li>
-                <p className="text-lg font-bold text-tinta">3. Haz una prueba con tu propio banco</p>
-                <p className="text-base text-tinta">Escanea tu letrero y págate $1. Debe aparecer aquí en unos segundos.</p>
-              </li>
-            </ol>
-          </section>
-        )}
+        {/* 1. EL QR, lo primero que se ve: para enseñarlo, imprimirlo o
+            descargarlo. Los pagos aparecen justo debajo. */}
+        <section
+          ref={refPasos}
+          tabIndex={-1}
+          aria-labelledby="titulo-qr"
+          className="rounded-3xl border border-borde bg-white p-4"
+        >
+          <h2 id="titulo-qr" className="text-center font-display text-xl font-extrabold text-tinta">
+            {qr.negocio || "Tu QR del mostrador"}
+          </h2>
+          {qr.modo === "demo" && (
+            <p className="mx-auto mt-1 w-fit rounded-full bg-prueba px-3 py-0.5 text-sm font-bold text-tinta">Prueba: no cobra</p>
+          )}
+          <div className="mx-auto mt-3 aspect-square w-60 max-w-full">
+            {qrDataUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={qrDataUrl} alt="Código QR de cobro de tu negocio" className="h-full w-full" />
+            ) : (
+              <div aria-busy="true" className="h-full w-full rounded-2xl bg-melonClaro efdi-latido" />
+            )}
+          </div>
+          <p className="mt-2 text-center text-base text-tintaSuave">Tu cliente lo escanea con su banco y escribe el monto.</p>
+          <div className="mt-4 space-y-3">
+            <BigButton onClick={() => setMostrarQr(true)}><ConIcono icono={Smartphone}>Mostrar en pantalla</ConIcono></BigButton>
+            <div className="grid grid-cols-2 gap-3">
+              <button
+                type="button"
+                onClick={imprimirLetrero}
+                className="flex min-h-[56px] items-center justify-center gap-2 rounded-3xl border-2 border-bordeFuerte bg-white px-3 text-lg font-bold text-tinta transition-transform duration-150 ease-out active:scale-[0.97]"
+              >
+                <Printer aria-hidden size={22} strokeWidth={TRAZO} />
+                Imprimir
+              </button>
+              <button
+                type="button"
+                onClick={() => void descargarQr()}
+                className="flex min-h-[56px] items-center justify-center gap-2 rounded-3xl border-2 border-bordeFuerte bg-white px-3 text-lg font-bold text-tinta transition-transform duration-150 ease-out active:scale-[0.97]"
+              >
+                <Download aria-hidden size={22} strokeWidth={TRAZO} />
+                Descargar
+              </button>
+            </div>
+          </div>
+        </section>
 
-        {/* 1. ÚLTIMO PAGO: lo más grande de la pantalla. */}
+        {/* 2. ÚLTIMO PAGO, justo debajo del QR. */}
         {cargandoPagos && !ultimo ? (
           <section aria-label="Cargando pagos" aria-busy="true" className="rounded-3xl bg-white p-5">
             <p className="text-lg font-bold text-tinta">Revisando tus pagos…</p>
@@ -827,23 +790,13 @@ export default function MiQrPage() {
 
         {error && <p role="alert" className="rounded-2xl bg-peligroClaro p-3 font-bold text-peligro">{error}</p>}
 
-        {/* 2. Cobrado hoy (compacto). */}
-        <section aria-labelledby="titulo-cobrado" className="flex flex-wrap items-center justify-between gap-x-4 rounded-3xl bg-tinta px-5 py-3 text-white">
-          <div className="flex min-w-0 flex-wrap items-baseline gap-x-3">
-            <h2 id="titulo-cobrado" className="text-base font-bold">Cobrado hoy</h2>
-            <p className="break-all font-display text-3xl font-extrabold tabular-nums">{mxnCorto(totalHoy)}</p>
-          </div>
-          <p className="text-lg font-bold">
-            {pagosHoy.length} pago{pagosHoy.length === 1 ? "" : "s"}
-          </p>
-        </section>
 
         {/* 3. Lista: número, monto y hora con segundos; detalles al tocar. */}
         {pagos.length > 0 && (
           <section aria-labelledby="titulo-pagos">
-            <h2 id="titulo-pagos" className="text-xl font-bold text-tinta">Pagos recibidos</h2>
+            <h2 id="titulo-pagos" className="text-xl font-bold text-tinta">Últimos pagos</h2>
             <ul className="mt-2 divide-y divide-tinta/10 rounded-3xl border border-tinta/15 bg-white">
-              {pagos.map((p) => (
+              {pagos.slice(0, 5).map((p) => (
                 <li key={p.id} className={`transition-colors duration-700 ${p.id === destacadoId && esNuevo(p.id) ? "efdi-fila-entra rounded-3xl bg-dineroClaro" : ""}`}>
                   <details className="efdi-plegable">
                     <summary className="flex min-h-[64px] cursor-pointer flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-3 transition-colors duration-150 active:bg-tinta/5">
@@ -880,19 +833,12 @@ export default function MiQrPage() {
                 </li>
               ))}
             </ul>
+            <p className="mt-2 text-sm text-tintaSuave">
+              ¿Dos pagos iguales? Compara la hora con la confirmación que te enseña tu cliente.
+            </p>
           </section>
         )}
 
-        <details className="efdi-plegable group rounded-3xl border border-tinta/15 bg-melonClaro">
-          <summary className="flex min-h-[56px] cursor-pointer items-center justify-between gap-3 rounded-3xl px-4 text-lg font-bold text-tinta transition-colors duration-150 active:bg-tinta/5">
-            <span className="min-w-0">¿Dos pagos iguales a la vez?</span>
-            <span aria-hidden className="text-2xl transition-transform duration-200 ease-out group-open:rotate-45">+</span>
-          </summary>
-          <p className="px-4 pb-4 text-base leading-relaxed text-tinta">
-            Cada pago llega aparte, con su <b>número del día y su hora con segundos</b>. Si hay duda, pídele al
-            cliente que te enseñe la confirmación de su banco: ahí vienen el monto y la hora, y los comparas con esta lista.
-          </p>
-        </details>
 
         {seccionQr}
 

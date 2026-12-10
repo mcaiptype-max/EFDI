@@ -22,6 +22,9 @@ const cuerpo = localFont({
 });
 
 export const metadata: Metadata = {
+  // Para que la imagen al compartir la liga (app/opengraph-image.png) lleve
+  // la dirección completa.
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://efdi.vercel.app"),
   title: "EFDI: Efectivo Digital",
   description: "EFDI, Efectivo Digital para PyMEs: cobra con tu QR del mostrador, el cliente escribe el monto con la app de su banco. Hackatón México 2026.",
 };

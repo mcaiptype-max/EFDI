@@ -20,7 +20,7 @@ import { ConIcono, TRAZO } from "@/components/Icono";
 
 type Estado = "inicio" | "escaneando" | "sin-permiso" | "sin-camara" | "es-codi" | "desconocido";
 
-type Lectura = { tipo: "tienda"; id: string } | { tipo: "codi" } | { tipo: "otro" };
+type Lectura = { tipo: "tienda"; id: string } | { tipo: "codi"; idc?: string } | { tipo: "otro" };
 
 /** ¿Qué dice el QR? Una tienda de EFDI, un cobro CoDi u otra cosa. */
 function interpretar(texto: string): Lectura {
@@ -34,7 +34,17 @@ function interpretar(texto: string): Lectura {
   }
   // Heurística: los QR CoDi llevan un JSON con el campo "TYP"; los de
   // prueba de EFDI empiezan con DEMO-SUPERCODI.
-  if (t.startsWith("DEMO-SUPERCODI") || /"TYP"\s*:/.test(t)) return { tipo: "codi" };
+  if (t.startsWith("DEMO-SUPERCODI")) return { tipo: "codi" };
+  if (/"TYP"\s*:/.test(t)) {
+    // El IDC del QR CoDi es el mismo id que Pey le dio al QR del
+    // mostrador: con él se pregunta si es de un negocio de EFDI.
+    try {
+      const idc = JSON.parse(t)?.ic?.IDC;
+      return { tipo: "codi", idc: typeof idc === "string" ? idc : undefined };
+    } catch {
+      return { tipo: "codi" };
+    }
+  }
   return { tipo: "otro" };
 }
 
@@ -63,6 +73,24 @@ export default function Escanear() {
         detener();
         if (navigator.vibrate) navigator.vibrate(60);
         router.push(`/negocio/${l.id}`);
+        return true;
+      }
+      if (l.tipo === "codi" && l.idc) {
+        // ¿Es el QR del mostrador de un negocio de EFDI? Entonces se paga
+        // aquí mismo con solicitud a tu banco. Si no, se paga con el banco.
+        detener();
+        const idc = l.idc;
+        void fetch(`/api/qr-codi?idc=${encodeURIComponent(idc)}`)
+          .then((r) => r.json())
+          .then((d: { encontrado?: boolean }) => {
+            if (d.encontrado) {
+              if (navigator.vibrate) navigator.vibrate(60);
+              router.push(`/negocio/qr-${idc}`);
+            } else {
+              setEstado("es-codi");
+            }
+          })
+          .catch(() => setEstado("es-codi"));
         return true;
       }
       setEstado(l.tipo === "codi" ? "es-codi" : "desconocido");
@@ -140,7 +168,7 @@ export default function Escanear() {
 
   const mensaje: Record<Estado, string> = {
     inicio: "Abriendo la cámara…",
-    escaneando: "Apunta al QR de EFDI del negocio.",
+    escaneando: "Apunta al QR del negocio.",
     "sin-permiso": "",
     "sin-camara": "",
     "es-codi": "",

@@ -138,6 +138,10 @@ export default function MiQrPage() {
     const guardado = leerQrFijo();
     setQr(guardado);
     setNegocio(guardado?.negocio ?? "");
+    // Se vuelve a registrar en el servidor cada vez que se abre: si la
+    // primera vez falló (sin internet, base sin permisos) o cambió el
+    // nombre del negocio, se corrige solo. Es idempotente.
+    if (guardado?.peyId && guardado.modo === "real") void registrarQrFijoEnServidor(guardado);
   }, []);
 
   // Diálogo de borrar: el foco entra a "No, conservar" al abrir y vuelve a

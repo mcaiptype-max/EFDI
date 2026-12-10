@@ -159,7 +159,9 @@ export async function listarPagosPorPeyId(peyId: string): Promise<Payment[] | nu
   const { data, error } = await db
     .from("payments")
     .select("*")
-    .eq("pey_id", peyId)
+    // Pagos al QR (pey_id) y cobros por mensaje hechos al escanear este
+    // mismo QR con EFDI (folio "QP-<codiQrId>-...", ver /negocio/qr-...).
+    .or(`pey_id.eq.${peyId.replace(/[^A-Za-z0-9]/g, "")},folio.like.QP-${peyId.replace(/[^A-Za-z0-9]/g, "")}-*`)
     .eq("status", "pagado")
     .order("paid_at", { ascending: false })
     .order("created_at", { ascending: false })
@@ -324,16 +326,22 @@ export interface QrFijoDb {
   concept: string;
   qrString?: string | null;
   modo: string;
+  /** Nombre del negocio, para que un cliente con EFDI sepa a quién paga. */
+  negocio?: string | null;
 }
 
 /** Registra (o actualiza) el QR fijo en Supabase. Idempotente por pey_id. */
 export async function registrarQrFijo(qr: QrFijoDb): Promise<boolean> {
   const db = getSupabaseServidor();
   if (!db) return false;
-  const { error } = await db.from("qr_fijo").upsert(
-    { id: qr.id, pey_id: qr.peyId, concept: qr.concept, qr_string: qr.qrString ?? null, modo: qr.modo },
-    { onConflict: "pey_id" }
-  );
+  const fila: Record<string, unknown> = { id: qr.id, pey_id: qr.peyId, concept: qr.concept, qr_string: qr.qrString ?? null, modo: qr.modo };
+  if (qr.negocio) fila.negocio = qr.negocio.slice(0, 60);
+  let { error } = await db.from("qr_fijo").upsert(fila, { onConflict: "pey_id" });
+  // Base sin la columna "negocio" (esquema viejo): se guarda sin el nombre.
+  if (error && /negocio/i.test(error.message)) {
+    delete fila.negocio;
+    ({ error } = await db.from("qr_fijo").upsert(fila, { onConflict: "pey_id" }));
+  }
   if (error) { console.error("[db] registrarQrFijo:", error.message); return false; }
   return true;
 }
@@ -351,6 +359,7 @@ export async function buscarQrFijoPorPeyId(peyId: string): Promise<QrFijoDb | nu
     concept: String(r.concept ?? "Pago en mostrador"),
     qrString: (r.qr_string as string | null) ?? undefined,
     modo: String(r.modo ?? "demo"),
+    negocio: (r.negocio as string | null) ?? null,
   };
 }
 

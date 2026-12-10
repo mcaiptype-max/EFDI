@@ -35,6 +35,7 @@ import {
   registrarWebhook,
   buscarQrFijoPorPeyId,
   crearPagoQrFijo,
+  registrarQrFijo,
 } from "@/lib/db";
 
 export async function POST(req: Request) {
@@ -133,6 +134,33 @@ export async function POST(req: Request) {
   // trae este webhook en producción; se prueba con transactionId.
   if (!pago && transactionId) pago = await buscarPagoPorPeyId(transactionId);
   if (!pago && numRef) pago = await buscarPagoPorId(numRef);
+
+  // 5d. Pago a un QR que no quedó registrado (por ejemplo, la base no
+  // tenía permisos cuando se creó el QR). El aviso viene FIRMADO por
+  // Pey con nuestro secreto, así que el pago es real y es nuestro: se
+  // registra el QR como QR del mostrador y se guarda el pago, en vez de
+  // perderlo.
+  if (!pago && codiQrId && dbActivo() && String(evento.type ?? "").includes("qr") && Number.isFinite(montoEvento) && montoEvento > 0) {
+    const concepto = String(evento.concept ?? "Pago en mostrador");
+    const registrado = await registrarQrFijo({
+      id: `QR-FIJO-AUTO-${codiQrId}`.slice(0, 40),
+      peyId: codiQrId,
+      concept: concepto,
+      modo: "real",
+    });
+    const nuevo = registrado
+      ? await crearPagoQrFijo({ peyId: codiQrId, transactionId: transactionId || undefined, amount: montoEvento, concept: concepto, numRef: numRef || undefined })
+      : null;
+    if (!nuevo) {
+      // La base falló: se responde con error para que Pey REINTENTE el
+      // aviso más tarde y el pago no se pierda.
+      console.error("[webhook Pey] No se pudo guardar el pago (se pedirá reintento):", { codiQrId, transactionId });
+      return NextResponse.json({ ok: false, error: "No se pudo guardar el pago en Supabase." }, { status: 500 });
+    }
+    console.log("[webhook Pey] Pago a QR no registrado, guardado:", nuevo.id, "monto:", montoEvento);
+    await marcarProcesado();
+    return NextResponse.json({ ok: true, pagado: true, qrFijo: true, autoRegistrado: true, folio: nuevo.id });
+  }
 
   if (!pago) {
     // El pago debe haberse guardado antes vía /api/pagos/guardar.

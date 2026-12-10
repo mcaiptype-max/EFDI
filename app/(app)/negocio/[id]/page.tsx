@@ -16,7 +16,7 @@ import { BottomNav, Header } from "@/components/Header";
 import { guardarPago, nuevoFolio } from "@/lib/store";
 import { guardarEnServidor } from "@/lib/sync";
 import { agregarMiPedido, celularBonito, guardarCuenta, guardarModo, leerCuenta, type CuentaCompra } from "@/lib/comprador";
-import type { Payment } from "@/lib/types";
+import type { Merchant, Payment } from "@/lib/types";
 import { ShieldCheck } from "lucide-react";
 import { TRAZO } from "@/components/Icono";
 import { iconoNegocio } from "@/components/IconoNegocio";
@@ -25,8 +25,15 @@ const CAMPO =
   "mt-2 w-full rounded-2xl border-2 border-bordeFuerte bg-white px-4 py-3 text-lg text-tinta outline-none focus:border-naranja";
 const RAPIDOS = [20, 50, 100, 200];
 
+// QR del mostrador escaneado con EFDI: la liga es /negocio/qr-<IDC>.
+const PREFIJO_QR = "qr-";
+
 export default function PagarANegocio({ params }: { params: { id: string } }) {
-  const merchant = getMerchant(params.id);
+  const esQrMostrador = params.id.startsWith(PREFIJO_QR);
+  const idc = esQrMostrador ? params.id.slice(PREFIJO_QR.length).replace(/[^A-Za-z0-9]/g, "") : "";
+  // undefined = buscando; null = no es un QR de EFDI.
+  const [negocioQr, setNegocioQr] = useState<Merchant | null | undefined>(esQrMostrador ? undefined : null);
+  const merchant = esQrMostrador ? negocioQr : getMerchant(params.id);
   const router = useRouter();
   const [monto, setMonto] = useState("");
   const [queCompraste, setQueCompraste] = useState("");
@@ -39,6 +46,20 @@ export default function PagarANegocio({ params }: { params: { id: string } }) {
   const enviando = useRef(false); // anti doble toque: un solo cobro
 
   useEffect(() => {
+    if (!esQrMostrador) return;
+    fetch(`/api/qr-codi?idc=${encodeURIComponent(idc)}`)
+      .then((r) => r.json())
+      .then((d: { encontrado?: boolean; negocio?: string | null }) => {
+        setNegocioQr(
+          d.encontrado
+            ? { id: params.id, nombre: d.negocio || "Este negocio", tipo: "abarrotes", descripcion: "", ciudad: "QR del mostrador", distancia: "", rating: 0, emoji: "", tiempo: "" }
+            : null
+        );
+      })
+      .catch(() => setNegocioQr(null));
+  }, [esQrMostrador, idc, params.id]);
+
+  useEffect(() => {
     guardarModo("compro");
     const c = leerCuenta();
     setCuenta(c);
@@ -47,6 +68,16 @@ export default function PagarANegocio({ params }: { params: { id: string } }) {
       setCelular(c.celular);
     }
   }, []);
+
+  if (merchant === undefined) {
+    return (
+      <div>
+        <Header titulo="Buscando el negocio" compacto />
+        <p className="px-5 pt-5 text-lg text-tinta" role="status">Un momento…</p>
+        <BottomNav />
+      </div>
+    );
+  }
 
   if (!merchant) {
     return (
@@ -91,7 +122,9 @@ export default function PagarANegocio({ params }: { params: { id: string } }) {
       guardarCuenta({ nombre: nombre.trim(), celular: celularLimpio, banco: cuenta?.banco });
 
       const pago: Payment = {
-        id: nuevoFolio(),
+        // Si vino del QR del mostrador, el folio lleva su IDC para que el
+        // pago también aparezca en Mi QR del negocio (ver listarPagosPorPeyId).
+        id: esQrMostrador ? `QP-${idc}-${nuevoFolio()}`.slice(0, 40) : nuevoFolio(),
         peyId: data.transactionId, // el webhook lo busca por aquí
         merchantId: merchant!.id,
         merchantNombre: merchant!.nombre,

@@ -100,6 +100,10 @@ create table if not exists qr_fijo (
   created_at timestamptz not null default now()
 );
 
+-- Nombre del negocio del QR (para que un cliente que lo escanea con
+-- EFDI sepa a quién le paga).
+alter table qr_fijo add column if not exists negocio text;
+
 -- Migración para bases ya creadas con el esquema viejo:
 -- 1) El monto de un pago puede ser 0 solo como marcador (el QR fijo en
 --    sí NO se guarda como pago; sus cobros sí, con su monto real > 0).
@@ -163,6 +167,14 @@ begin
     execute format('drop policy if exists %I on public.%I', 'publico: leer', t);
   end loop;
 end $$;
+
+-- Permisos de las tablas. Los proyectos nuevos de Supabase ya NO dan
+-- permisos automáticos a las tablas creadas con SQL: sin esto, hasta el
+-- servidor recibe "permission denied for table payments".
+grant usage on schema public to anon, authenticated, service_role;
+grant all on all tables in schema public to service_role;
+revoke all on all tables in schema public from anon, authenticated;
+grant select on merchants, products, orders, payments to anon, authenticated;
 
 -- Solo lectura pública. users (tiene PIN), splits, webhook_events y
 -- qr_fijo quedan sin política: la llave pública no ve nada de ellas.

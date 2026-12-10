@@ -12,7 +12,7 @@ import { dbActivo, registrarQrFijo } from "@/lib/db";
 export async function POST(req: Request) {
   try {
     const body = await req.json().catch(() => ({}));
-    const qr = body.qrFijo as { id?: string; peyId?: string; qrString?: string; concept?: string; modo?: string } | undefined;
+    const qr = body.qrFijo as { id?: string; peyId?: string; qrString?: string; concept?: string; modo?: string; negocio?: string } | undefined;
     if (!qr?.id || !qr?.peyId) {
       return NextResponse.json({ error: "Falta el QR fijo (folio y peyId)." }, { status: 400 });
     }
@@ -25,6 +25,7 @@ export async function POST(req: Request) {
       concept: String(qr.concept ?? "Pago en mostrador"),
       qrString: qr.qrString ? String(qr.qrString) : null,
       modo: qr.modo === "real" ? "real" : "demo",
+      negocio: qr.negocio ? String(qr.negocio) : null,
     });
     if (!ok) {
       return NextResponse.json({ error: "No se pudo registrar el QR fijo en Supabase." }, { status: 500 });

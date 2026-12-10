@@ -49,7 +49,7 @@ import { nuevaClaveIdempotencia } from "@/lib/sync";
 import { LETRERO, letreroPng } from "@/lib/letrero";
 import { COLOR, FUENTE_TITULO } from "@/lib/colores";
 import type { Payment } from "@/lib/types";
-import { BellOff, BellRing, CircleCheck, Download, FlaskConical, Printer, QrCode, TriangleAlert, WifiOff } from "lucide-react";
+import { BellOff, BellRing, CircleCheck, Download, FlaskConical, Printer, QrCode, Smartphone, TriangleAlert, WifiOff } from "lucide-react";
 import { ConIcono, TRAZO } from "@/components/Icono";
 
 // Mismo valor que QR_FIJO_EXPIRACION_SEGUNDOS en lib/pey.ts (no se
@@ -91,6 +91,10 @@ export default function MiQrPage() {
   const [avisoSaliendo, setAvisoSaliendo] = useState(false); // salida de la franja (150 ms)
   const [pantallaOn, setPantallaOn] = useState(false);
   const [qrAbierto, setQrAbierto] = useState(false); // sección "Mi QR" desplegada
+  // QR en pantalla completa: para enseñarlo desde el celular (también se
+  // abre solo después de imprimir o descargar el letrero).
+  const [mostrarQr, setMostrarQr] = useState(false);
+  const refCerrarQr = useRef<HTMLButtonElement | null>(null);
   const conocidos = useRef<Set<string> | null>(null); // ids ya vistos (null = primera carga)
   const tituloOriginal = useRef<string>("");
   const timerTitulo = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -386,6 +390,7 @@ export default function MiQrPage() {
       a.href = url;
       a.download = qr.modo === "demo" ? "letrero-qr-efdi-DEMO.png" : "letrero-qr-efdi.png";
       a.click();
+      setMostrarQr(true);
     } catch {
       setError("No se pudo descargar el letrero. Intenta con Imprimir.");
     }
@@ -396,7 +401,8 @@ export default function MiQrPage() {
       setError("El QR todavía se está preparando. Intenta de nuevo en un segundo.");
       return;
     }
-    window.print();
+    window.print(); // el navegador espera aquí hasta que se cierra el diálogo
+    setMostrarQr(true);
   }
 
   function simularPago() {
@@ -573,6 +579,7 @@ export default function MiQrPage() {
         <div className="space-y-3">
           <BigButton onClick={imprimirLetrero}><ConIcono icono={Printer}>Imprimir letrero</ConIcono></BigButton>
           <BigButton onClick={() => void descargarQr()} variante="secundario"><ConIcono icono={Download}>Descargar letrero</ConIcono></BigButton>
+          <BigButton onClick={() => setMostrarQr(true)} variante="secundario"><ConIcono icono={Smartphone}>Mostrar en pantalla</ConIcono></BigButton>
         </div>
         <div>
           <label htmlFor="negocio-letrero" className="block text-base font-bold text-tinta">Nombre en el letrero</label>
@@ -735,7 +742,9 @@ export default function MiQrPage() {
                 <div className="mt-3 space-y-3">
                   <BigButton onClick={imprimirLetrero}><ConIcono icono={Printer}>Imprimir letrero</ConIcono></BigButton>
                   <BigButton onClick={() => void descargarQr()} variante="secundario"><ConIcono icono={Download}>Descargar letrero</ConIcono></BigButton>
+                  <BigButton onClick={() => setMostrarQr(true)} variante="secundario"><ConIcono icono={Smartphone}>Mostrar en pantalla</ConIcono></BigButton>
                 </div>
+                <p className="mt-2 text-sm text-tintaSuave">¿Aún no lo imprimes? Enséñalo desde tu celular.</p>
               </li>
               <li>
                 <p className="text-lg font-bold text-tinta">2. Deja esta pantalla abierta junto a la caja</p>
@@ -951,6 +960,49 @@ export default function MiQrPage() {
           </div>
         </div>
       )}
+      {/* QR en pantalla completa: el vendedor lo enseña desde su celular.
+          Encima de todo; Escape o "Listo" lo cierran. */}
+      {mostrarQr && qrDataUrl && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="titulo-qr-pantalla"
+          onKeyDown={(e) => {
+            if (e.key === "Escape") setMostrarQr(false);
+          }}
+          className="no-imprimir fixed inset-0 z-[60] mx-auto flex max-w-md flex-col items-center justify-between overflow-y-auto bg-white px-5 pb-6 pt-5 text-center"
+        >
+          <div className="w-full">
+            {qr.negocio && <p className="font-display text-xl font-extrabold text-naranjaOscuro">{qr.negocio}</p>}
+            <h2 id="titulo-qr-pantalla" className="font-display text-3xl font-extrabold leading-tight text-tinta">
+              {LETRERO.titulo}
+            </h2>
+          </div>
+          <div className="relative my-4 w-full max-w-[min(86vw,62vh)]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={qrDataUrl} alt="Código QR de cobro de tu negocio" className="block aspect-square w-full" />
+            {qr.modo === "demo" && (
+              <p className="absolute inset-x-[-4%] top-[44%] -rotate-[20deg] bg-peligro py-1 text-base font-extrabold text-white">
+                {LETRERO.demo}
+              </p>
+            )}
+          </div>
+          <div className="w-full space-y-3">
+            <p className="text-lg font-bold text-tinta">Abre la app de tu banco, escanea y escribe el monto.</p>
+            <p className="text-base text-tintaSuave">Sube el brillo de tu pantalla para que se lea mejor.</p>
+            <button
+              ref={refCerrarQr}
+              type="button"
+              autoFocus
+              onClick={() => setMostrarQr(false)}
+              className="block min-h-[60px] w-full rounded-3xl bg-tinta px-6 text-xl font-bold text-white transition-transform duration-150 ease-out active:scale-[0.98]"
+            >
+              Listo
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="no-imprimir">
         <BottomNav />
       </div>

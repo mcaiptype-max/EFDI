@@ -85,7 +85,7 @@ export default function Home() {
 
   return (
     <div>
-      <Header titulo="Hola, ¿qué vas a cobrar hoy?" subtitulo="Cobra con la app del banco de tu cliente, sin terminal." />
+      <Header titulo="Hola, ¿qué vas a cobrar hoy?" />
 
       <div className="space-y-6 px-5 pt-6">
         {/* QR del mostrador: lo primero y más grande */}

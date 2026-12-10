@@ -37,7 +37,7 @@ export default function InicioComprador() {
 
   return (
     <div>
-      <Header titulo="Hola, ¿qué vas a comprar?" subtitulo="Pides y pagas con la app de tu banco." />
+      <Header titulo="Hola, ¿qué vas a comprar?" />
       <div className="space-y-6 px-5 pt-6">
         <Link
           href="/compro/escanear"

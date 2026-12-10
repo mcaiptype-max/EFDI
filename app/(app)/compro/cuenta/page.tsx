@@ -59,7 +59,7 @@ export default function MiCuenta() {
 
   function irAVentas() {
     guardarModo("vendo");
-    router.push("/");
+    router.push("/app");
   }
 
   return (

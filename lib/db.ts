@@ -10,11 +10,14 @@
 // payments (folio único, pey_id, order_id, status, paid_at),
 // splits, webhook_events (idempotencia del webhook).
 
+import { enModoPrueba } from "@/lib/prueba-servidor";
 import { getSupabaseServidor } from "./supabase";
 import type { Order, Payment, Split, EstadoPedido } from "./types";
 
 /** ¿Hay Supabase configurado en el servidor? */
 export function dbActivo(): boolean {
+  // Modo prueba: nada se lee ni se guarda en Supabase (ver lib/prueba.ts).
+  if (enModoPrueba()) return false;
   return getSupabaseServidor() !== null;
 }
 

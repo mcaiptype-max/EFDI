@@ -152,3 +152,22 @@ p, li, summary { text-wrap: pretty; }
      oscuro y por dentro (7.6:1). */
 html { scroll-padding-top: 96px; scroll-padding-bottom: 104px; }
 .efdi-foco-oscuro:focus-visible { outline: 3px solid var(--color-tinta); outline-offset: -6px; }
+
+/* Página de presentación: el celular entra una sola vez (el único
+   movimiento de la página). Empieza visible: si la animación no corre,
+   el celular igual se ve. */
+@media (prefers-reduced-motion: no-preference) {
+  .efdi-telefono-entra { animation: efdi-telefono-entra 700ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+}
+@keyframes efdi-telefono-entra {
+  from { transform: translateY(24px); opacity: 0.4; }
+  to { transform: none; opacity: 1; }
+}
+
+/* Página de presentación: anillo de foco visible sobre cada fondo. */
+.efdi-web header a:focus-visible { outline-color: var(--color-tinta); outline-offset: 3px; }
+.efdi-web .efdi-oscuro a:focus-visible,
+.efdi-web .efdi-oscuro iframe:focus { outline-color: var(--color-oro); }
+/* El iframe va dentro de un marco con esquinas recortadas: el anillo va
+   por dentro para que no se corte. */
+.efdi-web iframe:focus, .efdi-web iframe:focus-visible { outline: 4px solid var(--color-accion); outline-offset: -4px; }

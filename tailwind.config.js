@@ -44,6 +44,10 @@ module.exports = {
       boxShadow: {
         dinero: "0 10px 30px -12px rgba(20, 83, 45, 0.6)",
         boton: "0 8px 20px -8px rgba(85, 37, 131, 0.5)",
+        // Página de presentación: celulares y video.
+        telefono: "0 24px 48px -24px rgba(17, 17, 17, 0.5)",
+        telefonoGrande: "0 30px 60px -20px rgba(59, 21, 97, 0.55)",
+        video: "0 30px 60px -24px rgba(0, 0, 0, 0.6)",
       },
       fontFamily: {
         sans: ["var(--font-cuerpo)", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],

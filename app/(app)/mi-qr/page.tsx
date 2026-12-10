@@ -50,6 +50,7 @@ import { COLOR, FUENTE_TITULO } from "@/lib/colores";
 import type { Payment } from "@/lib/types";
 import { BellOff, BellRing, CircleCheck, Download, FlaskConical, Printer, QrCode, Smartphone, TriangleAlert, WifiOff } from "lucide-react";
 import { ConIcono, TRAZO } from "@/components/Icono";
+import { claveLocal } from "@/lib/prueba";
 
 // Mismo valor que QR_FIJO_EXPIRACION_SEGUNDOS en lib/pey.ts (no se
 // importa lib/pey.ts aquí porque usa node:crypto, solo servidor).
@@ -68,7 +69,7 @@ const KEY_AVISADOS = "efdi:pagos-avisados:";
 
 function leerAvisados(peyId = ""): Set<string> | null {
   try {
-    const crudo = localStorage.getItem(KEY_AVISADOS + peyId);
+    const crudo = localStorage.getItem(claveLocal(KEY_AVISADOS + peyId));
     if (!crudo) return null;
     const lista = JSON.parse(crudo);
     return Array.isArray(lista) ? new Set(lista.filter((x): x is string => typeof x === "string")) : null;
@@ -79,7 +80,7 @@ function leerAvisados(peyId = ""): Set<string> | null {
 
 function guardarAvisados(peyId: string | undefined, ids: Set<string>) {
   try {
-    localStorage.setItem(KEY_AVISADOS + (peyId ?? ""), JSON.stringify(Array.from(ids).slice(-300)));
+    localStorage.setItem(claveLocal(KEY_AVISADOS + (peyId ?? "")), JSON.stringify(Array.from(ids).slice(-300)));
   } catch {
     // Sin almacenamiento: el aviso solo se evita durante esta visita.
   }

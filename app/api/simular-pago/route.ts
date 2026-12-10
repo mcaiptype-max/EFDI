@@ -3,10 +3,11 @@
 // BLOQUEADA en producción: si hay PEY_API_KEY, responde 403.
 // En modo real el pago lo confirma el webhook de Pey, nunca este endpoint.
 import { NextResponse } from "next/server";
+import { enModoPrueba } from "@/lib/prueba-servidor";
 
 export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
-  if (process.env.PEY_API_KEY) {
+  if (process.env.PEY_API_KEY && !enModoPrueba()) {
     return NextResponse.json(
       { ok: false, error: "Modo real activo: usa el webhook de Pey, no la simulación." },
       { status: 403 }

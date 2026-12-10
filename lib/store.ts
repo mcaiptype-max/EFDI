@@ -11,6 +11,7 @@
 
 import type { Order, Payment, Split } from "./types";
 import { fechaMx } from "./data";
+import { claveLocal } from "@/lib/prueba";
 
 const KEY_PAGOS = "supercodi:pagos";
 const KEY_PEDIDOS = "supercodi:pedidos";
@@ -20,7 +21,7 @@ const KEY_CLIENTE = "supercodi:cliente";
 function leer<T>(key: string, fallback: T): T {
   if (typeof window === "undefined") return fallback;
   try {
-    const raw = localStorage.getItem(key);
+    const raw = localStorage.getItem(claveLocal(key));
     return raw ? (JSON.parse(raw) as T) : fallback;
   } catch {
     return fallback;
@@ -29,7 +30,7 @@ function leer<T>(key: string, fallback: T): T {
 
 function guardar(key: string, valor: unknown) {
   if (typeof window === "undefined") return;
-  localStorage.setItem(key, JSON.stringify(valor));
+  localStorage.setItem(claveLocal(key), JSON.stringify(valor));
 }
 
 // --- Pagos ---

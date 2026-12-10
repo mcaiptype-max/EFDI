@@ -33,10 +33,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="es" className={`${titulo.variable} ${cuerpo.variable}`}>
       <body className="min-h-screen bg-fondo font-sans text-tinta antialiased">
-        {/* Contenedor mobile-first: en celular ocupa todo, en PC queda centrado como teléfono. */}
-        <main className="mx-auto min-h-screen w-full max-w-md bg-fondo pb-28 shadow-xl">
-          {children}
-        </main>
+        {children}
       </body>
     </html>
   );

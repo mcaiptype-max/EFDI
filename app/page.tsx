@@ -1,154 +1,436 @@
-// EFDI — INICIO.
-// La primera vez se elige el modo: "Vendo" (cobrar en mi negocio) o
-// "Compro" (pedir y pagar en negocios). Cada modo tiene su inicio y su
-// barra inferior; se puede cambiar cuando sea.
-// Inicio del VENDEDOR: lo primero y más grande es el QR del mostrador
-// (la forma principal de cobrar). Las otras formas quedan después.
-"use client";
+// EFDI — página de presentación (efdi.vercel.app). La app vive en /app.
+// Para el jurado del Hackatón México 2026: qué es, cómo funciona, la
+// app funcionando en un celular (modo prueba), el video y el estado real.
+// Los datos que cambian (video, lista de lo probado) están en
+// lib/presentacion.ts.
+import type { Metadata } from "next";
+import Image from "next/image";
+import {
+  ArrowRight,
+  BadgeCheck,
+  Banknote,
+  BellRing,
+  Building2,
+  CircleDashed,
+  Code2,
+  FlaskConical,
+  Landmark,
+  Printer,
+  QrCode,
+  ShieldCheck,
+  Smartphone,
+  Store,
+} from "lucide-react";
+import { LogoEfdi } from "@/components/Logo";
+import { TelefonoDemo } from "@/components/web/TelefonoDemo";
+import { ESTADO, ESTADO_FECHA, REPO_URL, VIDEO_URL, videoParaInsertar } from "@/lib/presentacion";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
-import { leerQrFijo } from "@/lib/qr-fijo";
-import { guardarModo, leerModo, type Modo } from "@/lib/comprador";
-import BigButton from "@/components/BigButton";
-import { BottomNav, Header } from "@/components/Header";
-import { Banknote, HandCoins, Lightbulb, QrCode, ScanQrCode, ShoppingBag, Store } from "lucide-react";
-import { TRAZO } from "@/components/Icono";
+export const metadata: Metadata = {
+  title: "EFDI: cobra con CoDi como si fuera efectivo",
+  description:
+    "Imprime tu QR una vez. Tu cliente lo escanea con la app de su banco, escribe el monto y tú ves el pago al momento. Sin terminal y sin comisión de EFDI.",
+};
 
-const ACCIONES = [
-  { href: "/cobrar", icono: HandCoins, label: "Cobrar monto exacto", desc: "Un QR solo para esa venta" },
-  { href: "/comerciante/qr-tienda", icono: ScanQrCode, label: "QR para pagar con EFDI", desc: "Tu cliente paga desde su celular, sin abrir su banco" },
-  { href: "/comerciante", icono: Banknote, label: "Cobros", desc: "Todo lo que ha entrado hoy" },
-];
+const DEMO = "/app?prueba=1";
+const REAL = "/app?prueba=0";
 
-function ElegirModo({ onElegir }: { onElegir: (m: Modo) => void }) {
+function Captura({ src, alt, className = "" }: { src: string; alt: string; className?: string }) {
   return (
-    <div>
-      <Header titulo="¿Qué vas a hacer hoy?" subtitulo="Puedes cambiarlo cuando quieras." />
-      <div className="space-y-4 px-5 pt-6">
-        <button
-          type="button"
-          onClick={() => onElegir("vendo")}
-          className="block w-full rounded-3xl bg-naranja p-6 text-left text-white shadow-boton transition-transform duration-150 ease-out active:scale-[0.98]"
-        >
-          <Store aria-hidden size={44} strokeWidth={TRAZO} />
-          <span className="mt-2 block font-display text-3xl font-extrabold">Vendo</span>
-          <span className="mt-1 block text-lg leading-snug">Cobro en mi puesto o tienda con mi QR del mostrador.</span>
-        </button>
-        <button
-          type="button"
-          onClick={() => onElegir("compro")}
-          className="block w-full rounded-3xl border-2 border-bordeFuerte bg-white p-6 text-left text-tinta transition-transform duration-150 ease-out active:scale-[0.98]"
-        >
-          <ShoppingBag aria-hidden size={44} strokeWidth={TRAZO} className="text-naranjaOscuro" />
-          <span className="mt-2 block font-display text-3xl font-extrabold">Compro</span>
-          <span className="mt-1 block text-lg leading-snug text-tintaSuave">
-            Escaneo el QR de una tienda, pido y pago con la app de mi banco.
-          </span>
-        </button>
-      </div>
+    <div className={`w-fit rounded-[2.2rem] bg-tinta p-2 shadow-telefono ${className}`}>
+      <Image
+        src={src}
+        alt={alt}
+        width={390}
+        height={780}
+        sizes="(min-width: 1024px) 18rem, 70vw"
+        className="block h-auto w-[15rem] rounded-[1.7rem] sm:w-[17rem]"
+      />
     </div>
   );
 }
 
-export default function Home() {
-  const router = useRouter();
-  // undefined = todavía leyendo el modo guardado (no se dibuja nada para
-  // que no parpadee la pantalla equivocada).
-  const [modo, setModo] = useState<Modo | null | undefined>(undefined);
-  const [tieneQr, setTieneQr] = useState(false);
+function BotonDemo({ claro = false }: { claro?: boolean }) {
+  return (
+    <a
+      href={DEMO}
+      className={`inline-flex items-center justify-center gap-2 rounded-2xl px-6 py-4 text-lg font-bold transition-[background-color,transform] duration-150 ease-out active:scale-[0.98] ${
+        claro ? "bg-melon text-tinta hover:bg-melonClaro" : "bg-naranja text-white shadow-boton hover:bg-naranjaOscuro"
+      }`}
+    >
+      <FlaskConical aria-hidden className="h-5 w-5" />
+      Probar la demo
+    </a>
+  );
+}
 
-  useEffect(() => {
-    const m = leerModo();
-    if (m === "compro") {
-      router.replace("/compro");
-      return;
-    }
-    setModo(m);
-    setTieneQr(Boolean(leerQrFijo()));
-  }, [router]);
+function BotonReal({ claro = false }: { claro?: boolean }) {
+  return (
+    <a
+      href={REAL}
+      className={`inline-flex items-center justify-center gap-2 rounded-2xl border-2 px-6 py-4 text-lg font-bold transition-[border-color,background-color] duration-150 ease-out ${
+        claro ? "border-white/70 text-white hover:border-white hover:bg-white/10" : "border-tinta text-tinta hover:bg-tinta hover:text-white"
+      }`}
+    >
+      Abrir la app real
+      <ArrowRight aria-hidden className="h-5 w-5" />
+    </a>
+  );
+}
 
-  function elegir(m: Modo) {
-    guardarModo(m);
-    if (m === "compro") router.push("/compro");
-    else setModo("vendo");
-  }
-
-  function irACompras() {
-    guardarModo("compro");
-    router.push("/compro");
-  }
-
-  if (modo === undefined) return <div aria-busy="true" className="min-h-screen" />;
-  if (modo === null) return <ElegirModo onElegir={elegir} />;
+export default function Presentacion() {
+  const video = videoParaInsertar(VIDEO_URL);
 
   return (
-    <div>
-      <Header titulo="Hola, ¿qué vas a cobrar hoy?" />
+    <div className="efdi-web bg-fondo text-tinta">
+      <a href="#contenido" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-tinta focus:px-4 focus:py-2 focus:text-white">
+        Saltar al contenido
+      </a>
 
-      <div className="space-y-6 px-5 pt-6">
-        {/* QR del mostrador: lo primero y más grande */}
-        <section>
-          <Link
-            href="/mi-qr"
-            className="block rounded-3xl bg-naranja p-6 text-white shadow-boton transition-transform duration-150 ease-out active:scale-[0.98]"
-          >
-            <QrCode aria-hidden size={52} strokeWidth={2} />
-            <span className="mt-2 block font-display text-3xl font-extrabold">Mi QR del mostrador</span>
-            <span className="mt-1 block text-lg leading-snug">
-              Pégalo en tu mostrador. Tu cliente escribe cuánto paga desde su banco y tú lo ves aquí.
-            </span>
-            <span className="mt-3 inline-block rounded-full bg-white px-4 py-2 text-base font-bold text-naranjaOscuro">
-              {tieneQr ? "Ver mis pagos" : "Crear mi QR"}
-            </span>
-          </Link>
-          <p className="mt-2 text-center text-sm text-tintaSuave">
-            Sin catálogo, sin precios que actualizar. Ideal para fruta, tianguis y mostrador.
-          </p>
+      {/* Barra superior */}
+      <header className="border-b-4 border-naranja bg-melon">
+        <nav aria-label="Principal" className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3">
+          <a href="#" className="flex items-center gap-2 font-display text-2xl font-extrabold">
+            <LogoEfdi tam={36} />
+            EFDI
+          </a>
+          <ul className="hidden grow items-center gap-5 text-base font-bold md:flex">
+            <li><a className="underline-offset-4 hover:underline" href="#como-funciona">Cómo funciona</a></li>
+            <li><a className="underline-offset-4 hover:underline" href="#confianza">Tu dinero</a></li>
+            {video && <li><a className="underline-offset-4 hover:underline" href="#video">Video</a></li>}
+            <li><a className="underline-offset-4 hover:underline" href="#tecnico">Cómo está hecho</a></li>
+          </ul>
+          <a href={REAL} className="ml-auto rounded-xl bg-tinta px-4 py-2 text-base font-bold text-white hover:bg-naranjaOscuro md:ml-0">
+            Abrir la app
+          </a>
+        </nav>
+      </header>
+
+      <main id="contenido">
+        {/* Portada: la app funcionando */}
+        <section aria-labelledby="titulo" className="mx-auto grid max-w-6xl items-center gap-12 px-5 pb-16 pt-12 lg:grid-cols-[1fr_auto] lg:gap-16 lg:pt-16">
+          <div className="max-w-2xl">
+            <h1 id="titulo" className="font-display text-5xl font-extrabold leading-[1.02] tracking-[-0.03em] text-balance sm:text-6xl lg:text-7xl">
+              Cobra con CoDi como si fuera efectivo.
+            </h1>
+            <p className="mt-6 max-w-[38rem] text-xl leading-relaxed text-tintaSuave sm:text-2xl">
+              Imprime tu QR una vez y pégalo en el mostrador. Tu cliente lo escanea con la app de su banco, escribe el monto y tú ves el pago en tu celular al momento.
+            </p>
+            <ul className="mt-6 flex flex-wrap gap-2 text-base font-bold">
+              <li className="rounded-full bg-melonClaro px-4 py-2">Sin terminal</li>
+              <li className="rounded-full bg-melonClaro px-4 py-2">Sin comisión de EFDI</li>
+              <li className="rounded-full bg-melonClaro px-4 py-2">EFDI no guarda tu dinero</li>
+            </ul>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <BotonDemo />
+              <BotonReal />
+            </div>
+            <p className="mt-4 max-w-[34rem] text-base text-tintaSuave">
+              La demo no mueve dinero real. La app real crea cobros CoDi de verdad con Pey.
+            </p>
+          </div>
+          <TelefonoDemo />
         </section>
 
-        {/* Otras formas de cobrar: lista, no cuadrícula de mosaicos */}
-        <section aria-labelledby="titulo-mas">
-          <h2 id="titulo-mas" className="text-xl font-bold text-tinta">Más formas de cobrar</h2>
-          <ul className="mt-3 divide-y divide-borde overflow-hidden rounded-3xl border border-borde bg-white">
-            {ACCIONES.map((a) => (
-              <li key={a.href}>
-                <Link
-                  href={a.href}
-                  className="flex min-h-[72px] items-center gap-4 px-4 py-3 transition-colors duration-150 active:bg-tinta/5"
-                >
-                  <a.icono aria-hidden size={30} strokeWidth={TRAZO} className="shrink-0 text-naranjaOscuro" />
-                  <span className="min-w-0">
-                    <span className="block text-lg font-bold text-tinta">{a.label}</span>
-                    <span className="block text-sm text-tintaSuave">{a.desc}</span>
-                  </span>
-                </Link>
+        {/* El problema */}
+        <section aria-labelledby="titulo-problema" className="efdi-oscuro bg-tinta text-white">
+          <div className="mx-auto grid max-w-6xl gap-10 px-5 py-20 lg:grid-cols-[minmax(0,26rem)_1fr] lg:gap-16">
+            <h2 id="titulo-problema" className="font-display text-4xl font-extrabold leading-tight tracking-[-0.02em] text-balance sm:text-5xl">
+              El efectivo es fácil. Lo difícil es todo lo que trae.
+            </h2>
+            <div className="max-w-[40rem] text-lg leading-relaxed text-white/85">
+              <p>
+                En un puesto de fruta o una tienda de abarrotes se cobra en efectivo porque es rápido. Pero hay que tener cambio, cuidarse de billetes falsos, ir al banco a depositar y perder la venta cuando el cliente dice que no trae.
+              </p>
+              <p className="mt-4">
+                Una terminal resuelve parte, pero cobra renta o comisión por cada venta. Y muchos clientes ya pagan todo desde la app de su banco.
+              </p>
+              <p className="mt-6 border-t border-white/20 pt-6 text-xl font-bold text-melon">
+                EFDI usa CoDi, el sistema de cobros digitales de Banco de México: el cliente paga desde su banco, sin tarjeta y sin terminal.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Cómo funciona: vendedor */}
+        <section id="como-funciona" aria-labelledby="titulo-como" className="mx-auto max-w-6xl scroll-mt-6 px-5 py-20">
+          <h2 id="titulo-como" className="max-w-3xl font-display text-4xl font-extrabold leading-tight tracking-[-0.02em] text-balance sm:text-5xl">
+            Tres pasos, y el primero se hace una sola vez.
+          </h2>
+
+          <ol className="mt-14 space-y-20">
+            <li className="grid items-center gap-8 md:grid-cols-2 md:gap-14">
+              <Captura src="/presentacion/miqr.webp" alt="Mi QR del mostrador de Frutas El Güero, con botones Mostrar en pantalla, Imprimir y Descargar" className="mx-auto md:order-2" />
+              <div className="max-w-[34rem]">
+                <p className="flex items-center gap-3 font-display text-xl font-extrabold text-naranja">
+                  <Printer aria-hidden className="h-7 w-7" /> Paso 1
+                </p>
+                <h3 className="mt-2 font-display text-3xl font-extrabold">Crea tu QR e imprímelo</h3>
+                <p className="mt-3 text-lg leading-relaxed text-tintaSuave">
+                  Escribes el nombre de tu negocio y EFDI crea tu QR CoDi. Lo imprimes y lo pegas en el mostrador, o lo enseñas desde el celular. No hay catálogo ni precios que capturar: el precio se acuerda en persona, como siempre.
+                </p>
+              </div>
+            </li>
+
+            <li className="grid items-center gap-8 md:grid-cols-2 md:gap-14">
+              <figure className="mx-auto w-full max-w-[19rem]">
+                <div className="rounded-[2.2rem] bg-tinta p-2 shadow-telefono">
+                  <div className="rounded-[1.7rem] bg-white px-5 pb-8 pt-6">
+                    <p className="flex items-center gap-2 text-base font-bold text-tintaSuave">
+                      <Landmark aria-hidden className="h-5 w-5" /> App de su banco
+                    </p>
+                    <p className="mt-5 text-base text-tintaSuave">Pagar con CoDi a</p>
+                    <p className="font-display text-2xl font-extrabold">Frutas El Güero</p>
+                    <p className="mt-5 text-base text-tintaSuave">Monto</p>
+                    <p className="mt-1 rounded-2xl border-2 border-naranja px-4 py-3 font-display text-4xl font-extrabold tabular-nums">
+                      $75<span aria-hidden className="efdi-cursor ml-1 inline-block h-8 w-[3px] translate-y-1 bg-naranja" />
+                    </p>
+                    <p className="mt-5 rounded-2xl bg-tinta py-3 text-center text-lg font-bold text-white">Confirmar pago</p>
+                  </div>
+                </div>
+                <figcaption className="mt-3 text-center text-sm text-tintaSuave">Dibujo de ejemplo: cada banco tiene su propia pantalla.</figcaption>
+              </figure>
+              <div className="max-w-[34rem]">
+                <p className="flex items-center gap-3 font-display text-xl font-extrabold text-naranja">
+                  <Smartphone aria-hidden className="h-7 w-7" /> Paso 2
+                </p>
+                <h3 className="mt-2 font-display text-3xl font-extrabold">Tu cliente paga desde su banco</h3>
+                <p className="mt-3 text-lg leading-relaxed text-tintaSuave">
+                  Escanea el QR con la app de su banco, escribe el monto que acordaron y confirma. No necesita instalar EFDI. El dinero sale de su cuenta y llega a la tuya.
+                </p>
+              </div>
+            </li>
+
+            <li className="grid items-center gap-8 md:grid-cols-2 md:gap-14">
+              <Captura src="/presentacion/aviso.webp" alt="Aviso en Mi QR: Prueba, 75 pesos, pago 3 de hoy, con la hora" className="mx-auto md:order-2" />
+              <div className="max-w-[34rem]">
+                <p className="flex items-center gap-3 font-display text-xl font-extrabold text-naranja">
+                  <BellRing aria-hidden className="h-7 w-7" /> Paso 3
+                </p>
+                <h3 className="mt-2 font-display text-3xl font-extrabold">Lo ves al momento</h3>
+                <p className="mt-3 text-lg leading-relaxed text-tintaSuave">
+                  Pey le avisa a EFDI y tu celular muestra el monto, la hora y el número de pago del día, con sonido y vibración. Si dos clientes pagan lo mismo, los distingues por la hora y por la confirmación que te enseñan en su banco.
+                </p>
+              </div>
+            </li>
+          </ol>
+
+          <div className="mt-20 grid items-center gap-8 rounded-[2rem] bg-melonClaro p-6 sm:p-10 md:grid-cols-2 md:gap-14">
+            <Captura src="/presentacion/cobros.webp" alt="Pantalla Cobros: 243 pesos cobrados hoy en 3 cobros, con la lista de pagos" className="mx-auto" />
+            <div className="max-w-[34rem]">
+              <h3 className="flex items-center gap-3 font-display text-3xl font-extrabold">
+                <Banknote aria-hidden className="h-8 w-8 text-naranja" /> Al cerrar el día
+              </h3>
+              <p className="mt-3 text-lg leading-relaxed text-tintaSuave">
+                Cobros suma lo de hoy y guarda los días anteriores, con la hora de cada pago. Los pagos de prueba se ven en celeste y nunca se mezclan con los reales.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Cómo funciona: comprador */}
+        <section id="comprador" aria-labelledby="titulo-comprador" className="border-y border-borde bg-white">
+          <div className="mx-auto max-w-6xl px-5 py-20">
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,28rem)_1fr] lg:gap-16">
+              <h2 id="titulo-comprador" className="font-display text-4xl font-extrabold leading-tight tracking-[-0.02em] text-balance sm:text-5xl">
+                ¿Y si tu cliente prefiere no escribir el monto?
+              </h2>
+              <p className="max-w-[38rem] self-end text-lg leading-relaxed text-tintaSuave">
+                Con EFDI en modo Compro, el cliente escanea el QR de tu tienda, elige el monto y le llega una solicitud de cobro CoDi a su banco. La aprueba con su huella o NIP y los dos ven el pago confirmado.
+              </p>
+            </div>
+            <ol className="mt-14 grid gap-10 sm:grid-cols-3 sm:gap-6">
+              {[
+                { src: "/presentacion/pagar.webp", alt: "Pagar a Frutas y Verduras El Güero: 50 pesos, manzanas y plátano", t: "Elige el monto", d: "Montos rápidos o el que quiera. Su celular se guarda para la próxima." },
+                { src: "/presentacion/aprobar.webp", alt: "Aprueba en tu banco: solicitud de 50 pesos con los pasos para aceptarla", t: "Lo aprueba en su banco", d: "Le llega la solicitud de cobro. Tiene 10 minutos para aceptarla." },
+                { src: "/presentacion/pagaste.webp", alt: "Pagaste 50 pesos: comprobante con monto, negocio y hora", t: "Listo, con comprobante", d: "La pantalla cambia sola cuando el banco confirma." },
+              ].map((paso) => (
+                <li key={paso.src} className="flex flex-col items-center text-center">
+                  <Captura src={paso.src} alt={paso.alt} />
+                  <h3 className="mt-6 font-display text-2xl font-extrabold">{paso.t}</h3>
+                  <p className="mt-2 max-w-[18rem] text-base leading-relaxed text-tintaSuave">{paso.d}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* Tu dinero */}
+        <section id="confianza" aria-labelledby="titulo-confianza" className="mx-auto max-w-6xl scroll-mt-6 px-5 py-20">
+          <h2 id="titulo-confianza" className="max-w-3xl font-display text-4xl font-extrabold leading-tight tracking-[-0.02em] text-balance sm:text-5xl">
+            Tu dinero nunca pasa por EFDI.
+          </h2>
+          <ul className="mt-12 grid gap-x-14 gap-y-10 md:grid-cols-2">
+            {[
+              { i: Building2, t: "Directo a tu CLABE", d: "El pago va de la cuenta del cliente a la cuenta de banco del negocio por CoDi. EFDI solo te avisa que llegó." },
+              { i: ShieldCheck, t: "Sin saldo y sin tarjetas", d: "EFDI no es una billetera: no guarda dinero ni datos de tarjetas. Por eso no hay nada que retirar." },
+              { i: Banknote, t: "Sin comisión de EFDI", d: "EFDI no cobra por venta. Pey, el servicio que conecta con CoDi, no cobra por usar su API por ahora." },
+              { i: BadgeCheck, t: "Solo cuenta lo confirmado", d: "Un pago se marca como recibido únicamente cuando Pey lo confirma con un aviso firmado. Nadie puede inventar un pago desde fuera." },
+            ].map(({ i: Icono, t, d }) => (
+              <li key={t} className="flex gap-4">
+                <Icono aria-hidden className="mt-1 h-8 w-8 shrink-0 text-naranja" />
+                <div>
+                  <h3 className="font-display text-2xl font-extrabold">{t}</h3>
+                  <p className="mt-2 max-w-[30rem] text-lg leading-relaxed text-tintaSuave">{d}</p>
+                </div>
               </li>
             ))}
           </ul>
         </section>
 
-        <div className="rounded-3xl bg-white p-4 text-center text-sm text-tintaSuave">
-          <Lightbulb aria-hidden size={20} strokeWidth={TRAZO} className="mr-1 inline-block align-[-4px] text-naranjaOscuro" />
-          Practica sin dinero real: crea tu QR, haz un pago de prueba y míralo aparecer en tu pantalla de pagos.
-          <div className="mt-3">
-            <BigButton href="/mi-qr" variante="secundario">
-              Probar un pago
-            </BigButton>
+        {/* Video */}
+        {video && (
+          <section id="video" aria-labelledby="titulo-video" className="efdi-oscuro bg-naranja text-white">
+            <div className="mx-auto max-w-5xl px-5 py-20">
+              <h2 id="titulo-video" className="font-display text-4xl font-extrabold leading-tight tracking-[-0.02em] sm:text-5xl">
+                Un pago real de $1, de principio a fin.
+              </h2>
+              <div className="mt-10 aspect-video overflow-hidden rounded-[1.5rem] bg-tinta shadow-video">
+                <iframe
+                  src={video}
+                  title="Video de la demo de EFDI"
+                  className="h-full w-full border-0"
+                  allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                  allowFullScreen
+                  loading="lazy"
+                />
+              </div>
+              <p className="mt-4 text-base text-white/80">
+                ¿No carga? <a className="font-bold underline underline-offset-4" href={VIDEO_URL}>Ábrelo aquí</a>.
+              </p>
+            </div>
+          </section>
+        )}
+
+        {/* Cómo está hecho */}
+        <section id="tecnico" aria-labelledby="titulo-tecnico" className="efdi-oscuro bg-tinta text-white">
+          <div className="mx-auto max-w-6xl scroll-mt-6 px-5 py-20">
+            <h2 id="titulo-tecnico" className="font-display text-4xl font-extrabold leading-tight tracking-[-0.02em] sm:text-5xl">
+              Cómo está hecho
+            </h2>
+            <p className="mt-4 max-w-[40rem] text-lg leading-relaxed text-white/80">
+              Para quien quiera revisar por dentro. El recorrido de un pago al QR del mostrador:
+            </p>
+
+            <ol className="mt-10 flex flex-col gap-3 lg:flex-row lg:items-stretch">
+              {[
+                { i: Smartphone, t: "App del banco", d: "El cliente escanea y paga" },
+                { i: Landmark, t: "CoDi", d: "Banco de México mueve el dinero" },
+                { i: Store, t: "Pey", d: "Manda un webhook firmado" },
+                { i: QrCode, t: "EFDI", d: "Verifica la firma y guarda el pago" },
+                { i: BellRing, t: "Tu celular", d: "Aviso con monto y hora" },
+              ].map(({ i: Icono, t, d }, n, todos) => (
+                <li key={t} className="flex items-center gap-3 lg:flex-1">
+                  <div className="flex grow items-center gap-3 rounded-2xl border border-white/20 px-4 py-4 lg:h-full lg:flex-col lg:items-start">
+                    <Icono aria-hidden className="h-7 w-7 shrink-0 text-melon" />
+                    <div>
+                      <p className="font-display text-xl font-extrabold">{t}</p>
+                      <p className="text-base text-white/75">{d}</p>
+                    </div>
+                  </div>
+                  {n < todos.length - 1 && <ArrowRight aria-hidden className="hidden h-6 w-6 shrink-0 text-melon lg:block" />}
+                </li>
+              ))}
+            </ol>
+
+            <dl className="mt-14 grid gap-x-14 gap-y-8 text-lg md:grid-cols-2">
+              <div>
+                <dt className="font-bold text-melon">Aplicación</dt>
+                <dd className="mt-1 text-white/85">Next.js 14 (App Router), TypeScript y Tailwind. Pensada para celular: botones grandes y una acción por pantalla.</dd>
+              </div>
+              <div>
+                <dt className="font-bold text-melon">Cobros con Pey</dt>
+                <dd className="mt-1 text-white/85">
+                  <code className="font-mono text-base">POST /codi/qr</code> con monto 0 para el QR del mostrador (el cliente escribe el monto) y{" "}
+                  <code className="font-mono text-base">POST /codi/pn</code> para el cobro por mensaje al celular.
+                </dd>
+              </div>
+              <div>
+                <dt className="font-bold text-melon">Confirmación del pago</dt>
+                <dd className="mt-1 text-white/85">
+                  Webhook en <code className="font-mono text-base">/api/webhooks/pey</code>: firma HMAC-SHA256 (Standard Webhooks), tolerancia de 5 minutos y cada aviso se procesa una sola vez.
+                </dd>
+              </div>
+              <div>
+                <dt className="font-bold text-melon">Datos y tiempo real</dt>
+                <dd className="mt-1 text-white/85">Supabase guarda los QR y los pagos. El panel se actualiza con Realtime y una consulta cada 3 segundos por si se cae la conexión.</dd>
+              </div>
+              <div>
+                <dt className="font-bold text-melon">Modo prueba en la misma liga</dt>
+                <dd className="mt-1 text-white/85">
+                  Con <code className="font-mono text-base">?prueba=1</code> la app no llama a Pey ni a Supabase y guarda sus datos aparte en el celular. Así el jurado puede probar sin pagar y sin tocar los cobros reales.
+                </dd>
+              </div>
+              <div>
+                <dt className="font-bold text-melon">Código</dt>
+                <dd className="mt-1 text-white/85">
+                  <a href={REPO_URL} className="inline-flex items-center gap-2 font-bold underline underline-offset-4">
+                    <Code2 aria-hidden className="h-5 w-5" /> Repositorio en GitHub
+                  </a>
+                </dd>
+              </div>
+            </dl>
           </div>
+        </section>
+
+        {/* Qué ya funciona */}
+        <section id="estado" aria-labelledby="titulo-estado" className="mx-auto max-w-6xl px-5 py-20">
+          <h2 id="titulo-estado" className="font-display text-4xl font-extrabold leading-tight tracking-[-0.02em] sm:text-5xl">
+            Qué ya funciona y qué falta
+          </h2>
+          <p className="mt-4 max-w-[40rem] text-lg text-tintaSuave">Sin maquillaje: así está al {ESTADO_FECHA}.</p>
+          <ul className="mt-10 max-w-4xl divide-y divide-borde border-y border-borde">
+            {ESTADO.map((e) => (
+              <li key={e.texto} className="flex items-start gap-4 py-5">
+                {e.estado === "probado" ? (
+                  <BadgeCheck aria-hidden className="mt-0.5 h-7 w-7 shrink-0 text-exito" />
+                ) : (
+                  <CircleDashed aria-hidden className="mt-0.5 h-7 w-7 shrink-0 text-aviso" />
+                )}
+                <p className="grow text-lg leading-relaxed">{e.texto}</p>
+                <span
+                  className={`shrink-0 rounded-full px-3 py-1 text-sm font-bold ${
+                    e.estado === "probado" ? "bg-exitoClaro text-dinero" : "bg-avisoClaro text-tinta"
+                  }`}
+                >
+                  {e.estado === "probado" ? "Probado" : "Por probar"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        {/* Equipo y cierre */}
+        <section aria-labelledby="titulo-cierre" className="efdi-oscuro bg-naranja text-white">
+          <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 lg:grid-cols-[1fr_minmax(0,24rem)] lg:gap-16">
+            <div>
+              <h2 id="titulo-cierre" className="font-display text-4xl font-extrabold leading-tight tracking-[-0.02em] text-balance sm:text-5xl">
+                Pruébalo tú: tarda menos de un minuto.
+              </h2>
+              <p className="mt-4 max-w-[36rem] text-lg leading-relaxed text-white/85">
+                En la demo entra a Vendo, crea tu QR y toca Simular pago. Después cambia a Compro y paga a Frutas El Güero.
+              </p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <BotonDemo claro />
+                <BotonReal claro />
+              </div>
+            </div>
+            <div className="self-end border-t border-white/25 pt-6 lg:border-l lg:border-t-0 lg:pl-10 lg:pt-0">
+              <h3 className="font-display text-3xl font-extrabold">Hecho por Max</h3>
+              <p className="mt-2 text-lg text-white/85">Estudiante de Comercio Internacional en la BUAP, Puebla.</p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer className="efdi-oscuro bg-tinta text-white/75">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-3 px-5 py-8 text-base">
+          <span className="flex items-center gap-2 font-display text-xl font-extrabold text-white">
+            <LogoEfdi tam={28} /> EFDI: Efectivo Digital
+          </span>
+          <span>Hackatón México 2026, categoría 1: Negocios que cobran y entregan.</span>
+          <a href={REPO_URL} className="font-bold text-white underline underline-offset-4 sm:ml-auto">Código en GitHub</a>
         </div>
-
-        <button
-          type="button"
-          onClick={irACompras}
-          className="block min-h-[48px] w-full rounded-2xl text-center text-base font-bold text-naranjaOscuro underline underline-offset-4"
-        >
-          Hoy voy a comprar: cambiar a modo Compro
-        </button>
-      </div>
-
-      <BottomNav />
+      </footer>
     </div>
   );
 }

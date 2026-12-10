@@ -6,6 +6,7 @@
 "use client";
 
 import type { CartItem } from "./types";
+import { claveLocal } from "@/lib/prueba";
 
 export type Modo = "vendo" | "compro";
 
@@ -16,7 +17,7 @@ const KEY_MIS_PEDIDOS = "efdi:mis-pedidos";
 function leer<T>(key: string, fallback: T): T {
   if (typeof window === "undefined") return fallback;
   try {
-    const raw = localStorage.getItem(key);
+    const raw = localStorage.getItem(claveLocal(key));
     return raw ? (JSON.parse(raw) as T) : fallback;
   } catch {
     return fallback;
@@ -24,7 +25,7 @@ function leer<T>(key: string, fallback: T): T {
 }
 function guardar(key: string, valor: unknown) {
   try {
-    localStorage.setItem(key, JSON.stringify(valor));
+    localStorage.setItem(claveLocal(key), JSON.stringify(valor));
   } catch {
     /* sin espacio o navegador privado: la app sigue funcionando */
   }
@@ -54,7 +55,7 @@ export function guardarCuenta(c: CuentaCompra) {
 }
 export function borrarCuenta() {
   try {
-    localStorage.removeItem(KEY_CUENTA);
+    localStorage.removeItem(claveLocal(KEY_CUENTA));
   } catch {
     /* nada */
   }

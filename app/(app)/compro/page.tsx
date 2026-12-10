@@ -32,7 +32,7 @@ export default function InicioComprador() {
 
   function irAVentas() {
     guardarModo("vendo");
-    router.push("/");
+    router.push("/app");
   }
 
   return (

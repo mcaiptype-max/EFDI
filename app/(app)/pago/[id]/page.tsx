@@ -157,7 +157,7 @@ export default function PagoPage({ params }: { params: { id: string } }) {
       <div className="p-6">
         <p className="text-xl font-bold">No encontramos ese pago.</p>
         <p className="mt-2 text-tintaSuave">Puede que se haya borrado en este celular. Vuelve al inicio y genera un cobro nuevo.</p>
-        <div className="mt-4"><BigButton href="/">Volver al inicio</BigButton></div>
+        <div className="mt-4"><BigButton href="/app">Volver al inicio</BigButton></div>
       </div>
     );
   }
@@ -184,7 +184,7 @@ export default function PagoPage({ params }: { params: { id: string } }) {
           </div>
           <BigButton href="/comerciante">Ver mis cobros</BigButton>
           <BigButton href="/comerciante" variante="secundario">Ver panel del negocio</BigButton>
-          <BigButton href="/" variante="secundario">Volver al inicio</BigButton>
+          <BigButton href="/app" variante="secundario">Volver al inicio</BigButton>
         </div>
         <BottomNav />
       </div>
@@ -208,7 +208,7 @@ export default function PagoPage({ params }: { params: { id: string } }) {
                 {regenerando ? "Generando…" : <ConIcono icono={RefreshCw}>Generar nuevo QR</ConIcono>}
               </BigButton>
             </div>
-            <div className="mt-3"><BigButton href="/" variante="secundario">Volver al inicio</BigButton></div>
+            <div className="mt-3"><BigButton href="/app" variante="secundario">Volver al inicio</BigButton></div>
           </div>
         ) : (
           <>

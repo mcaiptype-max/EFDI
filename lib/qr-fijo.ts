@@ -16,6 +16,7 @@
 // representaría un pago, no un QR que cobra muchas veces.
 
 import { fechaMx } from "./data";
+import { claveLocal } from "@/lib/prueba";
 
 export interface QrFijo {
   /** Folio del QR fijo, ej: QR-FIJO-20261201-0001. Es el numRef que se manda a Pey. */
@@ -37,7 +38,7 @@ const KEY_QR_FIJO = "supercodi:qr-fijo";
 function leer<T>(key: string, fallback: T): T {
   if (typeof window === "undefined") return fallback;
   try {
-    const raw = localStorage.getItem(key);
+    const raw = localStorage.getItem(claveLocal(key));
     return raw ? (JSON.parse(raw) as T) : fallback;
   } catch {
     return fallback;
@@ -50,12 +51,12 @@ export function leerQrFijo(): QrFijo | null {
 
 export function guardarQrFijo(qr: QrFijo) {
   if (typeof window === "undefined") return;
-  localStorage.setItem(KEY_QR_FIJO, JSON.stringify(qr));
+  localStorage.setItem(claveLocal(KEY_QR_FIJO), JSON.stringify(qr));
 }
 
 export function borrarQrFijo() {
   if (typeof window === "undefined") return;
-  localStorage.removeItem(KEY_QR_FIJO);
+  localStorage.removeItem(claveLocal(KEY_QR_FIJO));
 }
 
 /** Folio legible para el QR fijo. */

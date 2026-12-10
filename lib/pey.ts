@@ -12,6 +12,7 @@
 //    Si la firma no coincide, se rechaza. Nunca se marca un pago
 //    como pagado sin verificar la firma.
 
+import { enModoPrueba } from "@/lib/prueba-servidor";
 import { createHmac, timingSafeEqual } from "node:crypto";
 
 export interface CrearCobroInput {
@@ -66,7 +67,7 @@ export const WEBHOOK_TOLERANCIA_SEGUNDOS = 300;
 
 /** ¿Hay llave real configurada? Solo se lee en el servidor. */
 export function tieneKeyReal(): boolean {
-  return Boolean(process.env.PEY_API_KEY);
+  return !enModoPrueba() && Boolean(process.env.PEY_API_KEY);
 }
 
 // ---------------------------------------------------------------------------
@@ -119,7 +120,7 @@ export function mensajeErrorPey(status: number, detalle: string): string {
 // ---------------------------------------------------------------------------
 
 export async function crearCobro(input: CrearCobroInput): Promise<CrearCobroResult> {
-  const apiKey = process.env.PEY_API_KEY;
+  const apiKey = enModoPrueba() ? undefined : process.env.PEY_API_KEY;
 
   // --- MODO DEMO: sin llave, QR simulado ---
   if (!apiKey) {
@@ -358,7 +359,7 @@ export function validarCobroCelular(amount: number, phoneNumber: string, concept
 }
 
 export async function crearCobroCelular(input: CrearCobroCelularInput): Promise<CrearCobroCelularResult> {
-  const apiKey = process.env.PEY_API_KEY;
+  const apiKey = enModoPrueba() ? undefined : process.env.PEY_API_KEY;
   if (!apiKey) {
     // DEMO: no se manda nada a ningún banco.
     return {

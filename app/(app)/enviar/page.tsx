@@ -27,7 +27,7 @@ export default function EnviarPage() {
           <h1 className="mt-3 text-3xl font-extrabold">¡Enviado!</h1>
           <p className="mt-2 text-xl">Le mandaste ${monto} MXN a {contacto}.</p>
         </div>
-        <div className="px-5 pt-5"><BigButton href="/">Volver al inicio</BigButton></div>
+        <div className="px-5 pt-5"><BigButton href="/app">Volver al inicio</BigButton></div>
         <BottomNav />
       </div>
     );

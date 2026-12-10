@@ -57,13 +57,13 @@ export function BottomNav() {
         { href: "/compro/cuenta", label: "Cuenta", icono: UserRound },
       ]
     : [
-        { href: "/", label: "Inicio", icono: House },
+        { href: "/app", label: "Inicio", icono: House },
         { href: "/mi-qr", label: "Mi QR", icono: QrCode },
         { href: "/comerciante", label: "Cobros", icono: Banknote },
         { href: "/ajustes", label: "Ajustes", icono: Settings },
       ];
   const esActiva = (href: string) => {
-    if (href === "/") return ruta === "/";
+    if (href === "/app") return ruta === "/app";
     // "Pagar a un negocio" cuelga de Inicio del comprador.
     if (href === "/compro") return ruta === "/compro" || !!ruta?.startsWith("/negocio");
     // El QR para pagar con EFDI se abre desde Ajustes.

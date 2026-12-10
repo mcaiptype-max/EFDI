@@ -70,7 +70,7 @@ export default function DividirPage() {
             </div>
           ))}
           {split.estado === "completa" && <p className="rounded-3xl bg-exitoClaro p-4 text-center text-lg font-bold text-exito"><ConIcono icono={PartyPopper}>Cuenta completa. Ya se puede pagar al negocio.</ConIcono></p>}
-          <BigButton href="/" variante="secundario">Volver al inicio</BigButton>
+          <BigButton href="/app" variante="secundario">Volver al inicio</BigButton>
         </div>
         <BottomNav />
       </div>

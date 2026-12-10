@@ -9,6 +9,16 @@ EFDI es una app de pagos para PyMEs de Puebla y Tlaxcala hecha con CoDi y Pey. E
 
 ---
 
+## Ligas
+
+| Liga | Qué es |
+|---|---|
+| `efdi.vercel.app` | Página de presentación: qué es EFDI, cómo funciona, un celular con la app en modo prueba, video y estado |
+| `efdi.vercel.app/app?prueba=1` | La app en **modo prueba**: no llama a Pey ni a Supabase, guarda sus datos aparte en el celular y muestra la franja celeste "Modo prueba" |
+| `efdi.vercel.app/app?prueba=0` | La app **real** (borra el modo prueba de ese navegador) |
+
+El video y la lista "Qué ya funciona y qué falta" de la página se cambian en `lib/presentacion.ts`.
+
 ## Dos modos en la misma app
 
 Al abrir EFDI se elige **Vendo** o **Compro**. Cada modo tiene su inicio y su barra inferior, y se puede cambiar cuando sea.
@@ -109,7 +119,10 @@ Si algo no llega: Vercel → Logs → busca `[webhook Pey]`. "Firma inválida" =
 ```
 super-codi/
 ├── app/
-│   ├── page.tsx                  # Elegir modo + Inicio del vendedor
+│   ├── page.tsx                  # Página de presentación (/)
+│   ├── (app)/                    # Toda la app (el grupo no cambia las ligas)
+│   │   ├── layout.tsx            # Columna de celular + franja de modo prueba
+│   │   ├── app/                  # /app: elegir modo + Inicio del vendedor
 │   ├── mi-qr/                    # QR del mostrador (Vendo, principal)
 │   ├── cobrar/, pago/[id]/       # Cobrar monto exacto (QR dinámico en el celular del vendedor)
 │   ├── comerciante/              # Cobros (historial del día) + qr-tienda/ (QR para pagar con EFDI)
@@ -125,11 +138,14 @@ super-codi/
 │       ├── webhooks/pey/         # Webhook con firma verificada
 │       ├── mi-qr/, pago/[id]/, pagos/guardar/, pedidos/, pedido/[id]/
 │       └── simular-pago/         # Solo modo de prueba (403 con clave real)
+├── middleware.ts                 # Enciende/apaga el modo prueba con ?prueba=1 / ?prueba=0
 ├── components/                   # Header + barras de cada modo, BigButton, QrCard, tarjetas
 ├── lib/
 │   ├── pey.ts                    # Integración con Pey + verificación del webhook
 │   ├── comprador.ts              # Modo, Mi cuenta para pagar, carrito
 │   ├── db.ts, supabase.ts, sync.ts, store.ts   # Datos (Supabase o el celular)
+│   ├── prueba.ts, prueba-servidor.ts           # Modo prueba (?prueba=1, cookie efdi_prueba)
+│   ├── presentacion.ts                         # Video y estado de la página de presentación
 │   └── data.ts, letrero.ts, colores.ts, aviso-pago.ts, qr-fijo.ts, types.ts
 └── supabase/schema.sql           # Tablas + datos de ejemplo
 ```
@@ -146,7 +162,7 @@ super-codi/
 
 ## Nota técnica
 
-Next.js **14.2.35** (último parche de la rama 14). La rama 14 ya no recibe más arreglos de seguridad; EFDI no usa las funciones afectadas (`next/image`, middleware, rewrites, Server Actions), pero conviene **migrar a Next 16 después del hackatón**.
+Next.js **14.2.35** (último parche de la rama 14). La rama 14 ya no recibe más arreglos de seguridad. Desde la página de presentación EFDI usa `middleware` (solo para encender el modo prueba, no protege nada) y `next/image` (solo con imágenes propias de `public/`); no usa rewrites ni Server Actions. Conviene **migrar a Next 16 después del hackatón**.
 
 ---
 

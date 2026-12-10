@@ -19,6 +19,7 @@ import { folioCorto, horaMx, mxn, mxnCorto } from "@/lib/data";
 import type { EstadoPedido, Order, Payment } from "@/lib/types";
 import { BellRing, CircleCheck, FlaskConical, PackageCheck, RefreshCw, ShoppingBag, TimerOff, Truck, ChefHat } from "lucide-react";
 import { ConIcono, TRAZO } from "@/components/Icono";
+import { claveLocal } from "@/lib/prueba";
 
 const VIGENCIA_SEGUNDOS = 600; // la solicitud dura 10 min (igual que en el servidor)
 
@@ -168,7 +169,7 @@ export default function SeguimientoPage({ params }: { params: { id: string } }) 
       // Mismo folio y mismo pedido; nueva solicitud (nuevo transactionId).
       const nuevo: Payment = { ...pago, peyId: d.transactionId, transactionId: d.transactionId, createdAt: new Date().toISOString(), status: "pendiente" };
       const resto = listarPagos().filter((x) => x.id !== pago.id);
-      localStorage.setItem("supercodi:pagos", JSON.stringify(resto));
+      localStorage.setItem(claveLocal("supercodi:pagos"), JSON.stringify(resto));
       guardarPago(nuevo);
       await guardarEnServidor(nuevo);
       pagoRef.current = nuevo;

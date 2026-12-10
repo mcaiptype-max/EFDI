@@ -407,7 +407,7 @@ export default function Presentacion() {
                 Pruébalo tú: tarda menos de un minuto.
               </h2>
               <p className="mt-4 max-w-[36rem] text-lg leading-relaxed text-white/85">
-                En la demo entra a Vendo, crea tu QR y toca Simular pago. Después cambia a Compro y paga a Frutas El Güero.
+                En la demo entra a Vendo, crea tu QR y toca Simular pago. Después, en Ajustes, cambia a modo Compro y paga a Frutas El Güero.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <BotonDemo claro />

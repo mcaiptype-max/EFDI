@@ -9,17 +9,17 @@ export const VIDEO_URL = "";
 export const REPO_URL = "https://github.com/mcaiptype-max/EFDI";
 
 /** Fecha de la lista "Qué ya funciona". Cámbiala cuando la actualices. */
-export const ESTADO_FECHA = "9 de diciembre de 2026";
+export const ESTADO_FECHA = "10 de diciembre de 2026";
 
 /** Qué ya se probó y qué falta. Cambia "pendiente" por "probado" (y el
- *  texto) cuando hagas los pagos reales de $1. */
+ *  texto) cuando lo pruebes. */
 export const ESTADO: { texto: string; estado: "probado" | "pendiente" }[] = [
-  { texto: "Flujo completo en modo prueba: crear el QR, recibir el aviso de pago, ver Cobros y pagar desde Compro.", estado: "probado" },
+  { texto: "Pago real con CoDi al QR del mostrador, con monto libre: el cliente pagó desde la app de su banco.", estado: "probado" },
+  { texto: "Aviso firmado de Pey (webhook) verificado y guardado: el pago aparece solo en el panel del negocio.", estado: "probado" },
+  { texto: "Cobro por mensaje real: escanear con EFDI, recibir la solicitud en el banco, aprobarla y verla confirmada.", estado: "probado" },
+  { texto: "Flujo completo en modo prueba, sin dinero: crear el QR, simular pagos, ver Cobros y pagar desde Compro.", estado: "probado" },
   { texto: "Pantallas revisadas con teclado, lector de pantalla y a 320 px de ancho.", estado: "probado" },
-  { texto: "Cuenta de Pey activa con la CLABE del negocio.", estado: "probado" },
-  { texto: "Pago real con CoDi al QR del mostrador, con monto libre ($0.01 y luego $1).", estado: "pendiente" },
-  { texto: "Que el aviso de Pey (webhook) registre ese pago con su monto real en el panel.", estado: "pendiente" },
-  { texto: "Cobro por mensaje: solicitud CoDi al celular del cliente con un banco real.", estado: "pendiente" },
+  { texto: "Que cada negocio registre su propia CLABE (la API de Pey ya lo permite con POST /bank-account). Hoy el piloto cobra a una sola cuenta.", estado: "pendiente" },
 ];
 
 /** Convierte una liga de YouTube o Drive en la de "insertar". */

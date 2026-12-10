@@ -1,9 +1,10 @@
 -- SuperCoDi — esquema de Supabase (PostgreSQL)
 -- Cómo usarlo: en tu proyecto de Supabase > SQL Editor > pega todo
--- este archivo y ejecútalo. Después llena NEXT_PUBLIC_SUPABASE_URL y
--- NEXT_PUBLIC_SUPABASE_ANON_KEY en .env.local.
--- Las políticas RLS están abiertas para la demo del hackatón.
--- Antes de producción, restringe por usuario autenticado.
+-- este archivo y ejecútalo. Después pon en Vercel (Environment
+-- Variables): NEXT_PUBLIC_SUPABASE_URL, NEXT_PUBLIC_SUPABASE_ANON_KEY y
+-- SUPABASE_SERVICE_ROLE_KEY (esta última es obligatoria).
+-- Seguridad: el público solo puede LEER pagos, pedidos, negocios y
+-- productos; todo lo demás lo escribe el servidor (ver RLS abajo).
 -- Se puede ejecutar VARIAS VECES sin error: borra y recrea las
 -- políticas, y no duplica los negocios ni los productos semilla.
 
@@ -134,7 +135,12 @@ create table if not exists webhook_events (
 -- La idempotencia del QR fijo vive en el folio (único por transacción).
 create index if not exists payments_pey_id_idx on payments(pey_id) where pey_id is not null;
 
--- RLS abierto para la demo (hackatón). Restringir antes de producción.
+-- Seguridad (RLS). TODAS las escrituras las hace el servidor de EFDI
+-- con SUPABASE_SERVICE_ROLE_KEY, que se salta RLS. La llave pública
+-- (anon) va dentro de la página, así que solo puede LEER lo necesario:
+-- pagos y pedidos (para verlos al instante con Realtime) y negocios y
+-- productos. Nadie con la llave pública puede crear ni cambiar un pago.
+-- Por eso SUPABASE_SERVICE_ROLE_KEY es obligatoria en Vercel.
 alter table users enable row level security;
 alter table merchants enable row level security;
 alter table products enable row level security;
@@ -144,64 +150,26 @@ alter table splits enable row level security;
 alter table webhook_events enable row level security;
 alter table qr_fijo enable row level security;
 
--- Nombres viejos de políticas (versiones anteriores de este archivo).
-drop policy if exists "demo: lectura pública" on users;
-drop policy if exists "demo: escritura pública" on users;
-drop policy if exists "demo: lectura pública" on merchants;
-drop policy if exists "demo: escritura pública" on merchants;
-drop policy if exists "demo: lectura pública" on products;
-drop policy if exists "demo: escritura pública" on products;
-drop policy if exists "demo: lectura pública" on orders;
-drop policy if exists "demo: escritura pública" on orders;
-drop policy if exists "demo: lectura pública" on payments;
-drop policy if exists "demo: escritura pública" on payments;
-drop policy if exists "demo: lectura pública" on splits;
-drop policy if exists "demo: escritura pública" on splits;
-drop policy if exists "demo: lectura pública" on webhook_events;
-drop policy if exists "demo: escritura pública" on webhook_events;
-drop policy if exists "demo: lectura pública" on qr_fijo;
-drop policy if exists "demo: escritura pública" on qr_fijo;
+-- Borra las políticas de versiones anteriores (que dejaban escribir).
+do $$
+declare t text;
+begin
+  foreach t in array array['users','merchants','products','orders','payments','splits','webhook_events','qr_fijo'] loop
+    execute format('drop policy if exists %I on public.%I', 'demo: lectura pública', t);
+    execute format('drop policy if exists %I on public.%I', 'demo: escritura pública', t);
+    execute format('drop policy if exists %I on public.%I', 'demo: leer', t);
+    execute format('drop policy if exists %I on public.%I', 'demo: insertar', t);
+    execute format('drop policy if exists %I on public.%I', 'demo: actualizar', t);
+    execute format('drop policy if exists %I on public.%I', 'publico: leer', t);
+  end loop;
+end $$;
 
-drop policy if exists "demo: leer" on users;
-create policy "demo: leer" on users for select using (true);
-drop policy if exists "demo: leer" on merchants;
-create policy "demo: leer" on merchants for select using (true);
-drop policy if exists "demo: leer" on products;
-create policy "demo: leer" on products for select using (true);
-drop policy if exists "demo: leer" on orders;
-create policy "demo: leer" on orders for select using (true);
-drop policy if exists "demo: leer" on payments;
-create policy "demo: leer" on payments for select using (true);
-drop policy if exists "demo: leer" on splits;
-create policy "demo: leer" on splits for select using (true);
-drop policy if exists "demo: insertar" on users;
-create policy "demo: insertar" on users for insert with check (true);
-drop policy if exists "demo: insertar" on merchants;
-create policy "demo: insertar" on merchants for insert with check (true);
-drop policy if exists "demo: insertar" on products;
-create policy "demo: insertar" on products for insert with check (true);
-drop policy if exists "demo: insertar" on orders;
-create policy "demo: insertar" on orders for insert with check (true);
-drop policy if exists "demo: actualizar" on orders;
-create policy "demo: actualizar" on orders for update using (true);
-drop policy if exists "demo: insertar" on payments;
-create policy "demo: insertar" on payments for insert with check (true);
-drop policy if exists "demo: actualizar" on payments;
-create policy "demo: actualizar" on payments for update using (true);
-drop policy if exists "demo: insertar" on splits;
-create policy "demo: insertar" on splits for insert with check (true);
-drop policy if exists "demo: actualizar" on splits;
-create policy "demo: actualizar" on splits for update using (true);
-drop policy if exists "demo: leer" on webhook_events;
-create policy "demo: leer" on webhook_events for select using (true);
-drop policy if exists "demo: leer" on qr_fijo;
-create policy "demo: leer" on qr_fijo for select using (true);
-drop policy if exists "demo: insertar" on qr_fijo;
-create policy "demo: insertar" on qr_fijo for insert with check (true);
-drop policy if exists "demo: actualizar" on qr_fijo;
-create policy "demo: actualizar" on qr_fijo for update using (true);
-drop policy if exists "demo: insertar" on webhook_events;
-create policy "demo: insertar" on webhook_events for insert with check (true);
+-- Solo lectura pública. users (tiene PIN), splits, webhook_events y
+-- qr_fijo quedan sin política: la llave pública no ve nada de ellas.
+create policy "publico: leer" on merchants for select using (true);
+create policy "publico: leer" on products for select using (true);
+create policy "publico: leer" on orders for select using (true);
+create policy "publico: leer" on payments for select using (true);
 
 -- Datos semilla: 3 negocios piloto (los mismos de lib/data.ts)
 insert into merchants (slug, nombre, tipo, descripcion, ciudad, distancia, rating, emoji, tiempo) values

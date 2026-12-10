@@ -62,6 +62,29 @@ function pagosLocales(peyId?: string): Payment[] {
   return listarPagos().filter((p) => p.peyId === peyId && p.status === "pagado");
 }
 
+// Pagos que ya se avisaron en este celular, por QR. Se guardan los
+// últimos 300 ids para que el aviso no se repita al volver a abrir.
+const KEY_AVISADOS = "efdi:pagos-avisados:";
+
+function leerAvisados(peyId = ""): Set<string> | null {
+  try {
+    const crudo = localStorage.getItem(KEY_AVISADOS + peyId);
+    if (!crudo) return null;
+    const lista = JSON.parse(crudo);
+    return Array.isArray(lista) ? new Set(lista.filter((x): x is string => typeof x === "string")) : null;
+  } catch {
+    return null;
+  }
+}
+
+function guardarAvisados(peyId: string | undefined, ids: Set<string>) {
+  try {
+    localStorage.setItem(KEY_AVISADOS + (peyId ?? ""), JSON.stringify(Array.from(ids).slice(-300)));
+  } catch {
+    // Sin almacenamiento: el aviso solo se evita durante esta visita.
+  }
+}
+
 export default function MiQrPage() {
   const [qr, setQr] = useState<QrFijo | null>(null);
   const [cargando, setCargando] = useState(false);
@@ -249,18 +272,27 @@ export default function MiQrPage() {
     conocidos.current = null;
   }, [qr?.peyId]);
 
-  // ¡Llegó un pago! Se compara con los ids ya vistos. En la primera
-  // carga solo se memorizan (no se celebra lo que ya estaba).
+  // ¡Llegó un pago! Se compara con los ids ya avisados, que se guardan
+  // en el celular: cada pago se avisa UNA sola vez, aunque se cierre y
+  // se vuelva a abrir Mi QR. Antes la lista empezaba vacía, los pagos
+  // guardados llegaban un instante después y se avisaban otra vez.
   useEffect(() => {
-    if (!qr) return;
+    if (!qr || cargandoPagos) return; // esperar la primera carga real
     const ids = pagos.map((p) => p.id);
     if (conocidos.current === null) {
-      conocidos.current = new Set(ids);
-      return;
+      const guardados = leerAvisados(qr.peyId);
+      if (!guardados) {
+        // Primera vez en este celular: lo que ya estaba no se celebra.
+        conocidos.current = new Set(ids);
+        guardarAvisados(qr.peyId, conocidos.current);
+        return;
+      }
+      conocidos.current = guardados;
     }
     const nuevos = pagos.filter((p) => !conocidos.current!.has(p.id));
-    ids.forEach((id) => conocidos.current!.add(id));
     if (nuevos.length === 0) return;
+    ids.forEach((id) => conocidos.current!.add(id));
+    guardarAvisados(qr.peyId, conocidos.current);
     const pago = nuevos[0]; // la lista viene del más reciente al más viejo
     setDestacadoId(pago.id);
     setNuevoHasta(Date.now() + 10_000);
@@ -300,7 +332,7 @@ export default function MiQrPage() {
     timerTitulo.current = setTimeout(() => {
       document.title = tituloOriginal.current;
     }, 8000);
-  }, [pagos, qr, sonidoOn]);
+  }, [pagos, qr, sonidoOn, cargandoPagos]);
 
   // Al salir de la pantalla, el título vuelve a la normalidad.
   useEffect(

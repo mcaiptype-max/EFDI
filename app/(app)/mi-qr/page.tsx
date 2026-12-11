@@ -49,9 +49,10 @@ import { nuevaClaveIdempotencia } from "@/lib/sync";
 import { LETRERO, letreroPng } from "@/lib/letrero";
 import { COLOR, FUENTE_TITULO } from "@/lib/colores";
 import type { Payment } from "@/lib/types";
-import { BellOff, BellRing, CircleCheck, Download, FlaskConical, Printer, QrCode, Smartphone, TriangleAlert, WifiOff } from "lucide-react";
+import { BellOff, BellRing, CircleCheck, Download, FlaskConical, Printer, Smartphone, TriangleAlert, WifiOff } from "lucide-react";
 import { ConIcono, TRAZO } from "@/components/Icono";
 import { claveLocal, enPruebaCliente } from "@/lib/prueba";
+import { Consejo } from "@/components/Consejo";
 
 // Mismo valor que QR_FIJO_EXPIRACION_SEGUNDOS en lib/pey.ts (no se
 // importa lib/pey.ts aquí porque usa node:crypto, solo servidor).
@@ -531,14 +532,14 @@ export default function MiQrPage() {
   if (!qr) {
     return (
       <div>
-        <Header titulo="Mi QR del mostrador" subtitulo="Imprímelo, pégalo en tu mostrador y cobra todo el día." />
+        <Header titulo="Mi QR del mostrador" />
         <div className="space-y-4 px-5 pt-5">
           {avisoPiloto}
           {/* El botón va primero: antes quedaba debajo de la barra inferior. */}
           {error && <p role="alert" className="rounded-2xl bg-peligroClaro p-3 font-bold text-peligro">{error}</p>}
           <div>
             <label htmlFor="nombre-negocio" className="block text-lg font-bold text-tinta">
-              Nombre de tu negocio <span className="font-bold text-tintaSuave">(sale en tu letrero)</span>
+              Nombre de tu negocio
             </label>
             <input
               id="nombre-negocio"
@@ -554,28 +555,10 @@ export default function MiQrPage() {
           <BigButton onClick={generarQr} disabled={cargando}>
             {cargando ? "Creando tu QR…" : "Crear mi QR"}
           </BigButton>
-          {!esPiloto && (
-            <p className="text-center text-sm text-tintaSuave">
-              Sin terminal. El dinero llega directo a tu cuenta de banco.
-            </p>
-          )}
-          <div className="rounded-3xl border border-borde bg-white p-5 text-lg leading-relaxed">
-            <QrCode aria-hidden size={32} strokeWidth={TRAZO} className="text-naranjaOscuro" />
-            <p className="mt-2 font-bold text-tinta">¿Cómo funciona?</p>
-            <ol className="mt-2 list-decimal space-y-1 pl-5 text-tinta">
-              <li>Creas tu QR del mostrador.</li>
-              <li>Lo imprimes y lo pegas en tu mostrador.</li>
-              <li>El cliente lo escanea con su banco y <b>escribe el monto que acordaron</b>, como si pagara en efectivo.</li>
-              <li>Tú lo ves aquí al instante, sin revisar tu banco.</li>
-            </ol>
-            <p className="mt-3 text-tintaSuave">
-              No tienes que capturar productos ni precios: el precio lo acuerdas en persona, como siempre.
-            </p>
-          </div>
-          <div className="mt-2">
-            <p className="mb-2 text-center text-base text-tintaSuave">¿Ya sabes el total? Crea un QR solo para esa venta.</p>
-            <BigButton href="/cobrar" variante="secundario">Cobrar monto exacto</BigButton>
-          </div>
+          <Consejo id="miqr-crear">
+            Tu cliente escanea este QR con su banco y <strong>escribe el monto</strong>, como si pagara en efectivo. Tú lo ves aquí al instante.
+          </Consejo>
+          <BigButton href="/cobrar" variante="secundario">Cobrar monto exacto</BigButton>
         </div>
         <BottomNav />
       </div>
@@ -766,7 +749,6 @@ export default function MiQrPage() {
               <div aria-busy="true" className="h-full w-full rounded-2xl bg-melonClaro efdi-latido" />
             )}
           </div>
-          <p className="mt-2 text-center text-base text-tintaSuave">Tu cliente lo escanea con su banco y escribe el monto.</p>
           <div className="mt-4 space-y-3">
             <BigButton onClick={() => setMostrarQr(true)}><ConIcono icono={Smartphone}>Mostrar en pantalla</ConIcono></BigButton>
             <div className="grid grid-cols-2 gap-3">
@@ -789,6 +771,10 @@ export default function MiQrPage() {
             </div>
           </div>
         </section>
+
+        <Consejo id="miqr-listo">
+          Imprímelo y pégalo en tu mostrador. Cuando te paguen, el aviso sale arriba con sonido.
+        </Consejo>
 
         {/* 2. ÚLTIMO PAGO, justo debajo del QR. */}
         {cargandoPagos && !ultimo ? (
@@ -843,7 +829,7 @@ export default function MiQrPage() {
         ) : (
           <section aria-labelledby="titulo-esperando" className="rounded-3xl border-2 border-dashed border-tinta/30 bg-white p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 id="titulo-esperando" className="text-lg font-bold text-tinta">Tu QR está listo. Esperando el primer pago…</h2>
+              <h2 id="titulo-esperando" className="text-lg font-bold text-tinta">Esperando tu primer pago…</h2>
               <div className="flex flex-wrap items-center gap-3">
                 <p className="flex items-center gap-2 text-base font-bold text-tinta">
                   <span aria-hidden className={`inline-block h-3 w-3 rounded-full ${sinConexion ? "bg-aviso" : enVivo ? "bg-exito efdi-latido" : "bg-tinta/60"}`} />
@@ -900,9 +886,9 @@ export default function MiQrPage() {
                 </li>
               ))}
             </ul>
-            <p className="mt-2 text-sm text-tintaSuave">
-              ¿Dos pagos iguales? Compara la hora con la confirmación que te enseña tu cliente.
-            </p>
+            <div className="mt-3">
+              <Consejo id="miqr-iguales">¿Dos pagos iguales? Compara la hora con la confirmación que te enseña tu cliente.</Consejo>
+            </div>
           </section>
         )}
 
@@ -917,7 +903,7 @@ export default function MiQrPage() {
         {qr.modo === "demo" && (
           <div id="simulador" className="rounded-3xl border-2 border-dashed border-tinta/30 p-4">
             <p id="texto-simulador" className="font-bold text-tinta">
-              <ConIcono icono={FlaskConical} className="!justify-start">Practicar: hacer como que un cliente te pagó</ConIcono>
+              <ConIcono icono={FlaskConical} className="!justify-start">Simular un pago (práctica)</ConIcono>
             </p>
             <div className="mt-3 flex flex-wrap gap-2">
               <label className="sr-only" htmlFor="monto-simulado">Monto de práctica en pesos</label>
@@ -935,7 +921,6 @@ export default function MiQrPage() {
                 Simular pago
               </button>
             </div>
-            <p className="mt-2 text-sm text-tinta/80">Solo para practicar. Con clientes reales, el pago aparece solo.</p>
           </div>
         )}
       </div>

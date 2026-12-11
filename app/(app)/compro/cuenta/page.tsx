@@ -9,7 +9,8 @@ import { useRouter } from "next/navigation";
 import BigButton from "@/components/BigButton";
 import { BottomNav, Header } from "@/components/Header";
 import { BANCOS, borrarCuenta, celularBonito, guardarCuenta, guardarModo, leerCuenta, type CuentaCompra } from "@/lib/comprador";
-import { CircleCheck, ShieldCheck, Store } from "lucide-react";
+import { CircleCheck, Store } from "lucide-react";
+import { BotonRepetirConsejos, Consejo } from "@/components/Consejo";
 import { ConIcono, TRAZO } from "@/components/Icono";
 
 const CAMPO =
@@ -64,12 +65,14 @@ export default function MiCuenta() {
 
   return (
     <div>
-      <Header titulo="Mi cuenta para pagar" subtitulo="Tu celular recibe las solicitudes de cobro de tu banco." />
+      <Header titulo="Mi cuenta para pagar" />
       <form onSubmit={guardar} className="space-y-4 px-5 pt-5" noValidate>
+        <Consejo id="cuenta-privacidad">
+          A tu celular te llega la solicitud de cobro de tu banco. EFDI <strong>no guarda</strong> tu CLABE, tu tarjeta ni tus contraseñas.
+        </Consejo>
         <div>
           <label htmlFor="cuenta-nombre" className="text-lg font-bold text-tinta">Tu nombre</label>
           <input id="cuenta-nombre" value={nombre} onChange={(e) => setNombre(e.target.value)} autoComplete="given-name" placeholder="Ej: Ana" className={CAMPO} />
-          <p className="mt-1 text-sm text-tintaSuave">El negocio ve quién le pagó.</p>
         </div>
         <div>
           <label htmlFor="cuenta-celular" className="text-lg font-bold text-tinta">Tu celular</label>
@@ -86,7 +89,7 @@ export default function MiCuenta() {
             className={`${CAMPO} tabular-nums`}
           />
           <p id="cuenta-ayuda-celular" className="mt-1 text-sm text-tintaSuave">
-            Para recibir la solicitud, tu banco debe tener CoDi activado con este número.
+            Debe tener CoDi activado en tu banco.
           </p>
         </div>
         <div>
@@ -99,7 +102,6 @@ export default function MiCuenta() {
               <option key={b} value={b}>{b}</option>
             ))}
           </select>
-          <p className="mt-1 text-sm text-tintaSuave">Solo para decirte dónde te va a llegar la solicitud.</p>
         </div>
 
         {error && <p role="alert" className="rounded-2xl bg-peligroClaro p-3 font-bold text-peligro">{error}</p>}
@@ -113,15 +115,6 @@ export default function MiCuenta() {
 
         <BigButton type="submit">{guardada ? "Guardar cambios" : "Guardar"}</BigButton>
 
-        <div className="rounded-3xl bg-white p-4 text-base text-tinta">
-          <p className="font-bold">
-            <ConIcono icono={ShieldCheck} className="!justify-start">Lo que EFDI no guarda</ConIcono>
-          </p>
-          <p className="mt-1 text-tintaSuave">
-            Ni tu CLABE, ni tu tarjeta, ni tus contraseñas. Cada pago lo apruebas tú en la app de tu banco, y el
-            dinero va directo de tu cuenta al negocio.
-          </p>
-        </div>
 
         {guardada && (
           <button
@@ -147,6 +140,7 @@ export default function MiCuenta() {
         >
           Ver la presentación de EFDI
         </a>
+        <BotonRepetirConsejos />
       </form>
       <BottomNav />
     </div>

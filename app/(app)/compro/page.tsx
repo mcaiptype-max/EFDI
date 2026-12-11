@@ -3,6 +3,7 @@
 // tengo por aprobar (para no perder un pago) y los negocios cerca.
 "use client";
 
+import { Consejo } from "@/components/Consejo";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { MERCHANTS } from "@/lib/data";
@@ -32,6 +33,10 @@ export default function InicioComprador() {
     <div>
       <Header titulo="Hola, ¿qué vas a comprar?" />
       <div className="space-y-6 px-5 pt-6">
+        <Consejo id="inicio-compro">
+          Escanea el QR de la tienda, escribe cuánto pagas y <strong>apruébalo en tu banco</strong> con tu huella o NIP.
+        </Consejo>
+
         <Link
           href="/compro/escanear"
           className="flex items-center gap-4 rounded-3xl bg-naranja p-6 text-white shadow-boton transition-transform duration-150 ease-out active:scale-[0.98]"
@@ -39,7 +44,6 @@ export default function InicioComprador() {
           <ScanLine aria-hidden size={56} strokeWidth={2} className="shrink-0" />
           <span className="min-w-0">
             <span className="block font-display text-3xl font-extrabold leading-tight">Escanear QR de la tienda</span>
-            <span className="mt-1 block text-lg leading-snug">Escribe cuánto pagas y apruébalo en tu banco.</span>
           </span>
         </Link>
 
@@ -49,10 +53,7 @@ export default function InicioComprador() {
             className="flex items-center gap-3 rounded-3xl border-2 border-bordeFuerte bg-white px-4 py-3 transition-transform duration-150 ease-out active:scale-[0.99]"
           >
             <Smartphone aria-hidden size={28} strokeWidth={TRAZO} className="shrink-0 text-naranjaOscuro" />
-            <span className="min-w-0">
-              <span className="block text-lg font-bold text-tinta">Agrega tu celular para pagar</span>
-              <span className="block text-sm text-tintaSuave">Ahí te llega la solicitud de cobro de tu banco.</span>
-            </span>
+            <span className="min-w-0 text-lg font-bold text-tinta">Agrega tu celular para pagar</span>
           </Link>
         )}
 

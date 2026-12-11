@@ -6,6 +6,7 @@
 // los datos de este celular (modo de prueba).
 "use client";
 
+import { Consejo } from "@/components/Consejo";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { listarPagos } from "@/lib/store";
 import { supabase } from "@/lib/supabase";
@@ -105,6 +106,7 @@ export default function Cobros() {
     <div>
       <Header titulo="Cobros" />
       <div className="space-y-5 px-5 pt-5">
+        <Consejo id="cobros">Aquí se suma todo lo que te pagan: hoy arriba y los días anteriores abajo.</Consejo>
         <section aria-labelledby="titulo-hoy" className="rounded-3xl bg-tinta p-5 text-white">
           <h2 id="titulo-hoy" className="text-base">Cobrado hoy</h2>
           <p className="break-all font-display text-5xl font-extrabold tabular-nums">{mxnCorto(totalHoy)}</p>

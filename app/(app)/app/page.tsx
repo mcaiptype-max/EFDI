@@ -11,22 +11,23 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { leerQrFijo } from "@/lib/qr-fijo";
 import { guardarModo, leerModo, type Modo } from "@/lib/comprador";
-import BigButton from "@/components/BigButton";
 import { BottomNav, Header } from "@/components/Header";
-import { Banknote, HandCoins, Lightbulb, QrCode, ScanQrCode, ShoppingBag, Store } from "lucide-react";
+import { Banknote, HandCoins, QrCode, ScanQrCode, ShoppingBag, Store } from "lucide-react";
+import { Consejo } from "@/components/Consejo";
 import { TRAZO } from "@/components/Icono";
 
 const ACCIONES = [
-  { href: "/cobrar", icono: HandCoins, label: "Cobrar monto exacto", desc: "Un QR solo para esa venta" },
-  { href: "/comerciante/qr-tienda", icono: ScanQrCode, label: "QR para pagar con EFDI", desc: "Tu cliente paga desde su celular, sin abrir su banco" },
-  { href: "/comerciante", icono: Banknote, label: "Cobros", desc: "Todo lo que ha entrado hoy" },
+  { href: "/cobrar", icono: HandCoins, label: "Cobrar monto exacto" },
+  { href: "/comerciante/qr-tienda", icono: ScanQrCode, label: "QR para pagar con EFDI" },
+  { href: "/comerciante", icono: Banknote, label: "Cobros" },
 ];
 
 function ElegirModo({ onElegir }: { onElegir: (m: Modo) => void }) {
   return (
     <div>
-      <Header titulo="¿Qué vas a hacer hoy?" subtitulo="Puedes cambiarlo cuando quieras." />
+      <Header titulo="¿Qué vas a hacer hoy?" />
       <div className="space-y-4 px-5 pt-6">
+        <Consejo id="elegir">Puedes cambiar de modo cuando quieras, desde Ajustes o Cuenta.</Consejo>
         <button
           type="button"
           onClick={() => onElegir("vendo")}
@@ -34,7 +35,7 @@ function ElegirModo({ onElegir }: { onElegir: (m: Modo) => void }) {
         >
           <Store aria-hidden size={44} strokeWidth={TRAZO} />
           <span className="mt-2 block font-display text-3xl font-extrabold">Vendo</span>
-          <span className="mt-1 block text-lg leading-snug">Cobro en mi puesto o tienda con mi QR del mostrador.</span>
+          <span className="mt-1 block text-lg leading-snug">Cobro en mi negocio.</span>
         </button>
         <button
           type="button"
@@ -43,9 +44,7 @@ function ElegirModo({ onElegir }: { onElegir: (m: Modo) => void }) {
         >
           <ShoppingBag aria-hidden size={44} strokeWidth={TRAZO} className="text-naranjaOscuro" />
           <span className="mt-2 block font-display text-3xl font-extrabold">Compro</span>
-          <span className="mt-1 block text-lg leading-snug text-tintaSuave">
-            Escaneo el QR de una tienda y pago con la app de mi banco.
-          </span>
+          <span className="mt-1 block text-lg leading-snug text-tintaSuave">Pago en una tienda.</span>
         </button>
       </div>
     </div>
@@ -83,6 +82,10 @@ export default function Home() {
       <Header titulo="Hola, ¿qué vas a cobrar hoy?" />
 
       <div className="space-y-6 px-5 pt-6">
+        <Consejo id="inicio-vendo">
+          Empieza por tu <strong>QR del mostrador</strong>: lo creas una vez, lo imprimes y tus clientes te pagan con la app de su banco.
+        </Consejo>
+
         {/* QR del mostrador: lo primero y más grande */}
         <section>
           <Link
@@ -91,16 +94,10 @@ export default function Home() {
           >
             <QrCode aria-hidden size={52} strokeWidth={2} />
             <span className="mt-2 block font-display text-3xl font-extrabold">Mi QR del mostrador</span>
-            <span className="mt-1 block text-lg leading-snug">
-              Pégalo en tu mostrador. Tu cliente escribe cuánto paga desde su banco y tú lo ves aquí.
-            </span>
             <span className="mt-3 inline-block rounded-full bg-white px-4 py-2 text-base font-bold text-naranjaOscuro">
               {tieneQr ? "Ver mis pagos" : "Crear mi QR"}
             </span>
           </Link>
-          <p className="mt-2 text-center text-sm text-tintaSuave">
-            Sin catálogo, sin precios que actualizar. Ideal para fruta, tianguis y mostrador.
-          </p>
         </section>
 
         {/* Otras formas de cobrar: lista, no cuadrícula de mosaicos */}
@@ -114,25 +111,13 @@ export default function Home() {
                   className="flex min-h-[72px] items-center gap-4 px-4 py-3 transition-colors duration-150 active:bg-tinta/5"
                 >
                   <a.icono aria-hidden size={30} strokeWidth={TRAZO} className="shrink-0 text-naranjaOscuro" />
-                  <span className="min-w-0">
-                    <span className="block text-lg font-bold text-tinta">{a.label}</span>
-                    <span className="block text-sm text-tintaSuave">{a.desc}</span>
-                  </span>
+                  <span className="min-w-0 text-lg font-bold text-tinta">{a.label}</span>
                 </Link>
               </li>
             ))}
           </ul>
         </section>
 
-        <div className="rounded-3xl bg-white p-4 text-center text-sm text-tintaSuave">
-          <Lightbulb aria-hidden size={20} strokeWidth={TRAZO} className="mr-1 inline-block align-[-4px] text-naranjaOscuro" />
-          Practica sin dinero real: crea tu QR, haz un pago de prueba y míralo aparecer en tu pantalla de pagos.
-          <div className="mt-3">
-            <BigButton href="/mi-qr" variante="secundario">
-              Probar un pago
-            </BigButton>
-          </div>
-        </div>
 
       </div>
 

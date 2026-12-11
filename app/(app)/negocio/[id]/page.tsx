@@ -7,6 +7,7 @@
 // EFDI no ve tu cuenta ni tu tarjeta y nunca toca el dinero.
 "use client";
 
+import { Consejo } from "@/components/Consejo";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -17,7 +18,6 @@ import { guardarPago, nuevoFolio } from "@/lib/store";
 import { guardarEnServidor } from "@/lib/sync";
 import { agregarMiPedido, celularBonito, guardarCuenta, guardarModo, leerCuenta, type CuentaCompra } from "@/lib/comprador";
 import type { Merchant, Payment } from "@/lib/types";
-import { ShieldCheck } from "lucide-react";
 import { TRAZO } from "@/components/Icono";
 import { iconoNegocio } from "@/components/IconoNegocio";
 
@@ -159,6 +159,10 @@ export default function PagarANegocio({ params }: { params: { id: string } }) {
           <p className="min-w-0 text-base text-tintaSuave">{merchant.ciudad}</p>
         </div>
 
+        <Consejo id="pagar-banco">
+          Te llega una <strong>solicitud de cobro</strong> a tu banco. La apruebas con tu huella o NIP y el dinero va directo al negocio.
+        </Consejo>
+
         <div>
           <label htmlFor="monto-pago" className="text-lg font-bold text-tinta">¿Cuánto vas a pagar?</label>
           <input
@@ -197,7 +201,7 @@ export default function PagarANegocio({ params }: { params: { id: string } }) {
         {/* Mi cuenta para pagar: solo nombre y celular. Nada bancario. */}
         {cuenta !== undefined && (
           <section aria-labelledby="titulo-cuenta" className="rounded-3xl border border-borde bg-white p-4">
-            <h2 id="titulo-cuenta" className="text-lg font-bold text-tinta">Te llega la solicitud a tu celular</h2>
+            <h2 id="titulo-cuenta" className="text-lg font-bold text-tinta">Te llega a tu celular</h2>
             {!pedirCuenta && cuenta ? (
               <div className="mt-1 flex flex-wrap items-center justify-between gap-2">
                 <p className="text-base text-tinta">
@@ -228,7 +232,7 @@ export default function PagarANegocio({ params }: { params: { id: string } }) {
                     aria-describedby="ayuda-celular"
                     className={`${CAMPO} tabular-nums`}
                   />
-                  <p id="ayuda-celular" className="mt-1 text-sm text-tintaSuave">El número con el que tienes CoDi en tu banco. Se guarda en este celular.</p>
+                  <p id="ayuda-celular" className="mt-1 text-sm text-tintaSuave">Con CoDi activado en tu banco.</p>
                 </div>
               </div>
             )}
@@ -240,10 +244,6 @@ export default function PagarANegocio({ params }: { params: { id: string } }) {
         <BigButton onClick={pagar} disabled={cargando}>
           {cargando ? "Enviando a tu banco…" : total > 0 ? `Pagar ${mxnCorto(total)}` : "Pagar"}
         </BigButton>
-        <p className="text-center text-sm text-tintaSuave">
-          <ShieldCheck aria-hidden size={16} strokeWidth={TRAZO} className="mr-1 inline-block align-[-3px] text-exito" />
-          Lo apruebas en tu banco con tu huella o NIP. El dinero va directo al negocio.
-        </p>
         <p className="text-center text-base">
           <Link href="/compro/escanear" className="font-bold text-naranjaOscuro underline underline-offset-4">¿No es este negocio? Escanear otro</Link>
         </p>

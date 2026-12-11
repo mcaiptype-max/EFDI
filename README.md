@@ -1,169 +1,184 @@
-# EFDI: Efectivo Digital para PyMEs
+<p align="center">
+  <img src="docs/banner.png" alt="EFDI, Efectivo digital: cobra con CoDi como si fuera efectivo" width="100%">
+</p>
 
-**Hackatón México 2026 · CoDi + Pey · Categoría 1: Negocios que cobran y entregan**
+<p align="center">
+  <a href="https://efdi.vercel.app"><b>Ver la presentación</b></a> ·
+  <a href="https://efdi.vercel.app/app?prueba=1"><b>Probar la demo</b></a> ·
+  <a href="https://efdi.vercel.app/app?prueba=0"><b>Abrir la app real</b></a>
+</p>
 
-EFDI es una app de pagos para PyMEs de Puebla y Tlaxcala hecha con CoDi y Pey. El dinero va directo de la cuenta del cliente a la CLABE del negocio; **EFDI nunca guarda dinero ni datos bancarios**.
-
-> Nombre interno en el código: "SuperCoDi" (carpeta, claves de almacenamiento y comentarios).
-> Negocios de ejemplo en la demo: Frutas y Verduras El Güero · Abarrotes Doña Mary · Ruta Puebla.
+<p align="center">
+  <img alt="Next.js 14" src="https://img.shields.io/badge/Next.js-14-111111?logo=nextdotjs&logoColor=white">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white">
+  <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss&logoColor=white">
+  <img alt="Supabase" src="https://img.shields.io/badge/Supabase-Postgres-3ECF8E?logo=supabase&logoColor=white">
+  <img alt="CoDi con Pey" src="https://img.shields.io/badge/CoDi-Pey-552583">
+  <img alt="Accesible WCAG 2.1 AA" src="https://img.shields.io/badge/WCAG_2.1-AA-166534">
+  <img alt="Hackatón México 2026" src="https://img.shields.io/badge/Hackat%C3%B3n_M%C3%A9xico-2026-FDB927">
+</p>
 
 ---
 
-## Ligas
+**EFDI** es una app de cobro para PyMEs de Puebla y Tlaxcala hecha con **CoDi** y **Pey**. El negocio imprime su QR una vez; el cliente lo escanea con la app de su banco, escribe el monto y el negocio ve el pago en su celular al momento.
 
-| Liga | Qué es |
-|---|---|
-| `efdi.vercel.app` | Página de presentación: qué es EFDI, cómo funciona, un celular con la app en modo prueba, video y estado |
-| `efdi.vercel.app/app?prueba=1` | La app en **modo prueba**: no llama a Pey ni a Supabase, guarda sus datos aparte en el celular y muestra la franja celeste "Modo prueba" |
-| `efdi.vercel.app/app?prueba=0` | La app **real** (borra el modo prueba de ese navegador) |
+El dinero va directo de la cuenta del cliente a la cuenta del negocio. **EFDI no cobra comisión, no guarda dinero y no guarda datos bancarios.**
 
-El video y la lista "Qué ya funciona y qué falta" de la página se cambian en `lib/presentacion.ts`.
+> Hackatón México 2026 · CoDi + Pey · **Categoría 1: Negocios que cobran y entregan**
 
-## Dos modos en la misma app
+## Así se ve
 
-Al abrir EFDI se elige **Vendo** o **Compro**. Cada modo tiene su inicio y su barra inferior, y se puede cambiar cuando sea.
+<table>
+  <tr>
+    <td align="center"><img src="public/presentacion/miqr.webp" width="200" alt="QR del mostrador"><br><b>1. QR del mostrador</b><br>Se crea una vez y se imprime</td>
+    <td align="center"><img src="public/presentacion/aviso.webp" width="200" alt="Aviso de pago"><br><b>2. Aviso al momento</b><br>Monto, hora y número del día</td>
+    <td align="center"><img src="public/presentacion/cobros.webp" width="200" alt="Cobros del día"><br><b>3. Cobros</b><br>Lo de hoy, sumado solo</td>
+  </tr>
+  <tr>
+    <td align="center"><img src="public/presentacion/pagar.webp" width="200" alt="Pagar a un negocio"><br><b>Compro: elige el monto</b></td>
+    <td align="center"><img src="public/presentacion/aprobar.webp" width="200" alt="Aprobar en el banco"><br><b>Lo aprueba en su banco</b></td>
+    <td align="center"><img src="public/presentacion/pagaste.webp" width="200" alt="Pago confirmado"><br><b>Pago con comprobante</b></td>
+  </tr>
+</table>
+
+<sub>Capturas en modo prueba.</sub>
+
+## Qué hace
 
 | | **Vendo** (negocio) | **Compro** (cliente) |
 |---|---|---|
-| Forma principal | **QR del mostrador**: se imprime una vez (o se enseña en el celular), el cliente lo escanea con **su banco** y escribe el monto acordado, como si pagara en efectivo | **Escanear el QR de EFDI del negocio**, escribir cuánto paga y aprobarlo en su banco |
-| Cómo se paga | El cliente no necesita EFDI, solo su app bancaria | **Cobro por mensaje**: la solicitud CoDi llega a la app del banco del comprador, en su mismo celular, y él la aprueba ahí |
-| Qué ve | Cada pago en grande al instante (sonido, vibración, total del día) y la lista de **Cobros** | "Aprueba en tu banco" y luego "Pagaste $X" con su comprobante |
-| Extras | Cobrar monto exacto (QR dinámico), QR para pagar con EFDI, Ajustes | Montos rápidos, Mis pagos, Mi cuenta para pagar (solo nombre y celular) |
+| Forma principal | **QR del mostrador**: el cliente lo escanea con su banco y escribe el monto acordado, como si pagara en efectivo | Escanea el QR de la tienda con EFDI, escribe cuánto paga y le llega una **solicitud de cobro** a su banco |
+| Lo que necesita el cliente | Solo la app de su banco | EFDI y CoDi activado en su banco |
+| Lo que ve | Cada pago en grande, con sonido y vibración, y la lista de **Cobros** | "Aprueba en tu banco" y luego su comprobante |
+| Extras | Cobrar monto exacto (QR de una sola venta), QR para pagar con EFDI, Ajustes | Montos rápidos, Mis pagos, Mi cuenta |
 
-### Vendo: el QR del mostrador
-1. El negocio crea su QR en **Mi QR del mostrador** (`/mi-qr`). La app llama a Pey con `amount: 0` (el cliente escribe el monto) y `expiration: 0` (sin vencimiento según la documentación de Pey; **falta probarlo con una cuenta real**).
-2. Imprime el letrero (1 hoja carta) y lo pega en el mostrador.
-3. El cliente escanea con su banco, escribe el monto y confirma.
-4. Pey avisa por webhook verificado (`codi.qr.payment_received`) y el pago aparece en grande: monto, "Pago N de hoy", hora con segundos y total cobrado hoy. Cada pago al mismo QR se guarda por separado, así que dos pagos iguales se distinguen.
+**Sin catálogo ni inventario:** en un puesto el precio se acuerda en persona, como siempre. EFDI es efectivo digital, no un sistema para administrar el negocio.
 
-Sin catálogo ni precios que actualizar: el precio de la fruta se acuerda en persona, como siempre.
+**Consejos de primera vez:** cada pantalla explica lo importante una sola vez. El botón **?** y "Ver consejos otra vez" en Ajustes o Cuenta los regresan.
 
-### Compro: pagar como si fuera efectivo
-1. El comprador escanea el **QR de EFDI del negocio** (una liga `/t/<negocio>`, distinta del QR de cobro) con la cámara de EFDI o con la cámara normal.
-2. Escribe cuánto paga (o toca $20, $50, $100, $200). Su nombre y celular se recuerdan en su teléfono: la segunda vez es un toque.
-3. Toca **Pagar**: EFDI pide a Pey un cobro por mensaje (`POST /codi/pn`) a su celular de 10 dígitos.
-4. Le llega una **notificación de su banco**; la toca y confirma con su huella o NIP. La pantalla cambia sola a "Pagaste $X" y el cobro aparece en **Cobros** del negocio.
+## Cómo viaja un pago
 
-**Sin catálogo, sin pedidos, sin inventario (decidido el 09/12/2026):** una compra en el puesto dura minutos y el precio se acuerda en persona. EFDI es efectivo digital, no un sistema para administrar el negocio.
+```mermaid
+sequenceDiagram
+    autonumber
+    actor C as Cliente
+    participant B as App de su banco
+    participant X as CoDi (Banxico)
+    participant P as Pey
+    participant E as EFDI
+    actor N as Negocio
+    C->>B: Escanea el QR del mostrador y escribe el monto
+    B->>X: Confirma el pago
+    X-->>P: Dinero directo a la CLABE del negocio
+    P->>E: Webhook firmado (codi.qr.payment_received)
+    E->>E: Verifica la firma y guarda el pago
+    E-->>N: Aviso con monto, hora y sonido
+```
 
-**Por qué no paga dentro de EFDI:** un pago CoDi solo se aprueba en la app del banco, y nadie puede escanear su propia pantalla. El cobro por mensaje resuelve las dos cosas sin que EFDI toque el dinero. Si la cámara de EFDI lee un QR de cobro CoDi, le explica al comprador que lo pague desde su banco.
+## Qué ya funciona
 
----
-
-## Qué funciona hoy
-
-Sin ninguna clave, la app corre completa en **modo de prueba**: los pagos simulados se marcan en amarillo como "Prueba: no es dinero real".
-
-- [x] Modo Vendo: QR del mostrador (imprimir, descargar o mostrar en pantalla), pagos en vivo, Cobros del día, cobrar monto exacto, QR para pagar con EFDI, Ajustes
-- [x] Modo Compro: cámara (lector del navegador + `jsqr` de respaldo), pagar a un negocio, cobro por mensaje, Mis pagos, Mi cuenta
-- [x] Webhook de Pey con firma verificada (Standard Webhooks, HMAC-SHA256) e idempotencia
-- [x] Supabase opcional: sin él, todo funciona con los datos del celular
-- [x] Accesible (WCAG 2.1 AA, revisado con axe), funciona a 320 px y con letra al 200 %
-- [ ] **Sin probar con dinero real:** QR del mostrador con `amount: 0` y `expiration: 0`, cobro por mensaje, y el tipo de webhook que manda Pey al pagarse un cobro por mensaje (no aparece en la documentación; el pago se busca por `transactionId`)
-
----
-
-## Variables de entorno
-
-Copia `.env.example` a `.env.local` (en tu computadora) o pégalas en **Vercel → Settings → Environment Variables**. Sin ellas, la app corre en modo de prueba.
-
-| Variable | Para qué |
+| | Estado |
 |---|---|
-| `PEY_API_KEY` | Crear cobros reales en Pey |
-| `PEY_WEBHOOK_SECRET` | Verificar que el aviso de pago viene de Pey (`whsec_...`) |
-| `NEXT_PUBLIC_SUPABASE_URL` | Base de datos (opcional) |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Base de datos (opcional) |
-| `SUPABASE_SERVICE_ROLE_KEY` | Base de datos, solo servidor (opcional) |
-| `NEXT_PUBLIC_APP_URL` | La liga de tu app en Vercel |
+| Pago real con CoDi al QR del mostrador, con monto libre | ✅ Probado con dinero real |
+| Webhook de Pey verificado (HMAC-SHA256, Standard Webhooks) y guardado en Supabase | ✅ Probado con dinero real |
+| Cobro por mensaje (`codi.pn.payment_received`): escanear con EFDI y aprobar en el banco | ✅ Probado con dinero real |
+| Flujo completo en modo prueba, sin dinero | ✅ |
+| Accesibilidad: teclado, lector de pantalla, 320 px y letra al 200 % (revisado con axe) | ✅ |
+| Cobrar monto exacto con dinero real | ⏳ Por probar |
 
-> **Nunca** subas `.env.local` a GitHub: ya está en `.gitignore`.
+## Pruébalo
 
----
+| Liga | Qué es |
+|---|---|
+| [efdi.vercel.app](https://efdi.vercel.app) | Presentación con la app funcionando dentro de un teléfono y notas que explican cada pantalla |
+| [efdi.vercel.app/app?prueba=1](https://efdi.vercel.app/app?prueba=1) | **Modo prueba:** no llama a Pey ni a Supabase y no mueve dinero. Se distingue por la franja celeste |
+| [efdi.vercel.app/app?prueba=0](https://efdi.vercel.app/app?prueba=0) | **App real:** crea cobros CoDi de verdad. Piloto: hoy cobra a una sola cuenta |
 
-## Cuenta de Pey (fuente: docs.pey.mx)
+## Tecnología
 
-1. Crea tu perfil en **portal.pey.mx**.
-2. **Finanzas** → agrega una cuenta de pago tipo **codi** con tu CLABE. El alta con Banxico tarda unos **5 días hábiles**.
-3. **Desarrollador** → **Crear API Key** y vincúlala a la cuenta `codi`.
-4. En esa misma key registra el webhook: `https://tu-app.vercel.app/api/webhooks/pey` y copia el secreto `whsec_...`.
+| Parte | Qué se usa |
+|---|---|
+| Aplicación | Next.js 14 (App Router), TypeScript, Tailwind CSS. Pensada para celular: botones grandes y una acción por pantalla |
+| Cobros | API de Pey: `POST /codi/qr` (QR del mostrador con monto libre y QR de monto exacto) y `POST /codi/pn` (cobro por mensaje) |
+| Confirmación | Webhook en `/api/webhooks/pey`: firma HMAC-SHA256, tolerancia de 5 minutos y cada aviso se procesa una sola vez |
+| Datos | Supabase (Postgres) con Realtime y consulta cada 3 segundos de respaldo. El público solo puede **leer**; todo lo escribe el servidor |
+| Modo prueba | `?prueba=1` guarda una cookie: sin Pey, sin Supabase y con los datos del celular aparte |
+| Lector de QR | `BarcodeDetector` del navegador con `jsqr` de respaldo |
 
-Mientras se activa tu cuenta, Pey publica una **cuenta de prueba** que se activa de inmediato. Los pagos a esa cuenta **no se devuelven**: prueba solo con **$0.01**. Pey solo tiene producción, no hay sandbox.
+## Correrlo en tu computadora
 
----
+```bash
+npm install
+npm run dev
+```
 
-## Publicar (GitHub Desktop → GitHub → Vercel)
+Abre http://localhost:3000. Sin variables de entorno, todo corre en modo prueba. La cámara solo funciona en `localhost` o con https.
 
-1. **GitHub Desktop:** cada cambio aparece en *Changes* → escribe un resumen → **Commit to main** → **Push origin**.
-2. **Vercel** (una sola vez): Add New → Project → importa el repositorio → Deploy. Desde ahí, **cada push se publica solo**.
-3. Con las claves listas: pégalas en Vercel → Settings → Environment Variables → **Redeploy**.
-4. **Supabase** (opcional): SQL Editor → pega `supabase/schema.sql` → Run.
+### Variables de entorno
 
-Para verlo en tu computadora: `npm install` y luego `npm run dev`, y abre http://localhost:3000. La cámara solo funciona en `localhost` o con https (Vercel).
+Copia `.env.example` a `.env.local`, o ponlas en **Vercel → Settings → Environment Variables**.
 
----
-
-## Prueba real de $1 (cuando tengas la cuenta de Pey)
-
-| Prueba | Pasos | Debe pasar |
+| Variable | Tipo | Para qué |
 |---|---|---|
-| QR del mostrador | Crea tu QR → escanéalo con tu banco → paga $0.01 y luego $1 | Aparecen **dos** pagos distintos en Mi QR del mostrador |
-| Cobro por mensaje | Modo Compro → paga $1 a un negocio con **tu** celular → aprueba en tu banco | La pantalla cambia sola a "Pagaste $1" y el cobro aparece en Cobros |
-| Monto exacto | Vendo → Cobrar monto exacto → $1 → escanea con tu banco | La pantalla cambia sola a ¡PAGADO! |
+| `PEY_API_KEY` | Secreta | Crear cobros reales en Pey |
+| `PEY_WEBHOOK_SECRET` | Secreta | Verificar que el aviso de pago viene de Pey (`whsec_...`) |
+| `SUPABASE_SERVICE_ROLE_KEY` | Secreta | Base de datos desde el servidor (obligatoria con Supabase) |
+| `NEXT_PUBLIC_SUPABASE_URL` | Pública | Base de datos |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Pública | Base de datos, solo lectura (Realtime) |
+| `NEXT_PUBLIC_APP_URL` | Pública | La liga de la app |
 
-Si algo no llega: Vercel → Logs → busca `[webhook Pey]`. "Firma inválida" = revisa `PEY_WEBHOOK_SECRET`. "Pago no encontrado" = revisa Supabase.
+> `.env.local` está en `.gitignore`: las llaves nunca se suben a GitHub.
 
----
+### Base de datos
 
-## Estructura del proyecto
+En Supabase → **SQL Editor**, pega [`supabase/schema.sql`](supabase/schema.sql) y presiona **Run**. Crea las tablas, los permisos (el público solo lee) y activa Realtime. Se puede correr varias veces.
+
+### Cuenta de Pey ([docs.pey.mx](https://docs.pey.mx))
+
+1. Crea tu perfil en [portal.pey.mx](https://portal.pey.mx).
+2. **Finanzas** → agrega una cuenta de pago tipo **codi** con tu CLABE. El alta con Banxico tarda unos **5 días hábiles**.
+3. **Desarrollador** → crea una API Key ligada a esa cuenta.
+4. En esa misma key registra el webhook `https://tu-app.vercel.app/api/webhooks/pey` y copia el secreto.
+
+Pey solo tiene producción: prueba con montos pequeños ($0.01).
+
+## Estructura
 
 ```
 super-codi/
 ├── app/
-│   ├── page.tsx                  # Página de presentación (/)
-│   ├── (app)/                    # Toda la app (el grupo no cambia las ligas)
-│   │   ├── layout.tsx            # Columna de celular + franja de modo prueba
-│   │   ├── app/                  # /app: elegir modo + Inicio del vendedor
-│   ├── mi-qr/                    # QR del mostrador (Vendo, principal)
-│   ├── cobrar/, pago/[id]/       # Cobrar monto exacto (QR dinámico en el celular del vendedor)
-│   ├── comerciante/              # Cobros (historial del día) + qr-tienda/ (QR para pagar con EFDI)
-│   ├── ajustes/                  # Nombre del negocio, sonido, cambiar de modo
-│   ├── compro/                   # Inicio, escanear/, pedido/[id]/ (aprobar y comprobante), pedidos/ (Mis pagos), cuenta/
-│   ├── negocio/[id]/             # Pagar a un negocio (monto + cobro por mensaje)
-│   ├── t/[id]/                   # Liga corta del QR de la tienda
-│   ├── fonts/                    # Bricolage Grotesque + Atkinson Hyperlegible (autoalojadas)
-│   ├── icon.svg, apple-icon.png  # Logo de EFDI (moneda que se vuelve pixeles)
-│   └── api/
-│       ├── crear-cobro/          # POST → Pey /codi/qr
-│       ├── cobro-celular/        # POST → Pey /codi/pn (cobro por mensaje)
-│       ├── webhooks/pey/         # Webhook con firma verificada
-│       ├── mi-qr/, pago/[id]/, pagos/guardar/, pedidos/, pedido/[id]/
-│       └── simular-pago/         # Solo modo de prueba (403 con clave real)
-├── middleware.ts                 # Enciende/apaga el modo prueba con ?prueba=1 / ?prueba=0
-├── components/                   # Header + barras de cada modo, BigButton, QrCard, tarjetas
-├── lib/
-│   ├── pey.ts                    # Integración con Pey + verificación del webhook
-│   ├── comprador.ts              # Modo, Mi cuenta para pagar, carrito
-│   ├── db.ts, supabase.ts, sync.ts, store.ts   # Datos (Supabase o el celular)
-│   ├── prueba.ts, prueba-servidor.ts           # Modo prueba (?prueba=1, cookie efdi_prueba)
-│   ├── presentacion.ts                         # Video y estado de la página de presentación
-│   └── data.ts, letrero.ts, colores.ts, aviso-pago.ts, qr-fijo.ts, types.ts
-└── supabase/schema.sql           # Tablas + datos de ejemplo
+│   ├── page.tsx                 # Presentación (/)
+│   ├── (app)/                   # La app (el grupo no cambia las ligas)
+│   │   ├── app/                 # /app: elegir modo e inicio de Vendo
+│   │   ├── mi-qr/               # QR del mostrador
+│   │   ├── cobrar/, pago/[id]/  # Cobrar monto exacto
+│   │   ├── comerciante/         # Cobros y QR para pagar con EFDI
+│   │   ├── ajustes/             # Negocio, sonido, modo y consejos
+│   │   ├── compro/              # Inicio, escanear, aprobar, Mis pagos, Cuenta
+│   │   ├── negocio/[id]/        # Pagar a un negocio (cobro por mensaje)
+│   │   └── t/[id]/              # Liga corta del QR de la tienda
+│   └── api/                     # crear-cobro, cobro-celular, webhooks/pey, mi-qr, qr-codi…
+├── components/                  # Encabezado, barras, botones, consejos, teléfono de la demo
+├── lib/                         # pey.ts, db.ts, prueba.ts, consejos.ts, guia-demo.ts…
+├── middleware.ts                # Modo prueba con ?prueba=1 / ?prueba=0
+├── public/marca/                # Logo y kit de marca
+└── supabase/schema.sql          # Tablas, permisos y datos de ejemplo
 ```
-
----
 
 ## Lo que EFDI no hace (a propósito)
 
-- **No guarda dinero** ni es banco o monedero: el dinero va directo a la CLABE del negocio por CoDi.
-- **No guarda datos bancarios** del comprador: ni CLABE, ni tarjeta, ni contraseñas. Solo nombre y celular, en su propio teléfono.
-- **No paga QR CoDi desde la app ni guarda tarjetas:** los pagos se aprueban siempre en la app del banco.
-- **Sin catálogo ni pedidos:** el precio se acuerda en persona, como con el efectivo.
-- Enviar dinero y Dividir cuenta siguen siendo pantallas simuladas.
+- **No guarda dinero** ni es banco o monedero: el pago va por CoDi directo a la cuenta del negocio.
+- **No guarda datos bancarios** del cliente: ni CLABE, ni tarjeta, ni contraseñas.
+- **No aprueba pagos por el cliente:** cada pago se aprueba en la app de su banco.
+- **No cobra comisión.** Pey no cobra por usar su API por ahora.
 
-## Nota técnica
+## Lo que sigue
 
-Next.js **14.2.35** (último parche de la rama 14). La rama 14 ya no recibe más arreglos de seguridad. Desde la página de presentación EFDI usa `middleware` (solo para encender el modo prueba, no protege nada) y `next/image` (solo con imágenes propias de `public/`); no usa rewrites ni Server Actions. Conviene **migrar a Next 16 después del hackatón**.
+- **Una cuenta por negocio:** que cada negocio registre su CLABE desde la app y Pey le deposite directo (`POST /bank-account` y `bankAccountId`, que EFDI ya sabe enviar).
+- Actualizar a Next.js 16.
 
----
+## Equipo
 
-**Entrega del hackatón:** 12 de diciembre de 2026 · **Resultados:** 14 de diciembre de 2026.
+**Max**, estudiante de Comercio Internacional en la BUAP, Puebla.
+
+<sub>Nombre interno en el código: SuperCoDi. Negocios de ejemplo de la demo: Frutas y Verduras El Güero, Abarrotes Doña Mary y Ruta Puebla.</sub>

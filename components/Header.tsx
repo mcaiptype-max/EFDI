@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { Banknote, House, QrCode, ReceiptText, ScanLine, Settings, UserRound } from "lucide-react";
 import { TRAZO } from "./Icono";
 import { LogoEfdi } from "./Logo";
+import { repetirConsejos } from "@/lib/consejos";
 
 export function Header({ titulo, subtitulo, compacto }: { titulo: string; subtitulo?: string; compacto?: boolean }) {
   // Compacto (modo caja): una sola línea de ~56 px para que el último pago,
@@ -28,10 +29,25 @@ export function Header({ titulo, subtitulo, compacto }: { titulo: string; subtit
     // Franja recta color oro, con un remate morado abajo (antes: esquinas
     // redondeadas y "EFDI" en mayúsculas espaciadas, de plantilla).
     <header className="border-b-4 border-naranja bg-melon px-5 pb-5 pt-5">
-      <a href="/" target="_top" aria-label="EFDI: ver la presentación" className="-my-2 flex min-h-[44px] w-fit items-center gap-2 font-display text-lg font-extrabold leading-none text-naranjaOscuro">
-        <LogoEfdi tam={32} />
-        EFDI
-      </a>
+      <div className="flex items-center justify-between gap-3">
+        <a href="/" target="_top" aria-label="EFDI: ver la presentación" className="-my-2 flex min-h-[44px] w-fit items-center gap-2 font-display text-lg font-extrabold leading-none text-naranjaOscuro">
+          <LogoEfdi tam={32} />
+          EFDI
+        </a>
+        {/* En la bienvenida: vuelve a mostrar los consejos de esta pantalla. */}
+        <button
+          type="button"
+          onClick={() => {
+            repetirConsejos();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+          aria-label="Ver los consejos otra vez"
+          title="Ver los consejos otra vez"
+          className="-my-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-2 border-naranja bg-white/70 font-display text-xl font-extrabold text-naranjaOscuro transition-transform duration-150 ease-out active:scale-95"
+        >
+          ?
+        </button>
+      </div>
       <h1 id="titulo-pagina" tabIndex={-1} className="mt-2 text-3xl font-extrabold leading-tight text-tinta">
         {titulo}
       </h1>

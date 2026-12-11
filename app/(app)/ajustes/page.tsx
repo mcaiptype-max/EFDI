@@ -4,6 +4,7 @@
 // este celular.
 "use client";
 
+import { BotonRepetirConsejos, Consejo } from "@/components/Consejo";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import BigButton from "@/components/BigButton";
@@ -54,6 +55,7 @@ export default function Ajustes() {
     <div>
       <Header titulo="Ajustes" />
       <div className="space-y-5 px-5 pt-5">
+        <Consejo id="ajustes">Aquí cambias el nombre de tu negocio, el sonido y el modo de la app.</Consejo>
         <section aria-labelledby="titulo-negocio" className="rounded-3xl border border-borde bg-white p-4">
           <h2 id="titulo-negocio" className="text-lg font-bold text-tinta">Tu negocio</h2>
           {qr ? (
@@ -96,7 +98,6 @@ export default function Ajustes() {
           >
             <span className="min-w-0">
               <span className="block text-lg font-bold text-tinta">Sonido al recibir un pago</span>
-              <span className="block text-sm text-tintaSuave">La vibración y el aviso en pantalla siempre están.</span>
             </span>
             <span
               aria-hidden
@@ -139,6 +140,7 @@ export default function Ajustes() {
         >
           Ver la presentación de EFDI
         </a>
+        <BotonRepetirConsejos />
       </div>
       <BottomNav />
     </div>

@@ -3,6 +3,7 @@
 // Botones de monto rápido para no escribir: $20, $50, $100, $200.
 "use client";
 
+import { Consejo } from "@/components/Consejo";
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import BigButton from "@/components/BigButton";
@@ -74,8 +75,11 @@ export default function CobrarPage() {
 
   return (
     <div>
-      <Header titulo="Cobrar monto exacto" subtitulo="Escribe el monto, crea un QR para esa venta y el cliente solo confirma." />
+      <Header titulo="Cobrar monto exacto" />
       <form onSubmit={generarQR} className="space-y-4 px-5 pt-5">
+        <Consejo id="cobrar">
+          Para cuando ya sabes el total: escribes el monto y tu cliente <strong>solo confirma</strong> en su banco.
+        </Consejo>
         <div>
           <label htmlFor="monto-cobro" className="text-lg font-bold text-tinta">¿Cuánto vas a cobrar?</label>
           <input
@@ -103,7 +107,7 @@ export default function CobrarPage() {
             aria-describedby="ayuda-concepto"
             className="mt-2 w-full rounded-3xl border-2 border-bordeFuerte bg-white px-5 py-4 text-xl text-tinta outline-none focus:border-naranja"
           />
-          <p id="ayuda-concepto" className="mt-1 text-sm text-tintaSuave">Tu cliente lo ve en su banco ({concepto.length}/40).</p>
+          <p id="ayuda-concepto" className="mt-1 text-sm text-tintaSuave">Lo ve tu cliente ({concepto.length}/40).</p>
         </div>
 
         {error && <p role="alert" className="rounded-2xl bg-peligroClaro p-3 font-bold text-peligro">{error}</p>}
@@ -111,7 +115,6 @@ export default function CobrarPage() {
         <BigButton type="submit" disabled={cargando}>
           {cargando ? "Creando QR…" : Number(monto) > 0 ? `Crear QR de ${mxnCorto(Number(monto))}` : "Crear QR para cobrar"}
         </BigButton>
-        <p className="text-center text-sm text-tintaSuave">Sin terminal. El dinero llega directo a tu cuenta de banco.</p>
         <BigButton href="/mi-qr" variante="secundario">
           <ConIcono icono={QrCode}>Usar mi QR del mostrador</ConIcono>
         </BigButton>

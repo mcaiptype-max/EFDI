@@ -1,9 +1,11 @@
 // EFDI — datos de la página de presentación (/). Lo que Max actualiza
 // antes de enviar al hackatón está aquí, sin tocar el diseño.
 
-/** Liga del video de la demo. Sirve YouTube (mejor "No listado") o
- *  Google Drive ("Cualquier persona con el enlace"). Vacía = la sección
- *  del video no aparece. */
+/** Liga del video "Mira cómo funciona" (sale justo después de la
+ *  portada). Pega aquí la liga de YouTube tal cual la copias: sirve la
+ *  normal (youtube.com/watch?v=...), la corta (youtu.be/...) y Shorts.
+ *  Súbelo como "No listado" para que solo lo vea quien tenga la liga.
+ *  Vacía = la sección del video no aparece. */
 export const VIDEO_URL = "";
 
 export const REPO_URL = "https://github.com/mcaiptype-max/EFDI";
@@ -21,15 +23,19 @@ export const ESTADO: { texto: string; estado: "probado" | "pendiente" }[] = [
   { texto: "Pantallas revisadas con teclado, lector de pantalla y a 320 px de ancho.", estado: "probado" },
 ];
 
-/** Convierte una liga de YouTube o Drive en la de "insertar". */
+/** Convierte una liga de YouTube (normal, corta, Shorts o embed) o de
+ *  Google Drive en la liga para insertarla en la página. */
 export function videoParaInsertar(url: string): string | null {
   if (!url) return null;
   try {
-    const u = new URL(url);
-    if (u.hostname.includes("youtu.be")) return `https://www.youtube-nocookie.com/embed/${u.pathname.slice(1)}`;
+    const u = new URL(url.trim());
+    const yt = (id: string | null | undefined) => (id ? `https://www.youtube-nocookie.com/embed/${id}?rel=0` : null);
+    if (u.hostname.includes("youtu.be")) return yt(u.pathname.slice(1).split("/")[0]);
     if (u.hostname.includes("youtube.com")) {
-      const id = u.searchParams.get("v") ?? u.pathname.split("/").pop();
-      return id ? `https://www.youtube-nocookie.com/embed/${id}` : null;
+      const partes = u.pathname.split("/").filter(Boolean); // watch | shorts/ID | embed/ID | live/ID
+      if (partes[0] === "watch") return yt(u.searchParams.get("v"));
+      if (["shorts", "embed", "live"].includes(partes[0])) return yt(partes[1]);
+      return null;
     }
     if (u.hostname.includes("drive.google.com")) {
       const m = u.pathname.match(/\/file\/d\/([^/]+)/);
@@ -39,4 +45,9 @@ export function videoParaInsertar(url: string): string | null {
     return null;
   }
   return null;
+}
+
+/** Los YouTube Shorts son verticales: se muestran como celular. */
+export function videoVertical(url: string): boolean {
+  return /youtube\.com\/shorts\//.test(url);
 }

@@ -23,8 +23,9 @@ import {
   Store,
 } from "lucide-react";
 import { LogoEfdi } from "@/components/Logo";
+import { FondoDemo } from "@/components/web/FondoDemo";
 import { TelefonoDemo } from "@/components/web/TelefonoDemo";
-import { ESTADO, ESTADO_FECHA, REPO_URL, VIDEO_URL, videoParaInsertar } from "@/lib/presentacion";
+import { ESTADO, ESTADO_FECHA, REPO_URL, VIDEO_URL, videoParaInsertar, videoVertical } from "@/lib/presentacion";
 
 export const metadata: Metadata = {
   title: "EFDI: cobra con CoDi como si fuera efectivo",
@@ -155,6 +156,38 @@ export default function Presentacion() {
             <figcaption className="mt-4 text-center text-base text-tintaSuave">Así te avisa EFDI cuando te pagan.</figcaption>
           </figure>
         </section>
+
+        {/* Video: cómo funciona, justo después de la portada */}
+        {video && (
+          <section id="video" aria-labelledby="titulo-video" className="efdi-oscuro scroll-mt-6 bg-naranja text-white">
+            <div className="mx-auto max-w-5xl px-5 py-20">
+              <h2 id="titulo-video" className="font-display text-4xl font-extrabold leading-tight tracking-[-0.02em] sm:text-5xl">
+                Mira cómo funciona.
+              </h2>
+              <p className="mt-4 max-w-[40rem] text-lg leading-relaxed text-white/85">
+                Un recorrido por EFDI de principio a fin: el QR del mostrador, el pago desde el banco y el aviso en el celular del negocio.
+              </p>
+              <div
+                className={`mt-10 overflow-hidden rounded-[1.5rem] bg-tinta shadow-video ${
+                  videoVertical(VIDEO_URL) ? "mx-auto aspect-[9/16] w-full max-w-[22rem]" : "aspect-video"
+                }`}
+              >
+                <iframe
+                  src={video}
+                  title="Video: cómo funciona EFDI"
+                  className="h-full w-full border-0"
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+                  referrerPolicy="strict-origin-when-cross-origin"
+                  allowFullScreen
+                  loading="lazy"
+                />
+              </div>
+              <p className="mt-4 text-base text-white/80">
+                ¿No carga? <a className="font-bold underline underline-offset-4" href={VIDEO_URL}>Ábrelo en YouTube</a>.
+              </p>
+            </div>
+          </section>
+        )}
 
         {/* El problema */}
         <section aria-labelledby="titulo-problema" className="efdi-oscuro bg-tinta text-white">
@@ -290,8 +323,9 @@ export default function Presentacion() {
         </section>
 
         {/* Pruébalo: ya que leyeron cómo funciona, la app de verdad */}
-        <section id="probar" aria-labelledby="titulo-probar" className="scroll-mt-6 bg-melonClaro">
-          <div className="mx-auto max-w-6xl px-5 py-20">
+        <section id="probar" aria-labelledby="titulo-probar" className="relative scroll-mt-6 bg-melonClaro">
+          <FondoDemo />
+          <div className="relative mx-auto max-w-6xl px-5 py-20">
             <div className="mx-auto max-w-[40rem] text-center">
               <h2 id="titulo-probar" className="font-display text-4xl font-extrabold leading-tight tracking-[-0.02em] text-balance sm:text-5xl">
                 Ahora pruébalo tú.
@@ -351,30 +385,6 @@ export default function Presentacion() {
             ))}
           </ul>
         </section>
-
-        {/* Video */}
-        {video && (
-          <section id="video" aria-labelledby="titulo-video" className="efdi-oscuro bg-naranja text-white">
-            <div className="mx-auto max-w-5xl px-5 py-20">
-              <h2 id="titulo-video" className="font-display text-4xl font-extrabold leading-tight tracking-[-0.02em] sm:text-5xl">
-                Un pago real de $1, de principio a fin.
-              </h2>
-              <div className="mt-10 aspect-video overflow-hidden rounded-[1.5rem] bg-tinta shadow-video">
-                <iframe
-                  src={video}
-                  title="Video de la demo de EFDI"
-                  className="h-full w-full border-0"
-                  allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
-                  allowFullScreen
-                  loading="lazy"
-                />
-              </div>
-              <p className="mt-4 text-base text-white/80">
-                ¿No carga? <a className="font-bold underline underline-offset-4" href={VIDEO_URL}>Ábrelo aquí</a>.
-              </p>
-            </div>
-          </section>
-        )}
 
         {/* Cómo está hecho */}
         <section id="tecnico" aria-labelledby="titulo-tecnico" className="efdi-oscuro bg-tinta text-white">

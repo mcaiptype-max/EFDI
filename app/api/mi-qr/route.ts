@@ -16,7 +16,7 @@ export async function POST(req: Request) {
     if (!qr?.id || !qr?.peyId) {
       return NextResponse.json({ error: "Falta el QR fijo (folio y peyId)." }, { status: 400 });
     }
-    if (!dbActivo()) {
+    if (!(await dbActivo())) {
       return NextResponse.json({ supabase: false });
     }
     const ok = await registrarQrFijo({

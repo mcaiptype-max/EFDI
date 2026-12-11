@@ -5,8 +5,9 @@
 import { NextResponse } from "next/server";
 import { dbActivo, listarPedidos } from "@/lib/db";
 
-export async function GET(_req: Request, { params }: { params: { id: string } }) {
-  if (!dbActivo()) return NextResponse.json({ supabase: false, pedido: null });
+export async function GET(_req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
+  if (!(await dbActivo())) return NextResponse.json({ supabase: false, pedido: null });
   const id = decodeURIComponent(params.id);
   const pedidos = await listarPedidos();
   const pedido = (pedidos ?? []).find((p) => p.id === id) ?? null;

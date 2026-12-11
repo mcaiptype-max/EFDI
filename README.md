@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img alt="Next.js 14" src="https://img.shields.io/badge/Next.js-14-111111?logo=nextdotjs&logoColor=white">
+  <img alt="Next.js 15" src="https://img.shields.io/badge/Next.js-15-111111?logo=nextdotjs&logoColor=white">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white">
   <img alt="Tailwind CSS" src="https://img.shields.io/badge/Tailwind_CSS-3-06B6D4?logo=tailwindcss&logoColor=white">
   <img alt="Supabase" src="https://img.shields.io/badge/Supabase-Postgres-3ECF8E?logo=supabase&logoColor=white">
@@ -99,10 +99,11 @@ sequenceDiagram
 
 | Parte | Qué se usa |
 |---|---|
-| Aplicación | Next.js 14 (App Router), TypeScript, Tailwind CSS. Pensada para celular: botones grandes y una acción por pantalla |
+| Aplicación | Next.js 15 (App Router) con React 19, TypeScript, Tailwind CSS. Pensada para celular: botones grandes y una acción por pantalla |
 | Cobros | API de Pey: `POST /codi/qr` (QR del mostrador con monto libre y QR de monto exacto) y `POST /codi/pn` (cobro por mensaje) |
 | Confirmación | Webhook en `/api/webhooks/pey`: firma HMAC-SHA256, tolerancia de 5 minutos y cada aviso se procesa una sola vez |
 | Datos | Supabase (Postgres) con Realtime y consulta cada 3 segundos de respaldo. El público solo puede **leer**; todo lo escribe el servidor |
+| Seguridad | Un pago solo pasa a "pagado" con el webhook firmado de Pey: el servidor nunca acepta ese estado desde el navegador ni deja cambiar el monto de un cobro. `npm audit`: 0 vulnerabilidades |
 | Modo prueba | `?prueba=1` guarda una cookie: sin Pey, sin Supabase y con los datos del celular aparte |
 | Lector de QR | `BarcodeDetector` del navegador con `jsqr` de respaldo |
 
@@ -110,10 +111,12 @@ sequenceDiagram
 
 ```bash
 npm install
-npm run dev
+npm run dev      # app en http://localhost:3000
+npm test         # pruebas: validación de cobros, firma del webhook y seguridad de pagos
+npm run lint     # revisión de código (ESLint)
 ```
 
-Abre http://localhost:3000. Sin variables de entorno, todo corre en modo prueba. La cámara solo funciona en `localhost` o con https.
+Sin variables de entorno, todo corre en modo prueba. La cámara solo funciona en `localhost` o con https.
 
 ### Variables de entorno
 
@@ -161,6 +164,8 @@ super-codi/
 │   └── api/                     # crear-cobro, cobro-celular, webhooks/pey, mi-qr, qr-codi…
 ├── components/                  # Encabezado, barras, botones, consejos, teléfono de la demo
 ├── lib/                         # pey.ts, db.ts, prueba.ts, consejos.ts, guia-demo.ts…
+├── tests/                       # Pruebas (npm test)
+├── v2-en-pausa/                 # Pantallas de una versión anterior, guardadas (no se publican)
 ├── middleware.ts                # Modo prueba con ?prueba=1 / ?prueba=0
 ├── public/marca/                # Logo y kit de marca
 └── supabase/schema.sql          # Tablas, permisos y datos de ejemplo

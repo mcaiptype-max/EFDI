@@ -24,7 +24,6 @@ import {
 } from "lucide-react";
 import { LogoEfdi } from "@/components/Logo";
 import { FondoDemo } from "@/components/web/FondoDemo";
-import { MarcoTelefono } from "@/components/web/MarcoTelefono";
 import { PasosScroll } from "@/components/web/PasosScroll";
 import { CarruselHero } from "@/components/web/CarruselHero";
 import { MenuCelular } from "@/components/web/MenuCelular";

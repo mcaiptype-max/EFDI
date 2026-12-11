@@ -50,6 +50,8 @@ module.exports = {
         telefono: "0 24px 48px -24px rgba(17, 17, 17, 0.5)",
         telefonoGrande: "0 30px 60px -20px rgba(59, 21, 97, 0.55)",
         video: "0 30px 60px -24px rgba(0, 0, 0, 0.6)",
+        // Botón fijo de abajo en celular (sombra hacia arriba).
+        barraAbajo: "0 -6px 20px rgba(43, 33, 24, 0.12)",
       },
       fontFamily: {
         sans: ["var(--font-cuerpo)", "system-ui", "-apple-system", "Segoe UI", "Roboto", "sans-serif"],

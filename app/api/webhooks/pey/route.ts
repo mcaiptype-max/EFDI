@@ -69,7 +69,7 @@ export async function POST(req: Request) {
   console.log("[webhook Pey] Evento verificado:", JSON.stringify(evento));
 
   // 3. Idempotencia por webhook-id: si ya se procesó, se confirma sin repetir.
-  if (cabeceras.id && dbActivo()) {
+  if (cabeceras.id && (await dbActivo())) {
     if (await webhookYaProcesado(cabeceras.id)) {
       console.log("[webhook Pey] Evento ya procesado, se ignora:", cabeceras.id);
       return NextResponse.json({ ok: true, yaProcesado: true });
@@ -79,7 +79,7 @@ export async function POST(req: Request) {
   /** Marca el webhook-id como procesado. Se llama SOLO cuando el evento
    *  ya quedó resuelto (guardado o ignorado a propósito), nunca antes. */
   const marcarProcesado = async () => {
-    if (cabeceras.id && dbActivo()) {
+    if (cabeceras.id && (await dbActivo())) {
       await registrarWebhook(cabeceras.id, String(evento.type ?? ""), evento);
     }
   };
@@ -102,7 +102,7 @@ export async function POST(req: Request) {
   // de amount 0: eso solo representaría un pago y el 2º cobro al mismo
   // QR ya no aparecería. La idempotencia aquí vive en el folio, que
   // deriva de transactionId (el mismo webhook reintentado no duplica).
-  if (codiQrId && dbActivo()) {
+  if (codiQrId && (await dbActivo())) {
     const qrFijo = await buscarQrFijoPorPeyId(codiQrId);
     if (qrFijo) {
       if (!Number.isFinite(montoEvento) || montoEvento <= 0) {
@@ -140,7 +140,7 @@ export async function POST(req: Request) {
   // Pey con nuestro secreto, así que el pago es real y es nuestro: se
   // registra el QR como QR del mostrador y se guarda el pago, en vez de
   // perderlo.
-  if (!pago && codiQrId && dbActivo() && String(evento.type ?? "").includes("qr") && Number.isFinite(montoEvento) && montoEvento > 0) {
+  if (!pago && codiQrId && (await dbActivo()) && String(evento.type ?? "").includes("qr") && Number.isFinite(montoEvento) && montoEvento > 0) {
     const concepto = String(evento.concept ?? "Pago en mostrador");
     const registrado = await registrarQrFijo({
       id: `QR-FIJO-AUTO-${codiQrId}`.slice(0, 40),

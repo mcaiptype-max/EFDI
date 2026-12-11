@@ -2,6 +2,8 @@
 // EFDI — en celular, botón fijo "Probar la demo" abajo de la pantalla
 // mientras se lee la presentación. No sale en la portada (ahí ya están los
 // botones) ni cuando la sección "Pruébalo" o el cierre están a la vista.
+// Va sobre una franja dorada (como el encabezado) para que el texto de
+// atrás no se vea cortado.
 import { useEffect, useState } from "react";
 import { FlaskConical } from "lucide-react";
 
@@ -30,7 +32,7 @@ export function BarraDemoCelular({ href }: { href: string }) {
   return (
     <div
       aria-hidden={!visible}
-      className={`fixed inset-x-0 bottom-0 z-30 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 transition-[transform,opacity] duration-300 md:hidden ${
+      className={`fixed inset-x-0 bottom-0 z-30 border-t-4 border-naranja bg-melon px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-barraAbajo transition-[transform,opacity] duration-300 md:hidden ${
         visible ? "translate-y-0 opacity-100" : "pointer-events-none translate-y-full opacity-0"
       }`}
     >

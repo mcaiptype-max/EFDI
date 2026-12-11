@@ -2,6 +2,7 @@
 // Franja que avisa en TODAS las pantallas que se está en modo prueba
 // (ver lib/prueba.ts). Dentro del celular de la página de presentación
 // no lleva "Salir": ahí siempre es prueba.
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { FlaskConical } from "lucide-react";
 import { enPruebaCliente } from "@/lib/prueba";
@@ -28,9 +29,9 @@ export function FranjaPrueba() {
         Modo prueba: no se mueve dinero real
       </span>
       {estado === "si" && (
-        <a href="/" className="underline underline-offset-4">
+        <Link href="/" className="underline underline-offset-4">
           Volver a la presentación
-        </a>
+        </Link>
       )}
     </p>
   );

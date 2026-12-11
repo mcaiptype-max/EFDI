@@ -114,8 +114,7 @@ export default function MiQrPage() {
   // el primer toque: se avisa con una franja en vez de quedar mudo.
   const [audioPendiente, setAudioPendiente] = useState(false);
   const [avisoSaliendo, setAvisoSaliendo] = useState(false); // salida de la franja (150 ms)
-  const [pantallaOn, setPantallaOn] = useState(false);
-  const [qrAbierto, setQrAbierto] = useState(false); // sección "Mi QR" desplegada
+  const [, setPantallaOn] = useState(false); // pantalla encendida (Wake Lock)
   // QR en pantalla completa: para enseñarlo desde el celular (también se
   // abre solo después de imprimir o descargar el letrero).
   const [mostrarQr, setMostrarQr] = useState(false);
@@ -488,13 +487,6 @@ export default function MiQrPage() {
     setTimeout(() => document.getElementById("titulo-pagina")?.focus(), 50);
   }
 
-  function guardarNegocio() {
-    if (!qr) return;
-    const actualizado = { ...qr, negocio: negocio.trim() || undefined };
-    guardarQrFijo(actualizado);
-    setQr(actualizado);
-  }
-
   function cerrarAviso() {
     // Sale hacia arriba en 150 ms y luego se desmonta. Como la franja va
     // encima (fixed), el contenido de abajo no se mueve bajo el dedo.
@@ -508,9 +500,6 @@ export default function MiQrPage() {
   }
 
   // "Hoy" en hora de México (antes era UTC y se reiniciaba a las 6 p.m.).
-  const totalHoy = pagos
-    .filter((p) => esHoyMx(p.paidAt ?? p.createdAt))
-    .reduce((s, p) => s + p.amount, 0);
 
   // Aviso del piloto (solo en la app real): hoy EFDI cobra con UNA sola
   // cuenta de Pey, la de EFDI. Un QR real creado por otra persona cobra
@@ -587,7 +576,6 @@ export default function MiQrPage() {
       .map((p, i) => [p.id, i + 1] as const)
   );
   const esNuevo = (id: string) => id === destacadoId && ahora < nuevoHasta;
-  const sinPagos = !cargandoPagos && pagos.length === 0;
 
   const estadoConexion = sinConexion
     ? { punto: "bg-amber-300", texto: "Sin internet" }

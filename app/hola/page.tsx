@@ -2,6 +2,7 @@
 // prueba, las capturas de la presentación y el video del escaneo). Si
 // alguien los escanea con la cámara de su celular llega aquí: no es un
 // cobro, es una invitación a probar EFDI.
+import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, Gift, Presentation } from "lucide-react";
 import { LogoEfdi } from "@/components/Logo";
@@ -19,10 +20,10 @@ export default function Hola() {
       <FondoDemo siempre capa="bg-gradient-to-b from-tinta/80 via-tinta/70 to-tinta/90" />
 
       <div className="relative mx-auto flex w-full max-w-xl grow flex-col px-6 pb-10 pt-8">
-        <a href="/" className="focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-melon flex min-h-11 w-fit items-center gap-2 font-display text-2xl font-extrabold">
+        <Link href="/" className="focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-melon flex min-h-11 w-fit items-center gap-2 font-display text-2xl font-extrabold">
           <LogoEfdi tam={36} />
           EFDI
-        </a>
+        </Link>
 
         <div className="my-auto py-10">
           <p className="w-fit rounded-full bg-melon px-4 py-1 text-base font-bold text-tinta">QR de prueba: no cobra nada</p>
@@ -40,12 +41,12 @@ export default function Hola() {
             >
               Probar EFDI en este celular <ArrowRight aria-hidden className="h-6 w-6" />
             </a>
-            <a
+            <Link
               href="/"
               className="focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 focus-visible:outline-melon flex min-h-14 items-center justify-center gap-2 rounded-2xl border-2 border-white/80 px-6 text-lg font-bold transition-colors hover:bg-white/10"
             >
               <Presentation aria-hidden className="h-6 w-6" /> Ver cómo funciona
-            </a>
+            </Link>
           </div>
           <p className="mt-3 text-base text-white/80">La prueba no mueve dinero real.</p>
         </div>

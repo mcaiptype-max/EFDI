@@ -66,8 +66,8 @@ export const PEY_PN_ENDPOINT = `${PEY_API_URL}/codi/pn`;
 export const WEBHOOK_TOLERANCIA_SEGUNDOS = 300;
 
 /** ¿Hay llave real configurada? Solo se lee en el servidor. */
-export function tieneKeyReal(): boolean {
-  return !enModoPrueba() && Boolean(process.env.PEY_API_KEY);
+export async function tieneKeyReal(): Promise<boolean> {
+  return !(await enModoPrueba()) && Boolean(process.env.PEY_API_KEY);
 }
 
 // ---------------------------------------------------------------------------
@@ -123,7 +123,7 @@ export function mensajeErrorPey(status: number, detalle: string): string {
 export const URL_HOLA = `${(process.env.NEXT_PUBLIC_APP_URL || "https://efdi.vercel.app").replace(/\/$/, "")}/hola`;
 
 export async function crearCobro(input: CrearCobroInput): Promise<CrearCobroResult> {
-  const apiKey = enModoPrueba() ? undefined : process.env.PEY_API_KEY;
+  const apiKey = (await enModoPrueba()) ? undefined : process.env.PEY_API_KEY;
 
   // --- MODO DEMO: sin llave, QR simulado ---
   if (!apiKey) {
@@ -366,7 +366,7 @@ export function validarCobroCelular(amount: number, phoneNumber: string, concept
 }
 
 export async function crearCobroCelular(input: CrearCobroCelularInput): Promise<CrearCobroCelularResult> {
-  const apiKey = enModoPrueba() ? undefined : process.env.PEY_API_KEY;
+  const apiKey = (await enModoPrueba()) ? undefined : process.env.PEY_API_KEY;
   if (!apiKey) {
     // DEMO: no se manda nada a ningún banco.
     return {

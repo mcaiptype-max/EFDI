@@ -4,6 +4,7 @@
 // pago siempre se aprueba en la app de tu banco.
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import BigButton from "@/components/BigButton";
@@ -134,12 +135,12 @@ export default function MiCuenta() {
           <Store aria-hidden size={22} strokeWidth={TRAZO} />
           Cambiar a modo Vendo
         </button>
-        <a
+        <Link
           href="/"
           className="flex min-h-[48px] items-center justify-center text-base font-bold text-naranjaOscuro underline underline-offset-4"
         >
           Ver la presentación de EFDI
-        </a>
+        </Link>
         <BotonRepetirConsejos />
       </form>
       <BottomNav />

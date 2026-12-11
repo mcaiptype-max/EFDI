@@ -8,7 +8,7 @@
 "use client";
 
 import { Consejo } from "@/components/Consejo";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, use } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { getMerchant, mxnCorto } from "@/lib/data";
@@ -28,7 +28,8 @@ const RAPIDOS = [20, 50, 100, 200];
 // QR del mostrador escaneado con EFDI: la liga es /negocio/qr-<IDC>.
 const PREFIJO_QR = "qr-";
 
-export default function PagarANegocio({ params }: { params: { id: string } }) {
+export default function PagarANegocio(props: { params: Promise<{ id: string }> }) {
+  const params = use(props.params);
   const esQrMostrador = params.id.startsWith(PREFIJO_QR);
   const idc = esQrMostrador ? params.id.slice(PREFIJO_QR.length).replace(/[^A-Za-z0-9]/g, "") : "";
   // undefined = buscando; null = no es un QR de EFDI.

@@ -26,8 +26,9 @@ EFDI (Efectivo Digital) hace que cobrar digital se sienta como cobrar en efectiv
 ## Positioning
 
 - **Forma principal (v2): QR fijo, estático y permanente, con monto libre.** El negocio lo genera una vez, lo imprime y lo pega; el cliente escribe el monto acordado, como si pagara en efectivo; el pago aparece solo en el panel del vendedor, con monto, hora y folio. No hay catálogo, precios ni stock que mantener: el precio se acuerda en persona, por eso sirve con precios que cambian a diario.
-- **Extra (v1): pedidos en la app con QR dinámico.** La app calcula el total y genera un QR único con ese monto; el pedido pasa de pagado a en preparación, listo y entregado. Cubre el "entregan" de la categoría 1.
-- La idea debe verse como propia: **nunca compararla con Alipay** en ninguna parte.
+- **Entrega (categoría 1):** el vendedor entrega la mercancía en el momento en que ve el pago confirmado en su celular, sin dudar si le pagaron. Así es natural y rápido para un negocio pequeño.
+- **En pausa (v1): pedidos en la app con QR dinámico.** La app calculaba el total y el pedido pasaba de pagado a en preparación, listo y entregado. Está guardado en `v2-en-pausa/`.
+- La idea debe verse como propia: **sin compararla con otras apps de pago** en ninguna parte.
 
 ## Operating Context
 
@@ -52,7 +53,7 @@ EFDI (Efectivo Digital) hace que cobrar digital se sienta como cobrar en efectiv
 
 - Nombre: EFDI — Efectivo Digital.
 - Voz: español de México, cercano, de "tú", sin jerga financiera ni técnica para el vendedor.
-- Nada de comparaciones con Alipay.
+- Nada de comparaciones con otras apps de pago.
 
 ## Evidence on Hand
 

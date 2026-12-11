@@ -13,7 +13,7 @@ import { listarPedidos, listarPagos, dbActivo } from "@/lib/db";
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
   const merchantId = searchParams.get("merchantId") ?? undefined;
-  if (!dbActivo()) {
+  if (!(await dbActivo())) {
     return NextResponse.json({ supabase: false, pedidos: [] });
   }
   const [pedidos, pagos] = await Promise.all([listarPedidos(merchantId), listarPagos()]);

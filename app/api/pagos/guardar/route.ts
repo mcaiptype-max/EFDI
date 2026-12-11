@@ -3,7 +3,11 @@
 // El cliente llama aquí JUSTO DESPUÉS de crear el cobro en Pey,
 // ANTES de mostrar el QR. Así el webhook de Pey, que llega después,
 // encuentra el pago por codiQrId o por numRef (folio) y lo marca pagado.
-// Es idempotente: si el mismo folio ya existe, se actualiza, no se duplica.
+// Es idempotente: si el mismo folio ya existe, no se duplica.
+// SEGURIDAD: esta ruta es pública. Nunca acepta el estado ni la fecha de
+// pago que mande el navegador: todo entra "pendiente" y solo el webhook
+// firmado de Pey lo marca pagado. Si el folio ya existe, no se cambian
+// monto ni concepto (ver crearPago en lib/db.ts).
 // Si Supabase no está configurado, responde { supabase: false } y el
 // cliente guarda todo en local (modo DEMO).
 import { NextResponse } from "next/server";
@@ -22,7 +26,7 @@ export async function POST(req: Request) {
   if (!pago?.id || !pago?.concept || typeof pago?.amount !== "number" || Number.isNaN(pago.amount) || pago.amount < 0) {
     return NextResponse.json({ error: "Falta el pago (folio, concepto y monto)." }, { status: 400 });
   }
-  if (!dbActivo()) {
+  if (!(await dbActivo())) {
     return NextResponse.json({ supabase: false, pago, pedido: pedido ?? null });
   }
 

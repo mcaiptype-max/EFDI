@@ -8,7 +8,7 @@
 // En DEMO, "Simular que aprobé en mi banco" hace lo que haría el banco.
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, use } from "react";
 import Link from "next/link";
 import BigButton from "@/components/BigButton";
 import { BottomNav, Header } from "@/components/Header";
@@ -59,7 +59,8 @@ function fraseEstado(o: Order): string {
   }
 }
 
-export default function SeguimientoPage({ params }: { params: { id: string } }) {
+export default function SeguimientoPage(props: { params: Promise<{ id: string }> }) {
+  const params = use(props.params);
   const folio = decodeURIComponent(params.id);
   const [pago, setPago] = useState<Payment | null | undefined>(undefined);
   const [pedido, setPedido] = useState<Order | null>(null);

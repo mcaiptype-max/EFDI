@@ -15,10 +15,10 @@ export function Header({ titulo, subtitulo, compacto }: { titulo: string; subtit
   if (compacto) {
     return (
       <header className="flex flex-wrap items-center gap-x-3 border-b-4 border-naranja bg-melon px-5 py-3">
-        <a href="/" target="_top" aria-label="EFDI: ver la presentación" className="-my-2 flex min-h-[44px] items-center gap-1.5 font-display text-base font-extrabold text-naranjaOscuro">
+        <Link href="/" target="_top" aria-label="EFDI: ver la presentación" className="-my-2 flex min-h-[44px] items-center gap-1.5 font-display text-base font-extrabold text-naranjaOscuro">
           <LogoEfdi tam={24} />
           EFDI
-        </a>
+        </Link>
         <h1 id="titulo-pagina" tabIndex={-1} className="min-w-0 break-words text-xl font-extrabold leading-tight text-tinta">
           {titulo}
         </h1>
@@ -30,10 +30,10 @@ export function Header({ titulo, subtitulo, compacto }: { titulo: string; subtit
     // redondeadas y "EFDI" en mayúsculas espaciadas, de plantilla).
     <header className="border-b-4 border-naranja bg-melon px-5 pb-5 pt-5">
       <div className="flex items-center justify-between gap-3">
-        <a href="/" target="_top" aria-label="EFDI: ver la presentación" className="-my-2 flex min-h-[44px] w-fit items-center gap-2 font-display text-lg font-extrabold leading-none text-naranjaOscuro">
+        <Link href="/" target="_top" aria-label="EFDI: ver la presentación" className="-my-2 flex min-h-[44px] w-fit items-center gap-2 font-display text-lg font-extrabold leading-none text-naranjaOscuro">
           <LogoEfdi tam={32} />
           EFDI
-        </a>
+        </Link>
         {/* En la bienvenida: vuelve a mostrar los consejos de esta pantalla. */}
         <button
           type="button"
@@ -58,7 +58,7 @@ export function Header({ titulo, subtitulo, compacto }: { titulo: string; subtit
 
 /** Rutas del modo Compro: tienen su propia barra inferior. */
 export function esRutaCompro(ruta: string | null): boolean {
-  return !!ruta && (ruta.startsWith("/compro") || ruta.startsWith("/negocio") || ruta.startsWith("/carrito") || ruta.startsWith("/t/"));
+  return !!ruta && (ruta.startsWith("/compro") || ruta.startsWith("/negocio") || ruta.startsWith("/t/"));
 }
 
 export function BottomNav() {

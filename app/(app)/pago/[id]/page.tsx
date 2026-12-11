@@ -10,7 +10,7 @@
 // En modo REAL el botón de simular NO aparece: solo el webhook confirma.
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, use } from "react";
 import QrCard from "@/components/QrCard";
 import BigButton from "@/components/BigButton";
 import { BottomNav, Header } from "@/components/Header";
@@ -35,7 +35,8 @@ function formatoTiempo(segundos: number): string {
   return `${m}:${String(s).padStart(2, "0")}`;
 }
 
-export default function PagoPage({ params }: { params: { id: string } }) {
+export default function PagoPage(props: { params: Promise<{ id: string }> }) {
+  const params = use(props.params);
   const [pago, setPago] = useState<Payment | undefined>(undefined);
   const [simulando, setSimulando] = useState(false);
   const [regenerando, setRegenerando] = useState(false);
@@ -89,10 +90,10 @@ export default function PagoPage({ params }: { params: { id: string } }) {
   // Cuando expira, se marca expirado (solo en local; en servidor el
   // próximo cobro genera un nuevo QR con el mismo folio de pedido).
   useEffect(() => {
-    if (pago && pago.status === "pendiente" && restantes <= 0) {
-      setPago((actual) => (actual ? { ...actual, status: "expirado" as const } : actual));
+    if (restantes <= 0) {
+      setPago((actual) => (actual && actual.status === "pendiente" ? { ...actual, status: "expirado" as const } : actual));
     }
-  }, [restantes, pago?.status]);
+  }, [restantes]);
 
   async function simularPago() {
     if (!pago) return;

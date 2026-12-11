@@ -10,7 +10,7 @@ import { buscarQrFijoPorPeyId, dbActivo } from "@/lib/db";
 export async function GET(req: Request) {
   const idc = (new URL(req.url).searchParams.get("idc") ?? "").replace(/[^A-Za-z0-9]/g, "").slice(0, 40);
   if (!idc) return NextResponse.json({ encontrado: false }, { status: 400 });
-  if (!dbActivo()) return NextResponse.json({ encontrado: false });
+  if (!(await dbActivo())) return NextResponse.json({ encontrado: false });
   const qr = await buscarQrFijoPorPeyId(idc);
   if (!qr || qr.modo !== "real") return NextResponse.json({ encontrado: false });
   return NextResponse.json({ encontrado: true, idc, negocio: qr.negocio || null });

@@ -8,9 +8,10 @@
 import { NextResponse } from "next/server";
 import { buscarPagoPorId, dbActivo } from "@/lib/db";
 
-export async function GET(_req: Request, { params }: { params: { id: string } }) {
+export async function GET(_req: Request, props: { params: Promise<{ id: string }> }) {
+  const params = await props.params;
   const folio = decodeURIComponent(params.id);
-  if (!dbActivo()) {
+  if (!(await dbActivo())) {
     return NextResponse.json({ supabase: false, pago: null });
   }
   const pago = await buscarPagoPorId(folio);

@@ -7,7 +7,7 @@ import { enModoPrueba } from "@/lib/prueba-servidor";
 
 export async function POST(req: Request) {
   const body = await req.json().catch(() => ({}));
-  if (process.env.PEY_API_KEY && !enModoPrueba()) {
+  if (process.env.PEY_API_KEY && !(await enModoPrueba())) {
     return NextResponse.json(
       { ok: false, error: "Modo real activo: usa el webhook de Pey, no la simulación." },
       { status: 403 }

@@ -15,9 +15,9 @@ import { getSupabaseServidor } from "./supabase";
 import type { Order, Payment, Split, EstadoPedido } from "./types";
 
 /** ¿Hay Supabase configurado en el servidor? */
-export function dbActivo(): boolean {
+export async function dbActivo(): Promise<boolean> {
   // Modo prueba: nada se lee ni se guarda en Supabase (ver lib/prueba.ts).
-  if (enModoPrueba()) return false;
+  if (await enModoPrueba()) return false;
   return getSupabaseServidor() !== null;
 }
 
@@ -96,23 +96,54 @@ export async function crearPago(pago: Payment, pedidoDbId?: string | null): Prom
   const esUuid = (v: string | null | undefined): v is string =>
     !!v && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v);
   const orderIdDb = esUuid(pedidoDbId) ? pedidoDbId : esUuid(pago.orderId) ? pago.orderId : null;
+  // SEGURIDAD: esta función la usa /api/pagos/guardar, que cualquiera
+  // puede llamar. Por eso:
+  //  - Un pago NUEVO siempre entra como "pendiente" y sin fecha de pago:
+  //    solo el webhook firmado de Pey lo marca "pagado" (marcarPagado...).
+  //  - Si el folio YA existe, nunca se cambian monto, concepto ni estado.
+  //    Solo se actualiza el QR (pey_id y qr_string) mientras siga
+  //    pendiente: es lo que hace la app al regenerar un QR vencido.
+  //    Así nadie puede inventar un pago ni cambiar el monto de uno real.
+  const { data: existente, error: errorLectura } = await db
+    .from("payments")
+    .select("*")
+    .eq("folio", pago.id)
+    .maybeSingle();
+  if (errorLectura) { console.error("[db] crearPago (leer):", errorLectura.message); return null; }
+
+  if (existente) {
+    const fila = existente as unknown as Record<string, unknown>;
+    if (fila.status !== "pendiente") return filaAPago(fila, merchantNombre);
+    const cambios: Record<string, unknown> = {};
+    if (pago.peyId) cambios.pey_id = pago.peyId;
+    if (pago.qrString) cambios.qr_string = pago.qrString;
+    if (!fila.order_id && orderIdDb) cambios.order_id = orderIdDb;
+    if (Object.keys(cambios).length === 0) return filaAPago(fila, merchantNombre);
+    const { data, error } = await db
+      .from("payments")
+      .update(cambios)
+      .eq("folio", pago.id)
+      .eq("status", "pendiente")
+      .select()
+      .maybeSingle();
+    if (error) { console.error("[db] crearPago (actualizar QR):", error.message); return null; }
+    return filaAPago((data ?? fila) as unknown as Record<string, unknown>, merchantNombre);
+  }
+
   const { data, error } = await db
     .from("payments")
-    .upsert(
-      {
-        folio: pago.id,
-        pey_id: pago.peyId ?? null,
-        order_id: orderIdDb,
-        merchant_id: merchantId,
-        concept: pago.concept,
-        amount: pago.amount,
-        status: pago.status,
-        modo: pago.modo,
-        qr_string: pago.qrString ?? null,
-        paid_at: pago.paidAt ?? null,
-      },
-      { onConflict: "folio" }
-    )
+    .insert({
+      folio: pago.id,
+      pey_id: pago.peyId ?? null,
+      order_id: orderIdDb,
+      merchant_id: merchantId,
+      concept: pago.concept,
+      amount: pago.amount,
+      status: "pendiente",
+      modo: pago.modo === "demo" ? "demo" : "real",
+      qr_string: pago.qrString ?? null,
+      paid_at: null,
+    })
     .select()
     .single();
   if (error) { console.error("[db] crearPago:", error.message); return null; }
@@ -298,7 +329,7 @@ export async function avanzarPedido(id: string): Promise<Order | null> {
 export async function crearSplit(split: Split): Promise<Split | null> {
   const db = getSupabaseServidor();
   if (!db) return null;
-  const { data, error } = await db
+  const { error } = await db
     .from("splits")
     .upsert(
       { id: split.id, titulo: split.titulo, total: split.total, pagado: split.pagado, participantes: split.participantes, estado: split.estado },
@@ -336,11 +367,21 @@ export async function registrarQrFijo(qr: QrFijoDb): Promise<boolean> {
   if (!db) return false;
   const fila: Record<string, unknown> = { id: qr.id, pey_id: qr.peyId, concept: qr.concept, qr_string: qr.qrString ?? null, modo: qr.modo };
   if (qr.negocio) fila.negocio = qr.negocio.slice(0, 60);
-  let { error } = await db.from("qr_fijo").upsert(fila, { onConflict: "pey_id" });
+  // SEGURIDAD: el codiQrId va impreso dentro del QR del mostrador (es
+  // público). Si ese QR ya está registrado, no se reescribe: así nadie
+  // puede cambiar el nombre del negocio que ven los clientes al escanear.
+  // Solo se completa el nombre si todavía no tenía.
+  const { data: previo } = await db.from("qr_fijo").select("pey_id, negocio").eq("pey_id", qr.peyId).maybeSingle();
+  if (previo) {
+    const tieneNombre = Boolean((previo as Record<string, unknown>).negocio);
+    if (!tieneNombre && fila.negocio) await db.from("qr_fijo").update({ negocio: fila.negocio }).eq("pey_id", qr.peyId);
+    return true;
+  }
+  let { error } = await db.from("qr_fijo").insert(fila);
   // Base sin la columna "negocio" (esquema viejo): se guarda sin el nombre.
   if (error && /negocio/i.test(error.message)) {
     delete fila.negocio;
-    ({ error } = await db.from("qr_fijo").upsert(fila, { onConflict: "pey_id" }));
+    ({ error } = await db.from("qr_fijo").insert(fila));
   }
   if (error) { console.error("[db] registrarQrFijo:", error.message); return false; }
   return true;

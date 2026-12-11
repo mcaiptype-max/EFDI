@@ -226,6 +226,12 @@ html { scroll-padding-top: 96px; scroll-padding-bottom: 104px; }
   animation: efdi-rev-salir 350ms ease 2.55s forwards;
 }
 [data-revelado] .efdi-revelacion { display: none; }
+/* Versión corta (ya se vio antes en este celular): logo quieto y fundido rápido. */
+[data-revelacion-corta] .efdi-revelacion .efdi-rev,
+[data-revelacion-corta] .efdi-revelacion .efdi-rev * { animation: none !important; }
+[data-revelacion-corta] .efdi-revelacion .efdi-rev__linea,
+[data-revelacion-corta] .efdi-revelacion .efdi-rev__derecha { display: none; }
+[data-revelacion-corta] .efdi-revelacion { animation: efdi-rev-salir 250ms ease 550ms forwards; }
 @keyframes efdi-rev-salir { to { opacity: 0; visibility: hidden; } }
 
 @media (prefers-reduced-motion: reduce) {

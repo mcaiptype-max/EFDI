@@ -135,12 +135,12 @@ export default function Ajustes() {
           <ShoppingBag aria-hidden size={22} strokeWidth={TRAZO} />
           Cambiar a modo Compro
         </button>
-        <a
+        <Link
           href="/"
           className="flex min-h-[48px] items-center justify-center text-base font-bold text-naranjaOscuro underline underline-offset-4"
         >
           Ver la presentación de EFDI
-        </a>
+        </Link>
         <BotonInstalar />
         <BotonRepetirConsejos />
       </div>

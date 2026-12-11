@@ -1,6 +1,6 @@
 "use client";
 // EFDI — celular de la portada: pasa siempre, en ciclo, por la revelación
-// del logo, el QR del mostrador y el pago confirmado. Tiene botón de
+// del logo, los cobros del día y el pago confirmado. Tiene botón de
 // pausa y puntos para elegir pantalla.
 // Con "reducir movimiento" no avanza solo.
 import Image from "next/image";
@@ -9,16 +9,17 @@ import { Pause, Play } from "lucide-react";
 import { MarcoTelefono } from "@/components/web/MarcoTelefono";
 import { LogoRevelacion } from "@/components/LogoRevelacion";
 
-// Orden fijo y en ciclo: logo → QR → pago confirmado → logo…
+// Orden fijo y en ciclo: logo → cobros del día → pago confirmado → logo…
 // El pago se queda 4 s antes de volver a la revelación del logo.
 const PANTALLAS = [
   { nombre: "Logo de EFDI", pie: "EFDI: cobra con CoDi como si fuera efectivo.", ms: 4500 },
   {
-    nombre: "QR del mostrador",
-    pie: "Tu QR del mostrador: lo imprimes una sola vez.",
+    // Cobros (no Mi QR): Mi QR ya sale justo abajo, en el Paso 1.
+    nombre: "Cobros del día",
+    pie: "Al cerrar el día, todo lo cobrado ya está sumado.",
     ms: 4000,
-    img: "/presentacion/miqr.webp",
-    alt: "Mi QR del mostrador de Frutas El Güero, listo para imprimir",
+    img: "/presentacion/cobros.webp",
+    alt: "Pantalla Cobros: 243 pesos cobrados hoy en 3 cobros, con la lista de pagos",
     w: 780,
     h: 1560,
   },
@@ -100,7 +101,7 @@ export function CarruselHero() {
             aria-current={i === activa ? "true" : undefined}
             className="grid h-11 w-8 place-items-center rounded-full focus-visible:outline focus-visible:outline-4 focus-visible:outline-naranja"
           >
-            <span aria-hidden className={`h-2.5 rounded-full transition-colors duration-300 ${i === activa ? "w-6 bg-naranja" : "w-2.5 bg-bordeFuerte"}`} />
+            <span aria-hidden className={`h-3 rounded-full transition-colors duration-300 ${i === activa ? "w-7 bg-naranja" : "w-3 bg-tintaSuave/70"}`} />
           </button>
         ))}
       </div>

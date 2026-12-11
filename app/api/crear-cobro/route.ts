@@ -6,8 +6,24 @@
 // intento, para que un doble clic no cree dos cobros distintos.
 import { NextResponse } from "next/server";
 import { crearCobro, validarCobro, mensajeErrorPey, QR_DINAMICO_EXPIRACION_SEGUNDOS } from "@/lib/pey";
+import { enModoPrueba } from "@/lib/prueba-servidor";
+import { DIEZ_MINUTOS, deOtroSitio, ipDe, mensajeEspera, revisarLimite } from "@/lib/limite";
+
+// Límite contra spam (solo en la app real): 30 QR cada 10 minutos desde la
+// misma conexión. Un negocio normal crea muchos menos.
+const QR_POR_IP = 30;
 
 export async function POST(req: Request) {
+  if (deOtroSitio(req)) return NextResponse.json({ error: "Solicitud no permitida." }, { status: 403 });
+  if (!(await enModoPrueba())) {
+    const r = revisarLimite(`qr-ip:${ipDe(req)}`, QR_POR_IP, DIEZ_MINUTOS);
+    if (!r.permitido) {
+      return NextResponse.json(
+        { error: mensajeEspera(r.esperarSegundos, "solicitudes de QR") },
+        { status: 429, headers: { "Retry-After": String(r.esperarSegundos) } }
+      );
+    }
+  }
   try {
     const body = await req.json().catch(() => ({}));
     const amount = Number(body.amount);

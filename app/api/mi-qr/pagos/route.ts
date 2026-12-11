@@ -14,7 +14,7 @@ export async function GET(req: Request) {
   if (!peyId) {
     return NextResponse.json({ error: "Falta peyId." }, { status: 400 });
   }
-  if (!dbActivo()) {
+  if (!(await dbActivo())) {
     return NextResponse.json({ supabase: false, pagos: [] });
   }
   const pagos = await listarPagosPorPeyId(peyId);

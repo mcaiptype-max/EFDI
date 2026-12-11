@@ -16,6 +16,7 @@
   <img alt="CoDi con Pey" src="https://img.shields.io/badge/CoDi-Pey-552583">
   <img alt="Accesible WCAG 2.1 AA" src="https://img.shields.io/badge/WCAG_2.1-AA-166534">
   <img alt="Hackatón México 2026" src="https://img.shields.io/badge/Hackat%C3%B3n_M%C3%A9xico-2026-FDB927">
+  <a href="LICENSE"><img alt="Licencia MIT" src="https://img.shields.io/badge/Licencia-MIT-4B4357"></a>
 </p>
 
 ---
@@ -180,5 +181,9 @@ super-codi/
 ## Equipo
 
 **Max**, estudiante de Comercio Internacional en la BUAP, Puebla.
+
+## Licencia
+
+[MIT](LICENSE): puedes usar, copiar y modificar el código dando crédito.
 
 <sub>Nombre interno en el código: SuperCoDi. Negocios de ejemplo de la demo: Frutas y Verduras El Güero, Abarrotes Doña Mary y Ruta Puebla.</sub>

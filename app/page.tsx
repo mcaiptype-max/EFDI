@@ -121,14 +121,37 @@ export default function Presentacion() {
               <li className="rounded-full bg-melonClaro px-4 py-2">EFDI no guarda tu dinero</li>
             </ul>
             <div className="mt-8 flex flex-wrap gap-3">
-              <BotonDemo />
-              <BotonReal />
+              <a
+                href="#como-funciona"
+                className="inline-flex items-center justify-center gap-2 rounded-2xl bg-naranja px-6 py-4 text-lg font-bold text-white shadow-boton transition-[background-color,transform] duration-150 ease-out hover:bg-naranjaOscuro active:scale-[0.98]"
+              >
+                Ver cómo funciona
+                <ArrowRight aria-hidden className="h-5 w-5" />
+              </a>
+              <a
+                href="#probar"
+                className="inline-flex items-center justify-center gap-2 rounded-2xl border-2 border-tinta px-6 py-4 text-lg font-bold text-tinta transition-[border-color,background-color] duration-150 ease-out hover:bg-tinta hover:text-white"
+              >
+                <FlaskConical aria-hidden className="h-5 w-5" />
+                Probar la demo
+              </a>
             </div>
             <p className="mt-4 max-w-[34rem] text-base text-tintaSuave">
               La demo no mueve dinero real. La app real crea cobros CoDi de verdad con Pey.
             </p>
           </div>
-          <TelefonoDemo />
+          <figure className="efdi-telefono-entra mx-auto">
+            <div className="w-fit rounded-[3rem] bg-tinta p-3 shadow-telefonoGrande">
+              <Image
+                src="/presentacion/aviso.webp"
+                alt="EFDI avisando un pago: 75 pesos, pago 3 de hoy, con la hora"
+                width={390}
+                height={780}
+                priority
+                className="block h-auto w-[17rem] rounded-[2.4rem] sm:w-[20rem]"
+              />
+            </div>
+          </figure>
         </section>
 
         {/* El problema */}
@@ -251,6 +274,46 @@ export default function Presentacion() {
                 </li>
               ))}
             </ol>
+          </div>
+        </section>
+
+        {/* Pruébalo: ya que leyeron cómo funciona, la app de verdad */}
+        <section id="probar" aria-labelledby="titulo-probar" className="scroll-mt-6 bg-melonClaro">
+          <div className="mx-auto max-w-6xl px-5 py-20">
+            <div className="mx-auto max-w-[40rem] text-center">
+              <h2 id="titulo-probar" className="font-display text-4xl font-extrabold leading-tight tracking-[-0.02em] text-balance sm:text-5xl">
+                Ahora pruébalo tú.
+              </h2>
+              <p className="mt-4 text-lg leading-relaxed text-tintaSuave">
+                Es la app de verdad en modo prueba: ningún pago mueve dinero. Mientras avanzas, las notas te explican lo que ves.
+              </p>
+            </div>
+
+            <div className="mt-12">
+              <TelefonoDemo />
+            </div>
+
+            <div className="mx-auto mt-14 grid max-w-4xl gap-10 md:grid-cols-2">
+              <div>
+                <h3 className="font-display text-2xl font-extrabold">Como vendedor</h3>
+                <ol className="mt-3 list-decimal space-y-2 pl-6 text-lg leading-relaxed">
+                  <li>Toca <strong>Vendo</strong> y entra a <strong>Mi QR</strong>.</li>
+                  <li>Escribe el nombre de un negocio y toca <strong>Crear mi QR</strong>.</li>
+                  <li>Abajo, toca <strong>Simular pago</strong>: verás el aviso con el monto y la hora.</li>
+                </ol>
+              </div>
+              <div>
+                <h3 className="font-display text-2xl font-extrabold">Como cliente</h3>
+                <ol start={4} className="mt-3 list-decimal space-y-2 pl-6 text-lg leading-relaxed">
+                  <li>En <strong>Ajustes</strong>, toca <strong>Cambiar a modo Compro</strong>.</li>
+                  <li>Toca <strong>Escanear</strong>: en la demo verás un video del escaneo en lugar de tu cámara.</li>
+                  <li>Elige el monto, paga y toca <strong>Hacer como que aprobé en mi banco</strong>.</li>
+                </ol>
+              </div>
+            </div>
+            <div className="mt-10 flex justify-center lg:hidden">
+              <BotonDemo />
+            </div>
           </div>
         </section>
 

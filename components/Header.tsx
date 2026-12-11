@@ -14,10 +14,10 @@ export function Header({ titulo, subtitulo, compacto }: { titulo: string; subtit
   if (compacto) {
     return (
       <header className="flex flex-wrap items-center gap-x-3 border-b-4 border-naranja bg-melon px-5 py-3">
-        <span className="flex items-center gap-1.5 font-display text-base font-extrabold text-naranjaOscuro">
+        <a href="/" target="_top" aria-label="EFDI: ver la presentación" className="-my-2 flex min-h-[44px] items-center gap-1.5 font-display text-base font-extrabold text-naranjaOscuro">
           <LogoEfdi tam={24} />
           EFDI
-        </span>
+        </a>
         <h1 id="titulo-pagina" tabIndex={-1} className="min-w-0 break-words text-xl font-extrabold leading-tight text-tinta">
           {titulo}
         </h1>
@@ -28,10 +28,10 @@ export function Header({ titulo, subtitulo, compacto }: { titulo: string; subtit
     // Franja recta color oro, con un remate morado abajo (antes: esquinas
     // redondeadas y "EFDI" en mayúsculas espaciadas, de plantilla).
     <header className="border-b-4 border-naranja bg-melon px-5 pb-5 pt-5">
-      <p className="flex items-center gap-2 font-display text-lg font-extrabold leading-none text-naranjaOscuro">
+      <a href="/" target="_top" aria-label="EFDI: ver la presentación" className="-my-2 flex min-h-[44px] w-fit items-center gap-2 font-display text-lg font-extrabold leading-none text-naranjaOscuro">
         <LogoEfdi tam={32} />
         EFDI
-      </p>
+      </a>
       <h1 id="titulo-pagina" tabIndex={-1} className="mt-2 text-3xl font-extrabold leading-tight text-tinta">
         {titulo}
       </h1>

@@ -23,11 +23,13 @@ export function FranjaPrueba() {
   if (estado === "no") return null;
   return (
     <p className="flex flex-wrap items-center gap-x-3 gap-y-1 bg-prueba px-5 py-2 text-base font-bold text-tinta">
-      <FlaskConical aria-hidden className="h-5 w-5 shrink-0" />
-      <span className="grow">Modo prueba: no se mueve dinero real</span>
+      <span className="flex grow items-center gap-2">
+        <FlaskConical aria-hidden className="h-5 w-5 shrink-0" />
+        Modo prueba: no se mueve dinero real
+      </span>
       {estado === "si" && (
-        <a href="/app?prueba=0" className="underline underline-offset-4">
-          Salir de la prueba
+        <a href="/" className="underline underline-offset-4">
+          Volver a la presentación
         </a>
       )}
     </p>

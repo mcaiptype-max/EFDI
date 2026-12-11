@@ -141,6 +141,12 @@ export default function MiCuenta() {
           <Store aria-hidden size={22} strokeWidth={TRAZO} />
           Cambiar a modo Vendo
         </button>
+        <a
+          href="/"
+          className="flex min-h-[48px] items-center justify-center text-base font-bold text-naranjaOscuro underline underline-offset-4"
+        >
+          Ver la presentación de EFDI
+        </a>
       </form>
       <BottomNav />
     </div>

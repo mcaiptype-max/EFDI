@@ -14,11 +14,12 @@ import { getMerchant, MERCHANTS } from "@/lib/data";
 import BigButton from "@/components/BigButton";
 import { BottomNav, Header } from "@/components/Header";
 import { guardarModo } from "@/lib/comprador";
+import { enPruebaCliente } from "@/lib/prueba";
 import { iconoNegocio } from "@/components/IconoNegocio";
 import { Camera, CameraOff, ChevronRight, Landmark } from "lucide-react";
 import { ConIcono, TRAZO } from "@/components/Icono";
 
-type Estado = "inicio" | "escaneando" | "sin-permiso" | "sin-camara" | "es-codi" | "desconocido";
+type Estado = "inicio" | "escaneando" | "sin-permiso" | "sin-camara" | "es-codi" | "desconocido" | "simulando";
 
 type Lectura = { tipo: "tienda"; id: string } | { tipo: "codi"; idc?: string } | { tipo: "otro" };
 
@@ -155,11 +156,25 @@ export default function Escanear() {
     }
   }, [alLeer]);
 
+  // Modo prueba (la demo de la página): no se pide la cámara. Se ve un
+  // video de un celular escaneando el letrero de Frutas El Güero y luego
+  // se abre la pantalla para pagarle, como pasaría con un QR de verdad.
+  const [quietoPorPreferencia, setQuietoPorPreferencia] = useState(false);
   useEffect(() => {
     guardarModo("compro");
+    if (enPruebaCliente()) {
+      setQuietoPorPreferencia(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+      setEstado("simulando");
+      return;
+    }
     void iniciar();
     return detener;
   }, [iniciar, detener]);
+
+  function terminarSimulacion() {
+    if (navigator.vibrate) navigator.vibrate(60);
+    router.push("/negocio/frutas-el-guero");
+  }
 
   function seguir() {
     setEstado("escaneando");
@@ -173,6 +188,7 @@ export default function Escanear() {
     "sin-camara": "",
     "es-codi": "",
     desconocido: "",
+    simulando: "Demo: así se ve al escanear el QR de una tienda.",
   };
 
   return (
@@ -181,7 +197,20 @@ export default function Escanear() {
       <div className="space-y-5 px-5 pt-4">
         {/* Visor de la cámara */}
         <div className="relative aspect-square w-full overflow-hidden rounded-3xl bg-tinta">
-          <video ref={video} playsInline muted aria-hidden className="h-full w-full object-cover" />
+          {estado === "simulando" ? (
+            <video
+              src="/presentacion/escaneo-demo.mp4"
+              poster="/presentacion/escaneo-demo.jpg"
+              playsInline
+              muted
+              autoPlay={!quietoPorPreferencia}
+              onEnded={terminarSimulacion}
+              aria-label="Video de demostración: la cámara enfoca el letrero de Frutas El Güero y detecta su QR"
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <video ref={video} playsInline muted aria-hidden className="h-full w-full object-cover" />
+          )}
           <canvas ref={lienzo} aria-hidden className="hidden" />
           {estado === "escaneando" && (
             <div aria-hidden className="pointer-events-none absolute inset-[14%] rounded-3xl border-4 border-white/90" />
@@ -202,6 +231,12 @@ export default function Escanear() {
         <p role="status" aria-live="polite" className="text-center text-lg font-bold text-tinta">
           {mensaje[estado]}
         </p>
+
+        {estado === "simulando" && (
+          <BigButton onClick={terminarSimulacion} variante="secundario">
+            Ir a pagar a Frutas El Güero
+          </BigButton>
+        )}
 
         {estado === "es-codi" && (
           <section role="alert" className="rounded-3xl border-2 border-aviso bg-avisoClaro p-4">

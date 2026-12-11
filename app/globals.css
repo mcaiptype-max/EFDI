@@ -171,3 +171,18 @@ html { scroll-padding-top: 96px; scroll-padding-bottom: 104px; }
 /* El iframe va dentro de un marco con esquinas recortadas: el anillo va
    por dentro para que no se corte. */
 .efdi-web iframe:focus, .efdi-web iframe:focus-visible { outline: 4px solid var(--color-accion); outline-offset: -4px; }
+
+/* Demo guiada: cada nota aparece al llegar a su pantalla y su línea se
+   dibuja del elemento hacia la nota. Sin movimiento si se pidió así. */
+@media (prefers-reduced-motion: no-preference) {
+  .efdi-guia-nota { animation: efdi-guia-nota 320ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .efdi-guia-linea path { stroke-dasharray: 1; animation: efdi-guia-linea 420ms ease-out both; }
+}
+@keyframes efdi-guia-nota {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes efdi-guia-linea {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}

@@ -144,14 +144,15 @@ export default function Presentacion() {
           <figure className="efdi-telefono-entra mx-auto">
             <div className="w-fit rounded-[3rem] bg-tinta p-3 shadow-telefonoGrande">
               <Image
-                src="/presentacion/aviso.webp"
-                alt="EFDI avisando un pago: 75 pesos, pago 3 de hoy, con la hora"
+                src="/presentacion/pago-real.webp"
+                alt="EFDI avisando un pago: recibiste 75 pesos, pago 3 de hoy, con la hora, junto al QR de Frutas El Güero"
                 width={390}
-                height={780}
+                height={618}
                 priority
                 className="block h-auto w-[17rem] rounded-[2.4rem] sm:w-[20rem]"
               />
             </div>
+            <figcaption className="mt-4 text-center text-base text-tintaSuave">Así te avisa EFDI cuando te pagan.</figcaption>
           </figure>
         </section>
 
@@ -449,9 +450,9 @@ export default function Presentacion() {
         {/* Qué ya funciona */}
         <section id="estado" aria-labelledby="titulo-estado" className="mx-auto max-w-6xl px-5 py-20">
           <h2 id="titulo-estado" className="font-display text-4xl font-extrabold leading-tight tracking-[-0.02em] sm:text-5xl">
-            Qué ya funciona y qué falta
+            Qué ya funciona
           </h2>
-          <p className="mt-4 max-w-[40rem] text-lg text-tintaSuave">Sin maquillaje: así está al {ESTADO_FECHA}.</p>
+          <p className="mt-4 max-w-[40rem] text-lg text-tintaSuave">Probado con dinero real y en modo prueba, al {ESTADO_FECHA}.</p>
           <ul className="mt-10 max-w-4xl divide-y divide-borde border-y border-borde">
             {ESTADO.map((e) => (
               <li key={e.texto} className="flex items-start gap-4 py-5">
@@ -478,10 +479,10 @@ export default function Presentacion() {
           <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 lg:grid-cols-[1fr_minmax(0,24rem)] lg:gap-16">
             <div>
               <h2 id="titulo-cierre" className="font-display text-4xl font-extrabold leading-tight tracking-[-0.02em] text-balance sm:text-5xl">
-                Pruébalo tú: tarda menos de un minuto.
+                Cobra hoy como si fuera efectivo.
               </h2>
               <p className="mt-4 max-w-[36rem] text-lg leading-relaxed text-white/85">
-                En la demo entra a Vendo, crea tu QR y toca Simular pago. Después, en Ajustes, cambia a modo Compro y paga a Frutas El Güero.
+                Sin terminal y sin comisión de EFDI. Explora la demo sin mover dinero, o abre la app real y cobra con CoDi.
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <BotonDemo claro />

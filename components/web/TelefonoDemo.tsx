@@ -6,7 +6,6 @@
 // En un celular no se incrusta (un celular dentro de otro no se usa):
 // ahí se ve una captura y el botón abre la demo a pantalla completa.
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { notasDe, type Lado } from "@/lib/guia-demo";
 
 interface NotaVisible {
@@ -135,15 +134,7 @@ export function TelefonoDemo() {
             loading="lazy"
             className="block h-[clamp(540px,calc(100vh-170px),720px)] w-[360px] border-0"
           />
-        ) : (
-          <Image
-            src="/presentacion/miqr.webp"
-            alt="Pantalla Mi QR de EFDI con el QR de Frutas El Güero"
-            width={390}
-            height={780}
-            className="block h-auto w-[18rem] sm:w-[20rem]"
-          />
-        )}
+        ) : null}
       </div>
     </div>
   );
@@ -151,7 +142,7 @@ export function TelefonoDemo() {
   return (
     <figure className="mx-auto w-full">
       <div ref={refEscenario} className="relative mx-auto w-full">
-        {telefono}
+        {ancho && telefono}
 
         {/* Líneas: del elemento al borde del celular y de ahí a la nota. */}
         {notas.length > 0 && (

@@ -1,4 +1,5 @@
 import { FranjaPrueba } from "@/components/FranjaPrueba";
+import { Revelacion, SCRIPT_REVELACION } from "@/components/Revelacion";
 
 // Todas las pantallas de la app (Vendo y Compro). La página de
 // presentación (/) usa su propio ancho; aquí la app va en columna de
@@ -6,6 +7,9 @@ import { FranjaPrueba } from "@/components/FranjaPrueba";
 export default function LayoutApp({ children }: { children: React.ReactNode }) {
   return (
     <main className="mx-auto min-h-screen w-full max-w-md bg-fondo pb-28 shadow-xl">
+      {/* Revelación del logo: una vez por visita (ver components/Revelacion.tsx) */}
+      <script dangerouslySetInnerHTML={{ __html: SCRIPT_REVELACION }} />
+      <Revelacion />
       <FranjaPrueba />
       {children}
     </main>

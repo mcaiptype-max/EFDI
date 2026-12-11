@@ -18,7 +18,21 @@ export interface Paso {
   visual: React.ReactNode;
 }
 
-export function PasosScroll({ titulo, idTitulo, intro, pasos }: { titulo: string; idTitulo: string; intro?: React.ReactNode; pasos: Paso[] }) {
+/** `invertido`: en pantallas grandes la imagen va a la izquierda y el texto a
+ *  la derecha (para que dos secciones seguidas no se vean iguales). */
+export function PasosScroll({
+  titulo,
+  idTitulo,
+  intro,
+  pasos,
+  invertido = false,
+}: {
+  titulo: string;
+  idTitulo: string;
+  intro?: React.ReactNode;
+  pasos: Paso[];
+  invertido?: boolean;
+}) {
   const ref = useRef<HTMLDivElement>(null);
   const [activo, setActivo] = useState(0);
   const [quieto, setQuieto] = useState(false);
@@ -93,7 +107,7 @@ export function PasosScroll({ titulo, idTitulo, intro, pasos }: { titulo: string
 
         <div className="grid items-center gap-6 md:grid-cols-2 md:gap-14 bajo:gap-3">
           {/* Texto: los tres en la misma celda; solo se ve el activo. */}
-          <div className="order-2 md:order-1">
+          <div className={`order-2 ${invertido ? "md:order-2" : "md:order-1"}`}>
             <ol className="grid">
               {pasos.map((p, i) => (
                 <li
@@ -115,7 +129,7 @@ export function PasosScroll({ titulo, idTitulo, intro, pasos }: { titulo: string
             </div>
           </div>
           {/* Imagen: también una sobre otra, con fundido (el texto ya explica cada una). */}
-          <div aria-hidden className="order-1 grid justify-items-center md:order-2">
+          <div aria-hidden className={`order-1 grid justify-items-center ${invertido ? "md:order-1" : "md:order-2"}`}>
             {pasos.map((p, i) => (
               <div
                 key={p.etiqueta}

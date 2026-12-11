@@ -26,6 +26,7 @@ import { LogoEfdi } from "@/components/Logo";
 import { FondoDemo } from "@/components/web/FondoDemo";
 import { MarcoTelefono } from "@/components/web/MarcoTelefono";
 import { PasosScroll } from "@/components/web/PasosScroll";
+import { CarruselHero } from "@/components/web/CarruselHero";
 import { TelefonoDemo } from "@/components/web/TelefonoDemo";
 import { ESTADO, ESTADO_FECHA, REPO_URL, VIDEO_URL, videoParaInsertar, videoVertical } from "@/lib/presentacion";
 
@@ -159,19 +160,7 @@ export default function Presentacion() {
               La demo no mueve dinero real. La app real crea cobros CoDi de verdad con Pey.
             </p>
           </div>
-          <figure className="efdi-telefono-entra mx-auto">
-            <MarcoTelefono ancho={300} alto={475} escala={0.85}>
-              <Image
-                src="/presentacion/pago-real.webp"
-                alt="EFDI avisando un pago: recibiste 75 pesos, pago 3 de hoy, con la hora, junto al QR de Frutas El Güero"
-                width={390}
-                height={618}
-                priority
-                className="block h-full w-full object-cover object-top"
-              />
-            </MarcoTelefono>
-            <figcaption className="mt-4 text-center text-base text-tintaSuave">Así te avisa EFDI cuando te pagan.</figcaption>
-          </figure>
+          <CarruselHero />
         </section>
 
         {/* Video: cómo funciona, justo después de la portada */}
@@ -281,6 +270,7 @@ export default function Presentacion() {
           <div className="mx-auto max-w-6xl px-5 py-20">
             <PasosScroll
               idTitulo="titulo-comprador"
+              invertido
               titulo="¿Tu cliente también usa EFDI?"
               intro="Entonces no abre su banco para escanear: escanea tu QR con EFDI y le llega una solicitud de cobro CoDi a su banco."
               pasos={[

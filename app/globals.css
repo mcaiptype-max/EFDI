@@ -186,3 +186,50 @@ html { scroll-padding-top: 96px; scroll-padding-bottom: 104px; }
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
 }
+
+/* ===== Revelación del logo (components/LogoRevelacion.tsx) =====
+   0.15–1.05 s: la línea dorada escanea y aparece el billete.
+   1.15–1.6 s: el lado derecho del billete se deshace…
+   1.25–2.0 s: …y salen los cuadros del QR.  1.9–2.4 s: "EFDI".
+   Pantalla de entrada: se va sola a los 2.55 s (0.35 s de fundido). */
+.efdi-rev {
+  container-type: inline-size;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: theme('colors.naranja');
+}
+.efdi-rev__marco { position: relative; width: min(46cqw, 230px); animation: efdi-rev-pulso 420ms ease-out 1.95s both; }
+.efdi-rev__svg { display: block; width: 100%; height: auto; overflow: visible; animation: efdi-rev-revela 900ms linear 150ms both; }
+/* La línea es una capa del alto del logo con la barra arriba: se mueve con transform. */
+.efdi-rev__linea { position: absolute; inset: 0 -10%; animation: efdi-rev-linea 900ms linear 150ms both; }
+.efdi-rev__linea::before { content: ""; display: block; height: 3px; border-radius: 3px; background: theme('colors.melon'); }
+.efdi-rev__derecha { stroke-dasharray: 1; animation: efdi-rev-deshace 450ms ease-in 1.15s both; }
+.efdi-rev__cuadro {
+  transform-box: fill-box; transform-origin: center;
+  animation: efdi-rev-cuadro 380ms cubic-bezier(0.3, 1.6, 0.5, 1) var(--d, 1.3s) both;
+}
+.efdi-rev__nombre {
+  margin-top: min(4cqw, 20px);
+  font-family: var(--font-titulo), system-ui, sans-serif; font-weight: 800;
+  font-size: min(15cqw, 72px); line-height: 1; letter-spacing: -0.02em; color: theme('colors.melon');
+  animation: efdi-rev-nombre 500ms ease-out 1.9s both;
+}
+@keyframes efdi-rev-revela { from { clip-path: inset(-5% -5% 105% -5%); } to { clip-path: inset(-5% -5% -5% -5%); } }
+@keyframes efdi-rev-linea { 0% { transform: translateY(0); opacity: 1; } 92% { opacity: 1; } 100% { transform: translateY(100%); opacity: 0; } }
+@keyframes efdi-rev-deshace { from { stroke-dashoffset: 0; opacity: 1; } to { stroke-dashoffset: -1; opacity: 0; } }
+@keyframes efdi-rev-cuadro { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes efdi-rev-pulso { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+@keyframes efdi-rev-nombre { from { opacity: 0; letter-spacing: 0.3em; } to { opacity: 1; letter-spacing: -0.02em; } }
+
+/* Pantalla de entrada de la app */
+.efdi-revelacion {
+  position: fixed; inset: 0; z-index: 100; cursor: pointer;
+  animation: efdi-rev-salir 350ms ease 2.55s forwards;
+}
+[data-revelado] .efdi-revelacion { display: none; }
+@keyframes efdi-rev-salir { to { opacity: 0; visibility: hidden; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .efdi-rev *, .efdi-rev { animation: none !important; }
+  .efdi-rev__linea, .efdi-rev__derecha { display: none; }
+  .efdi-revelacion { animation-delay: 800ms; }
+}

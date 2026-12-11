@@ -31,7 +31,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es" className={`${titulo.variable} ${cuerpo.variable}`}>
+    // suppressHydrationWarning: la revelación del logo marca data-revelado antes de pintar.
+    <html lang="es" className={`${titulo.variable} ${cuerpo.variable}`} suppressHydrationWarning>
       <body className="min-h-screen bg-fondo font-sans text-tinta antialiased">
         {children}
       </body>

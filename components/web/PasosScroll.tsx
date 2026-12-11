@@ -7,6 +7,9 @@
 // otro, sin efecto.
 import { useEffect, useRef, useState } from "react";
 
+/** Scroll que hay que bajar para pasar al siguiente paso (en % de pantalla). */
+const TRAMO_VH = 40;
+
 export interface Paso {
   icono: React.ReactNode;
   etiqueta: string;
@@ -15,7 +18,7 @@ export interface Paso {
   visual: React.ReactNode;
 }
 
-export function PasosScroll({ titulo, idTitulo, pasos }: { titulo: string; idTitulo: string; pasos: Paso[] }) {
+export function PasosScroll({ titulo, idTitulo, intro, pasos }: { titulo: string; idTitulo: string; intro?: React.ReactNode; pasos: Paso[] }) {
   const ref = useRef<HTMLDivElement>(null);
   const [activo, setActivo] = useState(0);
   const [quieto, setQuieto] = useState(false);
@@ -56,9 +59,12 @@ export function PasosScroll({ titulo, idTitulo, pasos }: { titulo: string; idTit
   }, [quieto, pasos.length]);
 
   const encabezado = (
-    <h2 id={idTitulo} className="max-w-3xl font-display text-3xl font-extrabold leading-tight tracking-[-0.02em] text-balance sm:text-5xl">
-      {titulo}
-    </h2>
+    <div>
+      <h2 id={idTitulo} className="max-w-3xl font-display text-3xl font-extrabold leading-tight tracking-[-0.02em] text-balance sm:text-5xl bajo:text-2xl">
+        {titulo}
+      </h2>
+      {intro && <p className="mt-3 max-w-[44rem] text-base leading-relaxed text-tintaSuave sm:text-lg bajo:mt-1 bajo:text-sm">{intro}</p>}
+    </div>
   );
 
   // Sin movimiento: los pasos uno debajo de otro.
@@ -79,12 +85,13 @@ export function PasosScroll({ titulo, idTitulo, pasos }: { titulo: string; idTit
   }
 
   return (
-    // Alto = un tramo de scroll por paso; adentro, todo se queda fijo.
-    <div ref={ref} style={{ height: `${pasos.length * 85 + 15}vh` }}>
-      <div className="sticky top-0 flex h-[100svh] flex-col justify-center gap-6 py-6 md:gap-10">
+    // Alto = una pantalla + un tramo corto de scroll por cada cambio de paso;
+    // adentro, todo se queda fijo.
+    <div ref={ref} style={{ height: `calc(100svh + ${(pasos.length - 1) * TRAMO_VH}vh)` }}>
+      <div className="sticky top-0 flex h-[100svh] flex-col justify-center gap-6 py-6 md:gap-10 bajo:gap-3 bajo:py-3">
         {encabezado}
 
-        <div className="grid items-center gap-6 md:grid-cols-2 md:gap-14">
+        <div className="grid items-center gap-6 md:grid-cols-2 md:gap-14 bajo:gap-3">
           {/* Texto: los tres en la misma celda; solo se ve el activo. */}
           <div className="order-2 md:order-1">
             <ol className="grid">
@@ -100,10 +107,10 @@ export function PasosScroll({ titulo, idTitulo, pasos }: { titulo: string; idTit
                 </li>
               ))}
             </ol>
-            {/* Avance: paso 1, 2, 3 */}
-            <div aria-hidden className="mt-5 flex gap-2">
+            {/* Avance: en qué paso vas */}
+            <div aria-hidden className="mt-5 flex gap-2 bajo:mt-2">
               {pasos.map((p, i) => (
-                <span key={p.etiqueta} className={`h-2 rounded-full transition-all duration-300 ${i === activo ? "w-10 bg-naranja" : "w-2 bg-bordeFuerte"}`} />
+                <span key={p.etiqueta} className={`h-2 rounded-full transition-colors duration-300 ${i === activo ? "w-10 bg-naranja" : "w-2 bg-bordeFuerte"}`} />
               ))}
             </div>
           </div>
@@ -127,11 +134,11 @@ export function PasosScroll({ titulo, idTitulo, pasos }: { titulo: string; idTit
 function TextoPaso({ paso }: { paso: Paso }) {
   return (
     <div className="max-w-[34rem]">
-      <p className="flex items-center gap-3 font-display text-xl font-extrabold text-naranja">
+      <p className="flex items-center gap-3 font-display text-xl font-extrabold text-naranja bajo:text-base">
         {paso.icono} {paso.etiqueta}
       </p>
-      <h3 className="mt-2 font-display text-2xl font-extrabold sm:text-3xl">{paso.titulo}</h3>
-      <p className="mt-3 text-base leading-relaxed text-tintaSuave sm:text-lg">{paso.texto}</p>
+      <h3 className="mt-2 font-display text-2xl font-extrabold sm:text-3xl bajo:mt-1 bajo:text-xl">{paso.titulo}</h3>
+      <p className="mt-3 text-base leading-relaxed text-tintaSuave sm:text-lg bajo:mt-1 bajo:text-[0.95rem] bajo:leading-snug">{paso.texto}</p>
     </div>
   );
 }

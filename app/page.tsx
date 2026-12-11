@@ -38,26 +38,11 @@ export const metadata: Metadata = {
 const DEMO = "/app?prueba=1";
 const REAL = "/app?prueba=0";
 
-function Captura({ src, alt, className = "" }: { src: string; alt: string; className?: string }) {
-  return (
-    <div className={`w-fit rounded-[2.2rem] bg-tinta p-2 shadow-telefono ${className}`}>
-      <Image
-        src={src}
-        alt={alt}
-        width={390}
-        height={780}
-        sizes="(min-width: 1024px) 18rem, 70vw"
-        className="block h-auto w-[15rem] rounded-[1.7rem] sm:w-[17rem]"
-      />
-    </div>
-  );
-}
-
 /** Captura de un paso: se ajusta a la altura de la pantalla. */
 function CapturaPaso({ src, alt }: { src: string; alt: string }) {
   return (
     <div className="w-fit rounded-[2.2rem] bg-tinta p-2 shadow-telefono">
-      <Image src={src} alt={alt} width={390} height={780} sizes="18rem" className="block h-[40svh] w-auto rounded-[1.7rem] md:h-[min(58svh,520px)]" />
+      <Image src={src} alt={alt} width={390} height={780} sizes="18rem" className="block h-[40svh] w-auto rounded-[1.7rem] md:h-[min(58svh,520px)] bajo:h-[33svh]" />
     </div>
   );
 }
@@ -65,20 +50,20 @@ function CapturaPaso({ src, alt }: { src: string; alt: string }) {
 /** Dibujo de ejemplo de la app de un banco (cada banco tiene la suya). */
 function BancoEjemplo() {
   return (
-    <figure className="w-[13rem] md:w-[17rem]">
+    <figure className="w-[13rem] md:w-[17rem] bajo:w-[11rem]">
       <div className="rounded-[2.2rem] bg-tinta p-2 shadow-telefono">
-        <div className="rounded-[1.7rem] bg-white px-4 pb-6 pt-5 md:px-5 md:pb-8 md:pt-6">
+        <div className="rounded-[1.7rem] bg-white px-4 pb-6 pt-5 md:px-5 md:pb-8 md:pt-6 bajo:px-3 bajo:pb-3 bajo:pt-3">
           <p className="flex items-center gap-2 text-sm font-bold text-tintaSuave md:text-base">
             <Landmark aria-hidden className="h-5 w-5" /> App de su banco
           </p>
-          <p className="mt-4 text-sm text-tintaSuave md:text-base">Pagar con CoDi a</p>
-          <p className="font-display text-xl font-extrabold md:text-2xl">Frutas El Güero</p>
-          <p className="mt-4 text-sm text-tintaSuave md:text-base">Monto</p>
-          <p className="mt-1 rounded-2xl border-2 border-naranja px-4 py-2 font-display text-3xl font-extrabold tabular-nums md:py-3 md:text-4xl">$75</p>
-          <p className="mt-4 rounded-2xl bg-tinta py-3 text-center text-base font-bold text-white md:text-lg">Confirmar pago</p>
+          <p className="mt-4 text-sm text-tintaSuave md:text-base bajo:mt-2">Pagar con CoDi a</p>
+          <p className="font-display text-xl font-extrabold md:text-2xl bajo:text-lg">Frutas El Güero</p>
+          <p className="mt-4 text-sm text-tintaSuave md:text-base bajo:mt-2">Monto</p>
+          <p className="mt-1 rounded-2xl border-2 border-naranja px-4 py-2 font-display text-3xl font-extrabold tabular-nums md:py-3 md:text-4xl bajo:py-1 bajo:text-2xl">$75</p>
+          <p className="mt-4 rounded-2xl bg-tinta py-3 text-center text-base font-bold text-white md:text-lg bajo:mt-2 bajo:py-2 bajo:text-sm">Confirmar pago</p>
         </div>
       </div>
-      <figcaption className="mt-2 text-center text-sm text-tintaSuave">Dibujo de ejemplo</figcaption>
+      <figcaption className="mt-2 text-center text-sm text-tintaSuave bajo:mt-1 bajo:text-xs">Dibujo de ejemplo</figcaption>
     </figure>
   );
 }
@@ -268,56 +253,60 @@ export default function Presentacion() {
                 texto: "Pey le avisa a EFDI y tu celular muestra el monto, la hora y el número de pago del día, con sonido y vibración. Si dos clientes pagan lo mismo, los distingues por la hora.",
                 visual: <CapturaPaso src="/presentacion/aviso.webp" alt="Aviso de un pago de 75 pesos, pago 3 de hoy" />,
               },
+              {
+                icono: <HandCoins aria-hidden className="h-7 w-7" />,
+                etiqueta: "Extra",
+                titulo: "¿El precio ya está decidido?",
+                texto: (
+                  <>
+                    Usa <strong className="text-tinta">Cobrar monto exacto</strong> (en Inicio, Más formas de cobrar). Escribes tú el monto y EFDI crea un QR solo para esa venta. Tu cliente lo escanea con su banco y solo confirma, sin escribir nada.
+                  </>
+                ),
+                visual: <CapturaPaso src="/presentacion/exacto.webp" alt="QR de cobro por 85 pesos: 2 kg de fresa" />,
+              },
+              {
+                icono: <Banknote aria-hidden className="h-7 w-7" />,
+                etiqueta: "Al cerrar el día",
+                titulo: "Todo lo de hoy, sumado",
+                texto: "Cobros suma lo de hoy y guarda los días anteriores, con la hora de cada pago. Los pagos de prueba se ven en celeste y nunca se mezclan con los reales.",
+                visual: <CapturaPaso src="/presentacion/cobros.webp" alt="Pantalla Cobros: 243 pesos cobrados hoy en 3 cobros, con la lista de pagos" />,
+              },
             ]}
           />
 
-          <div className="mt-10 flex gap-4 rounded-[2rem] border-2 border-naranja p-6 sm:p-10">
-            <HandCoins aria-hidden className="mt-1 h-9 w-9 shrink-0 text-naranja" />
-            <div className="max-w-[44rem]">
-              <h3 className="font-display text-3xl font-extrabold">¿El precio ya está decidido?</h3>
-              <p className="mt-3 text-lg leading-relaxed text-tintaSuave">
-                Usa <strong className="text-tinta">Cobrar monto exacto</strong> (en Inicio, Más formas de cobrar). Escribes tú el monto y EFDI crea un QR solo para esa venta. Tu cliente lo escanea con su banco y solo confirma, sin escribir nada.
-              </p>
-            </div>
-          </div>
-
-          <div className="mt-10 grid items-center gap-8 rounded-[2rem] bg-melonClaro p-6 sm:p-10 md:grid-cols-2 md:gap-14">
-            <Captura src="/presentacion/cobros.webp" alt="Pantalla Cobros: 243 pesos cobrados hoy en 3 cobros, con la lista de pagos" className="mx-auto" />
-            <div className="max-w-[34rem]">
-              <h3 className="flex items-center gap-3 font-display text-3xl font-extrabold">
-                <Banknote aria-hidden className="h-8 w-8 text-naranja" /> Al cerrar el día
-              </h3>
-              <p className="mt-3 text-lg leading-relaxed text-tintaSuave">
-                Cobros suma lo de hoy y guarda los días anteriores, con la hora de cada pago. Los pagos de prueba se ven en celeste y nunca se mezclan con los reales.
-              </p>
-            </div>
-          </div>
         </section>
 
         {/* Cómo funciona: comprador */}
         <section id="comprador" aria-labelledby="titulo-comprador" className="border-y border-borde bg-white">
           <div className="mx-auto max-w-6xl px-5 py-20">
-            <div className="grid gap-6 lg:grid-cols-[minmax(0,28rem)_1fr] lg:gap-16">
-              <h2 id="titulo-comprador" className="font-display text-4xl font-extrabold leading-tight tracking-[-0.02em] text-balance sm:text-5xl">
-                ¿Tu cliente también usa EFDI?
-              </h2>
-              <p className="max-w-[38rem] self-end text-lg leading-relaxed text-tintaSuave">
-                Entonces paga sin abrir su banco para escanear. Con EFDI en modo Compro escanea el QR de tu tienda, escribe el monto y le llega una solicitud de cobro CoDi a su banco. La aprueba con su huella o NIP y los dos ven el pago confirmado.
-              </p>
-            </div>
-            <ol className="mt-14 grid gap-10 sm:grid-cols-3 sm:gap-6">
-              {[
-                { src: "/presentacion/pagar.webp", alt: "Pagar a Frutas y Verduras El Güero: 50 pesos, manzanas y plátano", t: "Elige el monto", d: "Montos rápidos o el que quiera. Su celular se guarda para la próxima." },
-                { src: "/presentacion/aprobar.webp", alt: "Aprueba en tu banco: solicitud de 50 pesos con los pasos para aceptarla", t: "Lo aprueba en su banco", d: "Le llega la solicitud de cobro. Tiene 10 minutos para aceptarla." },
-                { src: "/presentacion/pagaste.webp", alt: "Pagaste 50 pesos: comprobante con monto, negocio y hora", t: "Listo, con comprobante", d: "La pantalla cambia sola cuando el banco confirma." },
-              ].map((paso) => (
-                <li key={paso.src} className="flex flex-col items-center text-center">
-                  <Captura src={paso.src} alt={paso.alt} />
-                  <h3 className="mt-6 font-display text-2xl font-extrabold">{paso.t}</h3>
-                  <p className="mt-2 max-w-[18rem] text-base leading-relaxed text-tintaSuave">{paso.d}</p>
-                </li>
-              ))}
-            </ol>
+            <PasosScroll
+              idTitulo="titulo-comprador"
+              titulo="¿Tu cliente también usa EFDI?"
+              intro="Entonces no abre su banco para escanear: escanea tu QR con EFDI y le llega una solicitud de cobro CoDi a su banco."
+              pasos={[
+                {
+                  icono: <Smartphone aria-hidden className="h-7 w-7" />,
+                  etiqueta: "Paso 1",
+                  titulo: "Elige el monto",
+                  texto: "Montos rápidos o el que quiera. Su celular se guarda para la próxima.",
+                  visual: <CapturaPaso src="/presentacion/pagar.webp" alt="Pagar a Frutas y Verduras El Güero: 50 pesos, manzanas y plátano" />,
+                },
+                {
+                  icono: <Landmark aria-hidden className="h-7 w-7" />,
+                  etiqueta: "Paso 2",
+                  titulo: "Lo aprueba en su banco",
+                  texto: "Le llega la solicitud de cobro y la acepta con su huella o NIP. Tiene 10 minutos.",
+                  visual: <CapturaPaso src="/presentacion/aprobar.webp" alt="Aprueba en tu banco: solicitud de 50 pesos con los pasos para aceptarla" />,
+                },
+                {
+                  icono: <BellRing aria-hidden className="h-7 w-7" />,
+                  etiqueta: "Paso 3",
+                  titulo: "Listo, con comprobante",
+                  texto: "La pantalla cambia sola cuando el banco confirma, y tú lo ves en tu celular al mismo tiempo.",
+                  visual: <CapturaPaso src="/presentacion/pagaste.webp" alt="Pagaste 50 pesos: comprobante con monto, negocio y hora" />,
+                },
+              ]}
+            />
           </div>
         </section>
 

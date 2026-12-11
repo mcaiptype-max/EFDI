@@ -8,6 +8,8 @@ module.exports = {
   ],
   theme: {
     extend: {
+      // Pantallas bajas (celular chico, laptop con la barra del navegador): versión compacta.
+      screens: { bajo: { raw: "(max-height: 700px)" } },
       colors: {
         // Paleta "Morado, oro y negro" (08/12/2026, la pidió Max).
         // Morado = acción, oro = encabezado y lo activo, negro = texto y

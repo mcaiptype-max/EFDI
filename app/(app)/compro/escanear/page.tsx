@@ -30,11 +30,13 @@ function interpretar(texto: string): Lectura {
     const url = new URL(t);
     const m = url.pathname.match(/^\/(?:t|negocio)\/([a-z0-9-]+)\/?$/i);
     if (m && getMerchant(m[1].toLowerCase())) return { tipo: "tienda", id: m[1].toLowerCase() };
+    // Los QR de prueba de EFDI son una liga a /hola: cuentan como cobro de prueba.
+    if (/^\/hola\/?$/.test(url.pathname)) return { tipo: "codi" };
   } catch {
     /* no es una liga */
   }
-  // Heurística: los QR CoDi llevan un JSON con el campo "TYP"; los de
-  // prueba de EFDI empiezan con DEMO-SUPERCODI.
+  // Heurística: los QR CoDi llevan un JSON con el campo "TYP". Los de
+  // prueba viejos (antes de /hola) empezaban con DEMO-SUPERCODI.
   if (t.startsWith("DEMO-SUPERCODI")) return { tipo: "codi" };
   if (/"TYP"\s*:/.test(t)) {
     // El IDC del QR CoDi es el mismo id que Pey le dio al QR del

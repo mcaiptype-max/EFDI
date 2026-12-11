@@ -119,6 +119,9 @@ export function mensajeErrorPey(status: number, detalle: string): string {
 // Crear cobro CoDi con Pey
 // ---------------------------------------------------------------------------
 
+/** Página a la que llevan los QR de prueba (y los de las capturas). */
+export const URL_HOLA = `${(process.env.NEXT_PUBLIC_APP_URL || "https://efdi.vercel.app").replace(/\/$/, "")}/hola`;
+
 export async function crearCobro(input: CrearCobroInput): Promise<CrearCobroResult> {
   const apiKey = enModoPrueba() ? undefined : process.env.PEY_API_KEY;
 
@@ -127,7 +130,11 @@ export async function crearCobro(input: CrearCobroInput): Promise<CrearCobroResu
     const id = `demo-${Date.now().toString(36)}`;
     return {
       id,
-      qrString: `DEMO-SUPERCODI|${id}|${input.amount}|${input.concept}`,
+      // QR de prueba: es una liga a /hola. Si alguien lo escanea con la
+      // cámara (en la presentación, en el video o en la app de prueba) ve
+      // una página de bienvenida, nunca un cobro. El escáner de EFDI lo
+      // reconoce como QR de cobro de prueba.
+      qrString: `${URL_HOLA}?qr=${encodeURIComponent(id)}`,
       qrImage: null,
       amount: input.amount,
       concept: input.concept,

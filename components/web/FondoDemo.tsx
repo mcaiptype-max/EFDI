@@ -9,7 +9,9 @@ import Image from "next/image";
 const FOTOS = ["/presentacion/fondo-frutas.webp", "/presentacion/fondo-tienda.webp", "/presentacion/fondo-comal.webp", "/presentacion/fondo-carrito.webp"];
 const CADA_MS = 7000;
 
-export function FondoDemo() {
+/** `capa`: color encima de las fotos. `siempre`: también en celular (en la
+ *  presentación solo se ve en pantallas grandes). */
+export function FondoDemo({ siempre = false, capa }: { siempre?: boolean; capa?: string } = {}) {
   const [actual, setActual] = useState(0);
 
   useEffect(() => {
@@ -19,7 +21,7 @@ export function FondoDemo() {
   }, []);
 
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 hidden overflow-hidden lg:block">
+    <div aria-hidden className={`pointer-events-none absolute inset-0 overflow-hidden ${siempre ? "" : "hidden lg:block"}`}>
       {FOTOS.map((src, i) => (
         <Image
           key={src}
@@ -33,7 +35,7 @@ export function FondoDemo() {
       ))}
       {/* Capa del color de la marca: más fuerte arriba (detrás del título)
           y casi transparente en medio, para que las fotos se vean nítidas. */}
-      <div className="absolute inset-0 bg-gradient-to-b from-melonClaro from-[8%] via-melonClaro/15 via-[45%] to-melonClaro/70" />
+      <div className={`absolute inset-0 ${capa ?? "bg-gradient-to-b from-melonClaro from-[8%] via-melonClaro/15 via-[45%] to-melonClaro/70"}`} />
     </div>
   );
 }

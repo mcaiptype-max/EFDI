@@ -14,6 +14,7 @@ import {
   CircleDashed,
   Code2,
   FlaskConical,
+  HandCoins,
   Landmark,
   Printer,
   QrCode,
@@ -237,7 +238,17 @@ export default function Presentacion() {
             </li>
           </ol>
 
-          <div className="mt-20 grid items-center gap-8 rounded-[2rem] bg-melonClaro p-6 sm:p-10 md:grid-cols-2 md:gap-14">
+          <div className="mt-20 flex gap-4 rounded-[2rem] border-2 border-naranja p-6 sm:p-10">
+            <HandCoins aria-hidden className="mt-1 h-9 w-9 shrink-0 text-naranja" />
+            <div className="max-w-[44rem]">
+              <h3 className="font-display text-3xl font-extrabold">¿El precio ya está decidido?</h3>
+              <p className="mt-3 text-lg leading-relaxed text-tintaSuave">
+                Usa <strong className="text-tinta">Cobrar monto exacto</strong> (en Inicio, Más formas de cobrar). Escribes tú el monto y EFDI crea un QR solo para esa venta. Tu cliente lo escanea con su banco y solo confirma, sin escribir nada.
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-10 grid items-center gap-8 rounded-[2rem] bg-melonClaro p-6 sm:p-10 md:grid-cols-2 md:gap-14">
             <Captura src="/presentacion/cobros.webp" alt="Pantalla Cobros: 243 pesos cobrados hoy en 3 cobros, con la lista de pagos" className="mx-auto" />
             <div className="max-w-[34rem]">
               <h3 className="flex items-center gap-3 font-display text-3xl font-extrabold">
@@ -255,10 +266,10 @@ export default function Presentacion() {
           <div className="mx-auto max-w-6xl px-5 py-20">
             <div className="grid gap-6 lg:grid-cols-[minmax(0,28rem)_1fr] lg:gap-16">
               <h2 id="titulo-comprador" className="font-display text-4xl font-extrabold leading-tight tracking-[-0.02em] text-balance sm:text-5xl">
-                ¿Y si tu cliente prefiere no escribir el monto?
+                ¿Tu cliente también usa EFDI?
               </h2>
               <p className="max-w-[38rem] self-end text-lg leading-relaxed text-tintaSuave">
-                Con EFDI en modo Compro, el cliente escanea el QR de tu tienda, elige el monto y le llega una solicitud de cobro CoDi a su banco. La aprueba con su huella o NIP y los dos ven el pago confirmado.
+                Entonces paga sin abrir su banco para escanear. Con EFDI en modo Compro escanea el QR de tu tienda, escribe el monto y le llega una solicitud de cobro CoDi a su banco. La aprueba con su huella o NIP y los dos ven el pago confirmado.
               </p>
             </div>
             <ol className="mt-14 grid gap-10 sm:grid-cols-3 sm:gap-6">

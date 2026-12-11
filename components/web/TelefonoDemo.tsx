@@ -133,7 +133,7 @@ export function TelefonoDemo() {
             src="/app?prueba=1"
             title="EFDI funcionando en modo prueba"
             loading="lazy"
-            className="block h-[720px] w-[360px] border-0"
+            className="block h-[clamp(540px,calc(100vh-170px),720px)] w-[360px] border-0"
           />
         ) : (
           <Image

@@ -19,7 +19,6 @@ export const ESTADO: { texto: string; estado: "probado" | "pendiente" }[] = [
   { texto: "Cobro por mensaje real: escanear con EFDI, recibir la solicitud en el banco, aprobarla y verla confirmada.", estado: "probado" },
   { texto: "Flujo completo en modo prueba, sin dinero: crear el QR, simular pagos, ver Cobros y pagar desde Compro.", estado: "probado" },
   { texto: "Pantallas revisadas con teclado, lector de pantalla y a 320 px de ancho.", estado: "probado" },
-  { texto: "Que cada negocio registre su propia CLABE (la API de Pey ya lo permite con POST /bank-account). Hoy el piloto cobra a una sola cuenta.", estado: "pendiente" },
 ];
 
 /** Convierte una liga de YouTube o Drive en la de "insertar". */

@@ -1,7 +1,7 @@
 "use client";
-// EFDI — celular de la portada: pasa solo por la revelación del logo, el
-// aviso de un pago y el QR del mostrador. Se pausa al pasar el mouse o
-// con el teclado, tiene botón de pausa y puntos para elegir pantalla.
+// EFDI — celular de la portada: pasa siempre, en ciclo, por la revelación
+// del logo, el QR del mostrador y el pago confirmado. Tiene botón de
+// pausa y puntos para elegir pantalla.
 // Con "reducir movimiento" no avanza solo.
 import Image from "next/image";
 import { useEffect, useState } from "react";
@@ -9,25 +9,27 @@ import { Pause, Play } from "lucide-react";
 import { MarcoTelefono } from "@/components/web/MarcoTelefono";
 import { LogoRevelacion } from "@/components/LogoRevelacion";
 
+// Orden fijo y en ciclo: logo → QR → pago confirmado → logo…
+// El pago se queda 4 s antes de volver a la revelación del logo.
 const PANTALLAS = [
-  { nombre: "Logo de EFDI", pie: "EFDI: cobra con CoDi como si fuera efectivo.", ms: 3600 },
-  {
-    nombre: "Aviso de pago",
-    pie: "Así te avisa EFDI cuando te pagan.",
-    ms: 4500,
-    img: "/presentacion/pago-real.webp",
-    alt: "EFDI avisando un pago: recibiste 75 pesos, pago 3 de hoy, con la hora, junto al QR de Frutas El Güero",
-    w: 780,
-    h: 1236,
-  },
+  { nombre: "Logo de EFDI", pie: "EFDI: cobra con CoDi como si fuera efectivo.", ms: 4500 },
   {
     nombre: "QR del mostrador",
     pie: "Tu QR del mostrador: lo imprimes una sola vez.",
-    ms: 4500,
+    ms: 4000,
     img: "/presentacion/miqr.webp",
     alt: "Mi QR del mostrador de Frutas El Güero, listo para imprimir",
     w: 780,
     h: 1560,
+  },
+  {
+    nombre: "Pago confirmado",
+    pie: "Así te avisa EFDI cuando te pagan.",
+    ms: 4000,
+    img: "/presentacion/pago-real.webp",
+    alt: "EFDI avisando un pago: recibiste 75 pesos, pago 3 de hoy, con la hora, junto al QR de Frutas El Güero",
+    w: 780,
+    h: 1236,
   },
 ] as const;
 
@@ -35,17 +37,16 @@ export function CarruselHero() {
   const [activa, setActiva] = useState(0);
   const [vuelta, setVuelta] = useState(0); // para repetir la revelación
   const [pausado, setPausado] = useState(false); // botón
-  const [encima, setEncima] = useState(false); // mouse o foco dentro
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) setPausado(true);
   }, []);
 
   useEffect(() => {
-    if (pausado || encima) return;
+    if (pausado) return;
     const t = setTimeout(() => ir((activa + 1) % PANTALLAS.length), PANTALLAS[activa].ms);
     return () => clearTimeout(t);
-  }, [activa, pausado, encima]);
+  }, [activa, pausado]);
 
   function ir(i: number) {
     if (i === 0) setVuelta((v) => v + 1);
@@ -57,10 +58,6 @@ export function CarruselHero() {
       className="efdi-telefono-entra mx-auto"
       aria-roledescription="carrusel"
       aria-label="Pantallas de EFDI"
-      onMouseEnter={() => setEncima(true)}
-      onMouseLeave={() => setEncima(false)}
-      onFocus={() => setEncima(true)}
-      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setEncima(false)}
     >
       <MarcoTelefono ancho={300} alto={475} escala={0.85}>
         <div className="relative h-full w-full" aria-live={pausado ? "polite" : "off"}>
@@ -74,7 +71,7 @@ export function CarruselHero() {
               className={`absolute inset-0 transition-opacity duration-500 ${i === activa ? "opacity-100" : "opacity-0"}`}
             >
               {"img" in p ? (
-                <Image src={p.img} alt={p.alt} width={p.w / 2} height={p.h / 2} priority={i === 1} className="block h-full w-full object-cover object-top" />
+                <Image src={p.img} alt={p.alt} width={p.w / 2} height={p.h / 2} priority={i === 2} className="block h-full w-full object-cover object-top" />
               ) : (
                 i === activa && <LogoRevelacion key={vuelta} className="h-full w-full" />
               )}

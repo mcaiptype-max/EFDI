@@ -6,7 +6,7 @@ import { Revelacion, SCRIPT_REVELACION } from "@/components/Revelacion";
 // celular: en celular ocupa todo, en PC queda centrada como teléfono.
 export default function LayoutApp({ children }: { children: React.ReactNode }) {
   return (
-    <main className="mx-auto min-h-screen w-full max-w-md bg-fondo pb-28 shadow-xl">
+    <main className="mx-auto min-h-screen w-full max-w-md bg-fondo pb-[calc(7rem+env(safe-area-inset-bottom))] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)] shadow-xl">
       {/* Revelación del logo: una vez por visita (ver components/Revelacion.tsx) */}
       <script dangerouslySetInnerHTML={{ __html: SCRIPT_REVELACION }} />
       <Revelacion />

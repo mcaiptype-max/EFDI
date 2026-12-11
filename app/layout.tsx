@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 
@@ -27,6 +27,17 @@ export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://efdi.vercel.app"),
   title: "EFDI: Efectivo Digital",
   description: "EFDI, Efectivo Digital para PyMEs: cobra con tu QR del mostrador, el cliente escribe el monto con la app de su banco. Hackatón México 2026.",
+  // Instalada en iPhone ("Agregar a inicio"): se abre como app, sin barra del navegador.
+  appleWebApp: { capable: true, title: "EFDI", statusBarStyle: "default" },
+};
+
+// viewportFit "cover": la app usa toda la pantalla y respeta el notch y la
+// barra de gestos con env(safe-area-inset-*) (barra de abajo, QR en pantalla).
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#552583",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

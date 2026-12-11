@@ -970,7 +970,7 @@ export default function MiQrPage() {
           onKeyDown={(e) => {
             if (e.key === "Escape") setMostrarQr(false);
           }}
-          className="no-imprimir fixed inset-0 z-[60] mx-auto flex max-w-md flex-col items-center justify-between overflow-y-auto bg-white px-5 pb-6 pt-5 text-center"
+          className="no-imprimir fixed inset-0 z-[60] mx-auto flex max-w-md flex-col items-center justify-between overflow-y-auto bg-white px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))] text-center"
         >
           <div className="w-full">
             {qr.negocio && <p className="font-display text-xl font-extrabold text-naranjaOscuro">{qr.negocio}</p>}

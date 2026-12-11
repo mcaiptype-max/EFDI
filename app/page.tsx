@@ -27,6 +27,8 @@ import { FondoDemo } from "@/components/web/FondoDemo";
 import { MarcoTelefono } from "@/components/web/MarcoTelefono";
 import { PasosScroll } from "@/components/web/PasosScroll";
 import { CarruselHero } from "@/components/web/CarruselHero";
+import { MenuCelular } from "@/components/web/MenuCelular";
+import { BarraDemoCelular } from "@/components/web/BarraDemoCelular";
 import { TelefonoDemo } from "@/components/web/TelefonoDemo";
 import { ESTADO, ESTADO_FECHA, REPO_URL, VIDEO_URL, videoParaInsertar, videoVertical } from "@/lib/presentacion";
 
@@ -42,7 +44,7 @@ const REAL = "/app?prueba=0";
 /** Captura de un paso: se ajusta a la altura de la pantalla. */
 function CapturaPaso({ src, alt }: { src: string; alt: string }) {
   return (
-    <div className="w-fit rounded-[2.2rem] bg-tinta p-2 shadow-telefono">
+    <div className="w-fit rounded-[2.2rem] bg-tinta p-2 shadow-telefono ring-1 ring-white/25">
       <Image src={src} alt={alt} width={390} height={780} sizes="18rem" className="block h-[40svh] w-auto rounded-[1.7rem] md:h-[min(58svh,520px)] bajo:h-[33svh]" />
     </div>
   );
@@ -107,9 +109,9 @@ export default function Presentacion() {
       </a>
 
       {/* Barra superior */}
-      <header className="border-b-4 border-naranja bg-melon">
+      <header className="relative border-b-4 border-naranja bg-melon">
         <nav aria-label="Principal" className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3">
-          <a href="#" className="flex items-center gap-2 font-display text-2xl font-extrabold">
+          <a href="#" className="flex min-h-11 items-center gap-2 font-display text-2xl font-extrabold">
             <LogoEfdi tam={36} />
             EFDI
           </a>
@@ -119,9 +121,18 @@ export default function Presentacion() {
             {video && <li><a className="underline-offset-4 hover:underline" href="#video">Video</a></li>}
             <li><a className="underline-offset-4 hover:underline" href="#tecnico">Cómo está hecho</a></li>
           </ul>
-          <a href={REAL} className="ml-auto rounded-xl bg-tinta px-4 py-2 text-base font-bold text-white hover:bg-naranjaOscuro md:ml-0">
+          <a href={REAL} className="ml-auto flex min-h-11 items-center rounded-xl bg-tinta px-4 text-base font-bold text-white hover:bg-naranjaOscuro md:ml-0">
             Abrir la app
           </a>
+          <MenuCelular
+            enlaces={[
+              { href: "#como-funciona", texto: "Cómo funciona" },
+              ...(video ? [{ href: "#video", texto: "Video" }] : []),
+              { href: "#probar", texto: "Probar la demo" },
+              { href: "#confianza", texto: "Tu dinero" },
+              { href: "#tecnico", texto: "Cómo está hecho" },
+            ]}
+          />
         </nav>
       </header>
 
@@ -219,6 +230,7 @@ export default function Presentacion() {
         <section id="como-funciona" aria-labelledby="titulo-como" className="mx-auto max-w-6xl scroll-mt-6 px-5 py-20">
           <PasosScroll
             idTitulo="titulo-como"
+            insignia="Si vendes"
             titulo="Tres pasos, y el primero se hace una sola vez."
             pasos={[
               {
@@ -266,11 +278,13 @@ export default function Presentacion() {
         </section>
 
         {/* Cómo funciona: comprador */}
-        <section id="comprador" aria-labelledby="titulo-comprador" className="border-y border-borde bg-white">
+        <section id="comprador" aria-labelledby="titulo-comprador" className="efdi-oscuro bg-tinta text-white">
           <div className="mx-auto max-w-6xl px-5 py-20">
             <PasosScroll
               idTitulo="titulo-comprador"
               invertido
+              oscuro
+              insignia="Si compras"
               titulo="¿Tu cliente también usa EFDI?"
               intro="Entonces no abre su banco para escanear: escanea tu QR con EFDI y le llega una solicitud de cobro CoDi a su banco."
               pasos={[
@@ -340,9 +354,6 @@ export default function Presentacion() {
                   <li>Elige el monto, paga y toca <strong>Hacer como que aprobé en mi banco</strong>.</li>
                 </ol>
               </div>
-            </div>
-            <div className="mt-10 flex justify-center lg:hidden">
-              <BotonDemo />
             </div>
           </div>
         </section>
@@ -469,7 +480,7 @@ export default function Presentacion() {
         </section>
 
         {/* Equipo y cierre */}
-        <section aria-labelledby="titulo-cierre" className="efdi-oscuro bg-naranja text-white">
+        <section id="cierre" aria-labelledby="titulo-cierre" className="efdi-oscuro bg-naranja text-white">
           <div className="mx-auto grid max-w-6xl gap-12 px-5 py-20 lg:grid-cols-[1fr_minmax(0,24rem)] lg:gap-16">
             <div>
               <h2 id="titulo-cierre" className="font-display text-4xl font-extrabold leading-tight tracking-[-0.02em] text-balance sm:text-5xl">
@@ -490,6 +501,8 @@ export default function Presentacion() {
           </div>
         </section>
       </main>
+
+      <BarraDemoCelular href={DEMO} />
 
       <footer className="efdi-oscuro bg-tinta text-white/75">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-8 gap-y-3 px-5 py-8 text-base">

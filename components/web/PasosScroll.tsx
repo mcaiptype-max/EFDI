@@ -26,12 +26,18 @@ export function PasosScroll({
   intro,
   pasos,
   invertido = false,
+  oscuro = false,
+  insignia,
 }: {
   titulo: string;
   idTitulo: string;
   intro?: React.ReactNode;
   pasos: Paso[];
   invertido?: boolean;
+  /** Fondo oscuro: textos claros y detalles en dorado. */
+  oscuro?: boolean;
+  /** Etiqueta arriba del título ("Si vendes", "Si compras"). */
+  insignia?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [activo, setActivo] = useState(0);
@@ -74,10 +80,13 @@ export function PasosScroll({
 
   const encabezado = (
     <div>
+      {insignia && (
+        <p className={`mb-3 w-fit rounded-full px-4 py-1 text-base font-bold bajo:mb-1 bajo:text-sm ${oscuro ? "bg-melon text-tinta" : "bg-naranja text-white"}`}>{insignia}</p>
+      )}
       <h2 id={idTitulo} className="max-w-3xl font-display text-3xl font-extrabold leading-tight tracking-[-0.02em] text-balance sm:text-5xl bajo:text-2xl">
         {titulo}
       </h2>
-      {intro && <p className="mt-3 max-w-[44rem] text-base leading-relaxed text-tintaSuave sm:text-lg bajo:mt-1 bajo:text-sm">{intro}</p>}
+      {intro && <p className={`mt-3 max-w-[44rem] text-base leading-relaxed sm:text-lg ${oscuro ? "text-white/85" : "text-tintaSuave"} bajo:mt-1 bajo:text-sm`}>{intro}</p>}
     </div>
   );
 
@@ -90,7 +99,7 @@ export function PasosScroll({
           {pasos.map((p) => (
             <li key={p.etiqueta} className="grid items-center gap-8 md:grid-cols-2 md:gap-14">
               <div className="mx-auto md:order-2">{p.visual}</div>
-              <TextoPaso paso={p} />
+              <TextoPaso paso={p} oscuro={oscuro} />
             </li>
           ))}
         </ol>
@@ -117,14 +126,14 @@ export function PasosScroll({
                     i === activo ? "translate-y-0 opacity-100" : i < activo ? "-translate-y-4 opacity-0" : "translate-y-4 opacity-0"
                   }`}
                 >
-                  <TextoPaso paso={p} />
+                  <TextoPaso paso={p} oscuro={oscuro} />
                 </li>
               ))}
             </ol>
             {/* Avance: en qué paso vas */}
             <div aria-hidden className="mt-5 flex gap-2 bajo:mt-2">
               {pasos.map((p, i) => (
-                <span key={p.etiqueta} className={`h-2 rounded-full transition-colors duration-300 ${i === activo ? "w-10 bg-naranja" : "w-2 bg-bordeFuerte"}`} />
+                <span key={p.etiqueta} className={`h-2 rounded-full transition-colors duration-300 ${i === activo ? `w-10 ${oscuro ? "bg-melon" : "bg-naranja"}` : `w-2 ${oscuro ? "bg-white/40" : "bg-bordeFuerte"}`}`} />
               ))}
             </div>
           </div>
@@ -145,14 +154,14 @@ export function PasosScroll({
   );
 }
 
-function TextoPaso({ paso }: { paso: Paso }) {
+function TextoPaso({ paso, oscuro = false }: { paso: Paso; oscuro?: boolean }) {
   return (
     <div className="max-w-[34rem]">
-      <p className="flex items-center gap-3 font-display text-xl font-extrabold text-naranja bajo:text-base">
+      <p className={`flex items-center gap-3 font-display text-xl font-extrabold bajo:text-base ${oscuro ? "text-melon" : "text-naranja"}`}>
         {paso.icono} {paso.etiqueta}
       </p>
       <h3 className="mt-2 font-display text-2xl font-extrabold sm:text-3xl bajo:mt-1 bajo:text-xl">{paso.titulo}</h3>
-      <p className="mt-3 text-base leading-relaxed text-tintaSuave sm:text-lg bajo:mt-1 bajo:text-[0.95rem] bajo:leading-snug">{paso.texto}</p>
+      <p className={`mt-3 text-base leading-relaxed sm:text-lg bajo:mt-1 bajo:text-[0.95rem] bajo:leading-snug ${oscuro ? "text-white/85" : "text-tintaSuave"}`}>{paso.texto}</p>
     </div>
   );
 }

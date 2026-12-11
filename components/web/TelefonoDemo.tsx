@@ -6,6 +6,7 @@
 // En un celular no se incrusta (un celular dentro de otro no se usa):
 // ahí se ve una captura y el botón abre la demo a pantalla completa.
 import { useEffect, useRef, useState } from "react";
+import { FlaskConical, Monitor } from "lucide-react";
 import { MarcoTelefono } from "@/components/web/MarcoTelefono";
 import { notasDe, type Lado } from "@/lib/guia-demo";
 
@@ -204,11 +205,29 @@ export function TelefonoDemo() {
           </p>
         ))}
       </div>
-      <figcaption className="mx-auto mt-5 max-w-[30rem] text-center text-base text-tintaSuave">
-        {ancho === false
-          ? "En tu celular, la demo se abre en pantalla completa con el botón de abajo."
-          : "Es la app de verdad, en modo prueba: no mueve dinero. Las notas cambian según la pantalla en la que vayas."}
-      </figcaption>
+      {ancho === false ? (
+        // Celular o tablet: el celular con notas no cabe; se avisa y se abre la demo completa.
+        <figcaption className="mx-auto max-w-[30rem] rounded-[1.5rem] border-2 border-naranja bg-white p-5 text-center">
+          <p className="flex items-center justify-center gap-2 font-display text-xl font-extrabold">
+            <Monitor aria-hidden className="h-6 w-6 text-naranja" /> La demo guiada se ve en computadora
+          </p>
+          <p className="mt-2 text-base leading-relaxed text-tintaSuave">
+            Ahí la app va dentro de un celular con notas que explican cada pantalla. Aquí puedes abrir la misma demo en pantalla completa.
+          </p>
+          <a
+            href="/app?prueba=1"
+            className="mt-4 flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-naranja px-6 text-lg font-bold text-white shadow-boton active:scale-[0.98]"
+          >
+            <FlaskConical aria-hidden className="h-5 w-5" /> Abrir la demo
+          </a>
+        </figcaption>
+      ) : (
+        <figcaption className="mx-auto mt-5 max-w-[30rem] text-center text-base text-tintaSuave">
+          {conNotas
+            ? "Es la app de verdad, en modo prueba: no mueve dinero. Las notas cambian según la pantalla en la que vayas."
+            : "Es la app de verdad, en modo prueba: no mueve dinero. En una pantalla más ancha verás notas que explican cada pantalla."}
+        </figcaption>
+      )}
     </figure>
   );
 }

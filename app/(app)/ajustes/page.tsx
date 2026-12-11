@@ -5,6 +5,7 @@
 "use client";
 
 import { BotonRepetirConsejos, Consejo } from "@/components/Consejo";
+import { BotonInstalar } from "@/components/BotonInstalar";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import BigButton from "@/components/BigButton";
@@ -140,6 +141,7 @@ export default function Ajustes() {
         >
           Ver la presentación de EFDI
         </a>
+        <BotonInstalar />
         <BotonRepetirConsejos />
       </div>
       <BottomNav />

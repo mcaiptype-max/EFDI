@@ -6,7 +6,7 @@
 // En un celular no se incrusta (un celular dentro de otro no se usa):
 // ahí se ve una captura y el botón abre la demo a pantalla completa.
 import { useEffect, useRef, useState } from "react";
-import { BatteryFull, Signal, Wifi } from "lucide-react";
+import { MarcoTelefono } from "@/components/web/MarcoTelefono";
 import { notasDe, type Lado } from "@/lib/guia-demo";
 
 interface NotaVisible {
@@ -34,7 +34,6 @@ const ESCALA_MIN = 0.78;
 export function TelefonoDemo() {
   const [ancho, setAncho] = useState<boolean | null>(null);
   const [escala, setEscala] = useState(ESCALA_MAX);
-  const [hora, setHora] = useState("");
   const [conNotas, setConNotas] = useState(false);
   const [enfocado, setEnfocado] = useState(false);
   const [notas, setNotas] = useState<NotaVisible[]>([]);
@@ -61,15 +60,6 @@ export function TelefonoDemo() {
       mqNotas.removeEventListener("change", leer);
       window.removeEventListener("resize", leer);
     };
-  }, []);
-
-  // Hora del teléfono (12 h, sin a. m./p. m., como en la barra de estado).
-  useEffect(() => {
-    const poner = () =>
-      setHora(new Date().toLocaleTimeString("es-MX", { hour: "numeric", minute: "2-digit", hour12: true }).replace(/\s?[ap]\.?\s?m\.?/i, "").trim());
-    poner();
-    const t = setInterval(poner, 30000);
-    return () => clearInterval(t);
   }, []);
 
   // El foco dentro de un iframe no activa :focus en esta página: se
@@ -150,56 +140,19 @@ export function TelefonoDemo() {
     return () => clearInterval(t);
   }, [conNotas]);
 
-  // Barras del teléfono (fuera de la app): estado arriba e inicio abajo.
-  const altoEstado = 30 * escala;
-  const altoInicio = 20 * escala;
   const telefono = (
-    <div
-      className={`relative mx-auto w-fit rounded-[3.2rem] bg-gradient-to-b from-neutral-600 via-neutral-800 to-neutral-700 p-[3px] shadow-telefonoGrande ${
-        enfocado ? "outline outline-4 outline-offset-4 outline-naranja" : ""
-      }`}
-    >
-      {/* Botones laterales: volumen a la izquierda, encendido a la derecha. */}
-      <span aria-hidden className="absolute -left-[3px] top-[22%] h-12 w-[4px] rounded-l bg-neutral-600" />
-      <span aria-hidden className="absolute -left-[3px] top-[31%] h-12 w-[4px] rounded-l bg-neutral-600" />
-      <span aria-hidden className="absolute -right-[3px] top-[26%] h-20 w-[4px] rounded-r bg-neutral-600" />
-
-      {/* Bisel negro delgado alrededor de la pantalla. */}
-      <div className="rounded-[3rem] bg-tinta p-[9px]">
-        <div className="relative overflow-hidden bg-tinta" style={{ borderRadius: 40 * escala }}>
-          {/* Barra de estado con la isla de la cámara. */}
-          <div
-            aria-hidden
-            className="relative flex items-center justify-between bg-tinta px-6 text-[13px] font-bold text-white"
-            style={{ height: altoEstado, fontSize: 13 * escala }}
-          >
-            <span>{hora}</span>
-            <span className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-black" style={{ width: 92 * escala, height: 22 * escala }} />
-            <span className="flex items-center gap-1">
-              <Signal size={13 * escala} strokeWidth={2.5} />
-              <Wifi size={13 * escala} strokeWidth={2.5} />
-              <BatteryFull size={16 * escala} strokeWidth={2} />
-            </span>
-          </div>
-          <div className="relative overflow-hidden bg-fondo" style={{ width: PANTALLA_ANCHO * escala, height: PANTALLA_ALTO * escala }}>
-            {ancho ? (
-              <iframe
-                ref={refIframe}
-                src="/app?prueba=1"
-                title="EFDI funcionando en modo prueba"
-                loading="lazy"
-                className="block origin-top-left border-0"
-                style={{ width: PANTALLA_ANCHO, height: PANTALLA_ALTO, transform: `scale(${escala})` }}
-              />
-            ) : null}
-          </div>
-          {/* Barra de inicio, como en los teléfonos sin botón. */}
-          <div aria-hidden className="flex items-center justify-center bg-tinta" style={{ height: altoInicio }}>
-            <span className="rounded-full bg-white/80" style={{ width: 110 * escala, height: 4 * escala }} />
-          </div>
-        </div>
-      </div>
-    </div>
+    <MarcoTelefono ancho={PANTALLA_ANCHO * escala} alto={PANTALLA_ALTO * escala} escala={escala} resaltado={enfocado}>
+      {ancho ? (
+        <iframe
+          ref={refIframe}
+          src="/app?prueba=1"
+          title="EFDI funcionando en modo prueba"
+          loading="lazy"
+          className="block origin-top-left border-0"
+          style={{ width: PANTALLA_ANCHO, height: PANTALLA_ALTO, transform: `scale(${escala})` }}
+        />
+      ) : null}
+    </MarcoTelefono>
   );
 
   return (

@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { LogoEfdi } from "@/components/Logo";
 import { FondoDemo } from "@/components/web/FondoDemo";
+import { MarcoTelefono } from "@/components/web/MarcoTelefono";
 import { TelefonoDemo } from "@/components/web/TelefonoDemo";
 import { ESTADO, ESTADO_FECHA, REPO_URL, VIDEO_URL, videoParaInsertar, videoVertical } from "@/lib/presentacion";
 
@@ -143,16 +144,16 @@ export default function Presentacion() {
             </p>
           </div>
           <figure className="efdi-telefono-entra mx-auto">
-            <div className="w-fit rounded-[3rem] bg-tinta p-3 shadow-telefonoGrande">
+            <MarcoTelefono ancho={300} alto={475} escala={0.85}>
               <Image
                 src="/presentacion/pago-real.webp"
                 alt="EFDI avisando un pago: recibiste 75 pesos, pago 3 de hoy, con la hora, junto al QR de Frutas El Güero"
                 width={390}
                 height={618}
                 priority
-                className="block h-auto w-[17rem] rounded-[2.4rem] sm:w-[20rem]"
+                className="block h-full w-full object-cover object-top"
               />
-            </div>
+            </MarcoTelefono>
             <figcaption className="mt-4 text-center text-base text-tintaSuave">Así te avisa EFDI cuando te pagan.</figcaption>
           </figure>
         </section>
@@ -323,9 +324,12 @@ export default function Presentacion() {
         </section>
 
         {/* Pruébalo: ya que leyeron cómo funciona, la app de verdad */}
-        <section id="probar" aria-labelledby="titulo-probar" className="relative scroll-mt-6 bg-melonClaro">
+        <section id="probar" aria-labelledby="titulo-probar" className="scroll-mt-6 bg-melonClaro">
+          {/* Las fotos solo van detrás del título y el teléfono; los pasos
+              de abajo quedan sobre el color liso. */}
+          <div className="relative">
           <FondoDemo />
-          <div className="relative mx-auto max-w-6xl px-5 py-20">
+          <div className="relative mx-auto max-w-6xl px-5 pb-12 pt-20">
             <div className="mx-auto max-w-[40rem] text-center">
               <h2 id="titulo-probar" className="font-display text-4xl font-extrabold leading-tight tracking-[-0.02em] text-balance sm:text-5xl">
                 Ahora pruébalo tú.
@@ -338,8 +342,11 @@ export default function Presentacion() {
             <div className="mt-12">
               <TelefonoDemo />
             </div>
+          </div>
+          </div>
 
-            <div className="mx-auto mt-14 grid max-w-4xl gap-10 md:grid-cols-2">
+          <div className="mx-auto max-w-6xl px-5 pb-20 pt-14">
+            <div className="mx-auto grid max-w-4xl gap-10 md:grid-cols-2">
               <div>
                 <h3 className="font-display text-2xl font-extrabold">Como vendedor</h3>
                 <ol className="mt-3 list-decimal space-y-2 pl-6 text-lg leading-relaxed">

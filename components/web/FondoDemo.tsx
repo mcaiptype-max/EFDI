@@ -27,12 +27,13 @@ export function FondoDemo() {
           alt=""
           fill
           sizes="100vw"
+          quality={90}
           className={`object-cover transition-opacity duration-[1500ms] ease-in-out ${i === actual ? "opacity-100" : "opacity-0"}`}
         />
       ))}
-      {/* Capa del color de la marca: sólida arriba y abajo (títulos y
-          pasos), más transparente en medio para que se vean las fotos. */}
-      <div className="absolute inset-0 bg-gradient-to-b from-melonClaro via-melonClaro/55 to-melonClaro" />
+      {/* Capa del color de la marca: más fuerte arriba (detrás del título)
+          y casi transparente en medio, para que las fotos se vean nítidas. */}
+      <div className="absolute inset-0 bg-gradient-to-b from-melonClaro from-[8%] via-melonClaro/15 via-[45%] to-melonClaro/70" />
     </div>
   );
 }

@@ -25,6 +25,7 @@ import {
 import { LogoEfdi } from "@/components/Logo";
 import { FondoDemo } from "@/components/web/FondoDemo";
 import { MarcoTelefono } from "@/components/web/MarcoTelefono";
+import { PasosScroll } from "@/components/web/PasosScroll";
 import { TelefonoDemo } from "@/components/web/TelefonoDemo";
 import { ESTADO, ESTADO_FECHA, REPO_URL, VIDEO_URL, videoParaInsertar, videoVertical } from "@/lib/presentacion";
 
@@ -49,6 +50,36 @@ function Captura({ src, alt, className = "" }: { src: string; alt: string; class
         className="block h-auto w-[15rem] rounded-[1.7rem] sm:w-[17rem]"
       />
     </div>
+  );
+}
+
+/** Captura de un paso: se ajusta a la altura de la pantalla. */
+function CapturaPaso({ src, alt }: { src: string; alt: string }) {
+  return (
+    <div className="w-fit rounded-[2.2rem] bg-tinta p-2 shadow-telefono">
+      <Image src={src} alt={alt} width={390} height={780} sizes="18rem" className="block h-[40svh] w-auto rounded-[1.7rem] md:h-[min(58svh,520px)]" />
+    </div>
+  );
+}
+
+/** Dibujo de ejemplo de la app de un banco (cada banco tiene la suya). */
+function BancoEjemplo() {
+  return (
+    <figure className="w-[13rem] md:w-[17rem]">
+      <div className="rounded-[2.2rem] bg-tinta p-2 shadow-telefono">
+        <div className="rounded-[1.7rem] bg-white px-4 pb-6 pt-5 md:px-5 md:pb-8 md:pt-6">
+          <p className="flex items-center gap-2 text-sm font-bold text-tintaSuave md:text-base">
+            <Landmark aria-hidden className="h-5 w-5" /> App de su banco
+          </p>
+          <p className="mt-4 text-sm text-tintaSuave md:text-base">Pagar con CoDi a</p>
+          <p className="font-display text-xl font-extrabold md:text-2xl">Frutas El Güero</p>
+          <p className="mt-4 text-sm text-tintaSuave md:text-base">Monto</p>
+          <p className="mt-1 rounded-2xl border-2 border-naranja px-4 py-2 font-display text-3xl font-extrabold tabular-nums md:py-3 md:text-4xl">$75</p>
+          <p className="mt-4 rounded-2xl bg-tinta py-3 text-center text-base font-bold text-white md:text-lg">Confirmar pago</p>
+        </div>
+      </div>
+      <figcaption className="mt-2 text-center text-sm text-tintaSuave">Dibujo de ejemplo</figcaption>
+    </figure>
   );
 }
 
@@ -212,68 +243,35 @@ export default function Presentacion() {
 
         {/* Cómo funciona: vendedor */}
         <section id="como-funciona" aria-labelledby="titulo-como" className="mx-auto max-w-6xl scroll-mt-6 px-5 py-20">
-          <h2 id="titulo-como" className="max-w-3xl font-display text-4xl font-extrabold leading-tight tracking-[-0.02em] text-balance sm:text-5xl">
-            Tres pasos, y el primero se hace una sola vez.
-          </h2>
+          <PasosScroll
+            idTitulo="titulo-como"
+            titulo="Tres pasos, y el primero se hace una sola vez."
+            pasos={[
+              {
+                icono: <Printer aria-hidden className="h-7 w-7" />,
+                etiqueta: "Paso 1",
+                titulo: "Crea tu QR e imprímelo",
+                texto: "Escribes el nombre de tu negocio y EFDI crea tu QR CoDi. Lo imprimes y lo pegas en el mostrador, o lo enseñas desde el celular. Sin catálogo ni precios que capturar.",
+                visual: <CapturaPaso src="/presentacion/miqr.webp" alt="Mi QR del mostrador de Frutas El Güero" />,
+              },
+              {
+                icono: <Smartphone aria-hidden className="h-7 w-7" />,
+                etiqueta: "Paso 2",
+                titulo: "Tu cliente paga desde su banco",
+                texto: "Escanea el QR con la app de su banco, escribe el monto que acordaron y confirma. No necesita instalar EFDI. El dinero sale de su cuenta y llega a la tuya.",
+                visual: <BancoEjemplo />,
+              },
+              {
+                icono: <BellRing aria-hidden className="h-7 w-7" />,
+                etiqueta: "Paso 3",
+                titulo: "Lo ves al momento",
+                texto: "Pey le avisa a EFDI y tu celular muestra el monto, la hora y el número de pago del día, con sonido y vibración. Si dos clientes pagan lo mismo, los distingues por la hora.",
+                visual: <CapturaPaso src="/presentacion/aviso.webp" alt="Aviso de un pago de 75 pesos, pago 3 de hoy" />,
+              },
+            ]}
+          />
 
-          <ol className="mt-14 space-y-20">
-            <li className="grid items-center gap-8 md:grid-cols-2 md:gap-14">
-              <Captura src="/presentacion/miqr.webp" alt="Mi QR del mostrador de Frutas El Güero, con botones Mostrar en pantalla, Imprimir y Descargar" className="mx-auto md:order-2" />
-              <div className="max-w-[34rem]">
-                <p className="flex items-center gap-3 font-display text-xl font-extrabold text-naranja">
-                  <Printer aria-hidden className="h-7 w-7" /> Paso 1
-                </p>
-                <h3 className="mt-2 font-display text-3xl font-extrabold">Crea tu QR e imprímelo</h3>
-                <p className="mt-3 text-lg leading-relaxed text-tintaSuave">
-                  Escribes el nombre de tu negocio y EFDI crea tu QR CoDi. Lo imprimes y lo pegas en el mostrador, o lo enseñas desde el celular. No hay catálogo ni precios que capturar: el precio se acuerda en persona, como siempre.
-                </p>
-              </div>
-            </li>
-
-            <li className="grid items-center gap-8 md:grid-cols-2 md:gap-14">
-              <figure className="mx-auto w-full max-w-[19rem]">
-                <div className="rounded-[2.2rem] bg-tinta p-2 shadow-telefono">
-                  <div className="rounded-[1.7rem] bg-white px-5 pb-8 pt-6">
-                    <p className="flex items-center gap-2 text-base font-bold text-tintaSuave">
-                      <Landmark aria-hidden className="h-5 w-5" /> App de su banco
-                    </p>
-                    <p className="mt-5 text-base text-tintaSuave">Pagar con CoDi a</p>
-                    <p className="font-display text-2xl font-extrabold">Frutas El Güero</p>
-                    <p className="mt-5 text-base text-tintaSuave">Monto</p>
-                    <p className="mt-1 rounded-2xl border-2 border-naranja px-4 py-3 font-display text-4xl font-extrabold tabular-nums">
-                      $75<span aria-hidden className="efdi-cursor ml-1 inline-block h-8 w-[3px] translate-y-1 bg-naranja" />
-                    </p>
-                    <p className="mt-5 rounded-2xl bg-tinta py-3 text-center text-lg font-bold text-white">Confirmar pago</p>
-                  </div>
-                </div>
-                <figcaption className="mt-3 text-center text-sm text-tintaSuave">Dibujo de ejemplo: cada banco tiene su propia pantalla.</figcaption>
-              </figure>
-              <div className="max-w-[34rem]">
-                <p className="flex items-center gap-3 font-display text-xl font-extrabold text-naranja">
-                  <Smartphone aria-hidden className="h-7 w-7" /> Paso 2
-                </p>
-                <h3 className="mt-2 font-display text-3xl font-extrabold">Tu cliente paga desde su banco</h3>
-                <p className="mt-3 text-lg leading-relaxed text-tintaSuave">
-                  Escanea el QR con la app de su banco, escribe el monto que acordaron y confirma. No necesita instalar EFDI. El dinero sale de su cuenta y llega a la tuya.
-                </p>
-              </div>
-            </li>
-
-            <li className="grid items-center gap-8 md:grid-cols-2 md:gap-14">
-              <Captura src="/presentacion/aviso.webp" alt="Aviso en Mi QR: Prueba, 75 pesos, pago 3 de hoy, con la hora" className="mx-auto md:order-2" />
-              <div className="max-w-[34rem]">
-                <p className="flex items-center gap-3 font-display text-xl font-extrabold text-naranja">
-                  <BellRing aria-hidden className="h-7 w-7" /> Paso 3
-                </p>
-                <h3 className="mt-2 font-display text-3xl font-extrabold">Lo ves al momento</h3>
-                <p className="mt-3 text-lg leading-relaxed text-tintaSuave">
-                  Pey le avisa a EFDI y tu celular muestra el monto, la hora y el número de pago del día, con sonido y vibración. Si dos clientes pagan lo mismo, los distingues por la hora y por la confirmación que te enseñan en su banco.
-                </p>
-              </div>
-            </li>
-          </ol>
-
-          <div className="mt-20 flex gap-4 rounded-[2rem] border-2 border-naranja p-6 sm:p-10">
+          <div className="mt-10 flex gap-4 rounded-[2rem] border-2 border-naranja p-6 sm:p-10">
             <HandCoins aria-hidden className="mt-1 h-9 w-9 shrink-0 text-naranja" />
             <div className="max-w-[44rem]">
               <h3 className="font-display text-3xl font-extrabold">¿El precio ya está decidido?</h3>

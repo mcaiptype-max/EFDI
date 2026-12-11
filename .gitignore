@@ -16,3 +16,8 @@ out/
 # Windows / OneDrive
 desktop.ini
 Thumbs.db
+
+# Herramientas de revisión de diseño y archivos de compilación (no van al repo)
+.hallmark/
+.impeccable/
+*.tsbuildinfo

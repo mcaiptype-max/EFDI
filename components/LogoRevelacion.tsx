@@ -42,7 +42,8 @@ export function LogoRevelacion({ className = "" }: { className?: string }) {
         </svg>
         <span aria-hidden className="efdi-rev__linea" />
       </div>
-      <span aria-hidden className="efdi-rev__nombre">EFDI</span>
+      {/* "EFDI" va por CSS (::before): es decorativo; el nombre accesible está en aria-label. */}
+      <span aria-hidden className="efdi-rev__nombre" />
     </div>
   );
 }

@@ -10,6 +10,7 @@
 // payments (folio único, pey_id, order_id, status, paid_at),
 // splits, webhook_events (idempotencia del webhook).
 
+import { createHash, randomBytes } from "node:crypto";
 import { enModoPrueba } from "@/lib/prueba-servidor";
 import { getSupabaseServidor } from "./supabase";
 import type { Order, Payment, Split, EstadoPedido } from "./types";
@@ -78,7 +79,6 @@ async function mapaMerchants(): Promise<Map<string, { id: string; nombre: string
 export async function crearPago(pago: Payment, pedidoDbId?: string | null): Promise<Payment | null> {
   const db = getSupabaseServidor();
   if (!db) return null;
-  const merchant = pago.merchantNombre ? null : null;
   // Resolvemos el merchant por nombre/slug si viene en el pago; si no,
   // se guarda sin merchant_id y el folio sigue siendo la clave.
   let merchantId: string | null = null;
@@ -89,7 +89,6 @@ export async function crearPago(pago: Payment, pedidoDbId?: string | null): Prom
     const resuelto = await resolverMerchant(slug);
     if (resuelto) { merchantId = resuelto.id; merchantNombre = resuelto.nombre; }
   }
-  void merchant;
   // order_id en Supabase es UUID. El id local del cliente
   // (ej: "pedido-abc") NO es UUID y rompería la FK: solo se usa
   // si es un UUID válido (el que devuelve crearPedido).
@@ -362,29 +361,86 @@ export interface QrFijoDb {
 }
 
 /** Registra (o actualiza) el QR fijo en Supabase. Idempotente por pey_id. */
-export async function registrarQrFijo(qr: QrFijoDb): Promise<boolean> {
+// --- Llave del negocio --------------------------------------------------------
+// EFDI no tiene cuentas: el negocio es el celular que creó el QR. Al
+// registrar el QR, el servidor le da a ese celular una LLAVE secreta y en
+// la base solo guarda su huella (SHA-256). Para ver los cobros de un QR
+// hay que mandar esa llave: así nadie que escanee el letrero (el codiQrId
+// va impreso en el QR) puede ver cuánto vende el negocio.
+
+function huellaLlave(llave: string): string {
+  return createHash("sha256").update(`efdi-llave:${llave}`).digest("hex");
+}
+
+/** La base todavía no tiene la columna llave_hash (falta correr el SQL). */
+const sinColumnaLlave = (mensaje?: string) => /llave_hash/i.test(mensaje ?? "");
+
+export type ResultadoRegistroQr = { ok: boolean; llave?: string; ajeno?: boolean };
+
+export async function registrarQrFijo(qr: QrFijoDb, llave?: string | null): Promise<ResultadoRegistroQr> {
   const db = getSupabaseServidor();
-  if (!db) return false;
+  if (!db) return { ok: false };
   const fila: Record<string, unknown> = { id: qr.id, pey_id: qr.peyId, concept: qr.concept, qr_string: qr.qrString ?? null, modo: qr.modo };
   if (qr.negocio) fila.negocio = qr.negocio.slice(0, 60);
+  const llaveNueva = randomBytes(24).toString("base64url");
+
   // SEGURIDAD: el codiQrId va impreso dentro del QR del mostrador (es
   // público). Si ese QR ya está registrado, no se reescribe: así nadie
   // puede cambiar el nombre del negocio que ven los clientes al escanear.
-  // Solo se completa el nombre si todavía no tenía.
-  const { data: previo } = await db.from("qr_fijo").select("pey_id, negocio").eq("pey_id", qr.peyId).maybeSingle();
-  if (previo) {
-    const tieneNombre = Boolean((previo as Record<string, unknown>).negocio);
-    if (!tieneNombre && fila.negocio) await db.from("qr_fijo").update({ negocio: fila.negocio }).eq("pey_id", qr.peyId);
-    return true;
+  let conLlave = true;
+  let consulta = await db.from("qr_fijo").select("pey_id, negocio, llave_hash").eq("pey_id", qr.peyId).maybeSingle();
+  if (consulta.error && sinColumnaLlave(consulta.error.message)) {
+    conLlave = false;
+    console.warn("[db] qr_fijo sin columna llave_hash: corre la migración de privacidad (supabase/schema.sql).");
+    consulta = await db.from("qr_fijo").select("pey_id, negocio").eq("pey_id", qr.peyId).maybeSingle();
   }
+  const previo = consulta.data as Record<string, unknown> | null;
+
+  if (previo) {
+    const huellaGuardada = conLlave ? (previo.llave_hash as string | null) : null;
+    // Ya tiene dueño: solo el celular con la llave correcta sigue.
+    if (huellaGuardada) {
+      if (!llave || huellaLlave(llave) !== huellaGuardada) return { ok: false, ajeno: true };
+      if (!previo.negocio && fila.negocio) await db.from("qr_fijo").update({ negocio: fila.negocio }).eq("pey_id", qr.peyId);
+      return { ok: true, llave };
+    }
+    // Sin dueño todavía (QR registrado antes de las llaves): este celular lo reclama.
+    const cambios: Record<string, unknown> = {};
+    if (!previo.negocio && fila.negocio) cambios.negocio = fila.negocio;
+    if (conLlave) cambios.llave_hash = huellaLlave(llaveNueva);
+    if (Object.keys(cambios).length) await db.from("qr_fijo").update(cambios).eq("pey_id", qr.peyId);
+    return { ok: true, llave: conLlave ? llaveNueva : undefined };
+  }
+
+  if (conLlave) fila.llave_hash = huellaLlave(llaveNueva);
   let { error } = await db.from("qr_fijo").insert(fila);
   // Base sin la columna "negocio" (esquema viejo): se guarda sin el nombre.
   if (error && /negocio/i.test(error.message)) {
     delete fila.negocio;
     ({ error } = await db.from("qr_fijo").insert(fila));
   }
-  if (error) { console.error("[db] registrarQrFijo:", error.message); return false; }
-  return true;
+  if (error) { console.error("[db] registrarQrFijo:", error.message); return { ok: false }; }
+  return { ok: true, llave: conLlave ? llaveNueva : undefined };
+}
+
+/** ¿Esta llave abre los cobros de este QR? */
+export async function verificarLlaveQr(peyId: string, llave: string | null): Promise<"ok" | "negado"> {
+  const db = getSupabaseServidor();
+  if (!db) return "negado";
+  const { data, error } = await db.from("qr_fijo").select("pey_id, llave_hash").eq("pey_id", peyId).maybeSingle();
+  if (error) {
+    // Sin la columna (falta el SQL): se permite para no dejar al negocio
+    // sin ver sus cobros, y se avisa en el registro del servidor.
+    if (sinColumnaLlave(error.message)) {
+      console.warn("[db] verificarLlaveQr: falta la columna llave_hash; se permite sin llave.");
+      return "ok";
+    }
+    console.error("[db] verificarLlaveQr:", error.message);
+    return "negado";
+  }
+  const huellaGuardada = (data as Record<string, unknown> | null)?.llave_hash as string | null | undefined;
+  if (!huellaGuardada || !llave) return "negado";
+  return huellaLlave(llave) === huellaGuardada ? "ok" : "negado";
 }
 
 /** ¿Este codiQrId es un QR fijo registrado? */

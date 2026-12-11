@@ -8,8 +8,8 @@
 
 import { Consejo } from "@/components/Consejo";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { listarPagos } from "@/lib/store";
-import { supabase } from "@/lib/supabase";
+import { listarPagos, marcarPagoPagado } from "@/lib/store";
+import { cabecerasLlave, leerQrFijo } from "@/lib/qr-fijo";
 import { esHoyMx, fechaCortaMx, horaMx, mxnCorto } from "@/lib/data";
 import BigButton from "@/components/BigButton";
 import { BottomNav, Header } from "@/components/Header";
@@ -61,19 +61,35 @@ export default function Cobros() {
   const [enVivo, setEnVivo] = useState(false);
   const consultando = useRef(false);
 
+  // Cobros de ESTE negocio: los del QR del mostrador (el servidor los da
+  // solo con la llave del negocio) y los de monto exacto creados en este
+  // celular. Ya no se pide la lista de todos los pagos.
   const refrescar = useCallback(async () => {
     if (consultando.current) return;
     consultando.current = true;
+    let conServidor = false;
     try {
-      const res = await fetch("/api/pedidos");
-      const data = await res.json().catch(() => ({}));
-      if (data.supabase) {
-        setEnVivo(true);
-        setCobros(unir(Array.isArray(data.pagos) ? (data.pagos as Payment[]) : [], listarPagos()));
-        return;
+      let remotos: Payment[] = [];
+      const qr = leerQrFijo();
+      if (qr?.peyId) {
+        const res = await fetch(`/api/mi-qr/pagos?peyId=${encodeURIComponent(qr.peyId)}`, { headers: cabecerasLlave(qr.peyId) });
+        const data = await res.json().catch(() => ({}));
+        if (data.supabase) conServidor = true;
+        if (res.ok && Array.isArray(data.pagos)) remotos = data.pagos as Payment[];
       }
-      setEnVivo(false);
-      setCobros(unir([], listarPagos()));
+      // Cobros de monto exacto de las últimas 24 h que aquí siguen
+      // pendientes: se pregunta al servidor si ya se pagaron.
+      const pendientes = listarPagos()
+        .filter((p) => p.status === "pendiente" && p.modo === "real" && Date.now() - Date.parse(p.createdAt) < 86_400_000)
+        .slice(0, 10);
+      for (const p of pendientes) {
+        const r = await fetch(`/api/pago/${encodeURIComponent(p.id)}`).catch(() => null);
+        const d = r ? await r.json().catch(() => ({})) : {};
+        if (d.supabase) conServidor = true;
+        if (d.pago?.status === "pagado") marcarPagoPagado(p.id);
+      }
+      setEnVivo(conServidor);
+      setCobros(unir(remotos, listarPagos()));
     } catch {
       setEnVivo(false);
       setCobros(unir([], listarPagos()));
@@ -85,17 +101,7 @@ export default function Cobros() {
   useEffect(() => {
     void refrescar();
     const t = setInterval(() => void refrescar(), 3000);
-    let canal: ReturnType<NonNullable<typeof supabase>["channel"]> | null = null;
-    if (supabase) {
-      canal = supabase
-        .channel("cobros-en-vivo")
-        .on("postgres_changes", { event: "*", schema: "public", table: "payments" }, () => void refrescar())
-        .subscribe();
-    }
-    return () => {
-      clearInterval(t);
-      if (canal && supabase) void supabase.removeChannel(canal);
-    };
+    return () => clearInterval(t);
   }, [refrescar]);
 
   const hoy = (cobros ?? []).filter((p) => esHoyMx(p.paidAt ?? p.createdAt));

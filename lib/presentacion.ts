@@ -11,7 +11,7 @@ export const VIDEO_URL = "";
 export const REPO_URL = "https://github.com/mcaiptype-max/EFDI";
 
 /** Fecha de la lista "Qué ya funciona". Cámbiala cuando la actualices. */
-export const ESTADO_FECHA = "10 de diciembre de 2026";
+export const ESTADO_FECHA = "11 de diciembre de 2026";
 
 /** Qué ya se probó y qué falta. Cambia "pendiente" por "probado" (y el
  *  texto) cuando lo pruebes. */
@@ -21,6 +21,8 @@ export const ESTADO: { texto: string; estado: "probado" | "pendiente" }[] = [
   { texto: "Cobro por mensaje real: escanear con EFDI, recibir la solicitud en el banco, aprobarla y verla confirmada.", estado: "probado" },
   { texto: "Flujo completo en modo prueba, sin dinero: crear el QR, simular pagos, ver Cobros y pagar desde Compro.", estado: "probado" },
   { texto: "Pantallas revisadas con teclado, lector de pantalla y a 320 px de ancho.", estado: "probado" },
+  { texto: "Pagos protegidos: solo el aviso firmado de Pey marca un pago como pagado y nadie puede cambiar el monto de un cobro. Con pruebas automáticas.", estado: "probado" },
+  { texto: "Límite contra spam en las solicitudes de cobro y 0 vulnerabilidades conocidas en las dependencias.", estado: "probado" },
 ];
 
 /** Convierte una liga de YouTube (normal, corta, Shorts o embed) o de

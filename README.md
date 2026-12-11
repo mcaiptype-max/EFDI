@@ -27,6 +27,18 @@ El dinero va directo de la cuenta del cliente a la cuenta del negocio. **EFDI no
 
 > Hackatón México 2026 · CoDi + Pey · **Categoría 1: Negocios que cobran y entregan**
 
+## Para el jurado (en 1 minuto)
+
+| Qué revisar | Dónde está |
+|---|---|
+| **Usa CoDi con la API de Pey** | [`lib/pey.ts`](lib/pey.ts): `crearCobro()` llama `POST /codi/qr` (QR del mostrador con monto libre y QR de monto exacto) y `crearCobroCelular()` llama `POST /codi/pn` (solicitud de cobro al celular del cliente) |
+| **El pago se confirma solo** | [`app/api/webhooks/pey/route.ts`](app/api/webhooks/pey/route.ts): verifica la firma HMAC-SHA256 del aviso de Pey (`verificarFirmaWebhook()`), procesa cada aviso una sola vez y lo guarda en Supabase |
+| **Categoría 1: cobran y entregan** | El negocio ve el pago confirmado en su celular, con monto, hora y sonido ([`app/(app)/mi-qr/page.tsx`](app/(app)/mi-qr/page.tsx)), y entrega la mercancía en ese momento, sin dudar si le pagaron |
+| **Probado con dinero real** | 10/12/2026: un pago al QR del mostrador (`codi.qr.payment_received`) y un cobro por mensaje (`codi.pn.payment_received`), de $0.10 cada uno, con la firma del aviso válida |
+| **Seguridad** | Solo el aviso firmado de Pey marca un pago como pagado: [`lib/db.ts`](lib/db.ts) (`crearPago`) no acepta ese estado desde el navegador ni deja cambiar el monto de un cobro. **Cada negocio ve solo sus cobros** con una llave secreta ligada a su celular (`verificarLlaveQr`); pagos y pedidos no son públicos en Supabase. Límite contra spam ([`lib/limite.ts`](lib/limite.ts)), rutas que solo aceptan peticiones de EFDI y cabeceras de seguridad (CSP, anti-iframe) en [`next.config.js`](next.config.js) y [`middleware.ts`](middleware.ts) |
+| **Calidad** | `npm test`: 18 pruebas (firma del webhook, validaciones, seguridad de pagos, llave del negocio y límite). `npm run lint` sin errores. `npm audit`: 0 vulnerabilidades |
+| **Pruébalo sin dinero** | [efdi.vercel.app/app?prueba=1](https://efdi.vercel.app/app?prueba=1) |
+
 ## Así se ve
 
 <table>
@@ -53,6 +65,8 @@ El dinero va directo de la cuenta del cliente a la cuenta del negocio. **EFDI no
 | Lo que ve | Cada pago en grande, con sonido y vibración, y la lista de **Cobros** | "Aprueba en tu banco" y luego su comprobante |
 | Extras | Cobrar monto exacto (QR de una sola venta), QR para pagar con EFDI, Ajustes | Montos rápidos, Mis pagos, Mi cuenta |
 
+**Cobra y entrega:** en cuanto el pago aparece en el celular del negocio, se entrega la mercancía. No hay que revisar la app del banco ni esperar a que el cliente enseñe su comprobante.
+
 **Sin catálogo ni inventario:** en un puesto el precio se acuerda en persona, como siempre. EFDI es efectivo digital, no un sistema para administrar el negocio.
 
 **Consejos de primera vez:** cada pantalla explica lo importante una sola vez. El botón **?** y "Ver consejos otra vez" en Ajustes o Cuenta los regresan.
@@ -74,6 +88,7 @@ sequenceDiagram
     P->>E: Webhook firmado (codi.qr.payment_received)
     E->>E: Verifica la firma y guarda el pago
     E-->>N: Aviso con monto, hora y sonido
+    N->>C: Entrega la mercancía
 ```
 
 ## Qué ya funciona
@@ -85,6 +100,9 @@ sequenceDiagram
 | Cobro por mensaje (`codi.pn.payment_received`): escanear con EFDI y aprobar en el banco | ✅ Probado con dinero real |
 | Flujo completo en modo prueba, sin dinero | ✅ |
 | Accesibilidad: teclado, lector de pantalla, 320 px y letra al 200 % (revisado con axe) | ✅ |
+| Seguridad de pagos: solo el webhook firmado marca "pagado" y nadie puede cambiar montos (con pruebas automáticas) | ✅ |
+| Límite contra spam en solicitudes de cobro y creación de QR | ✅ |
+| `npm audit` sin vulnerabilidades (Next.js 15.5) | ✅ |
 | Cobrar monto exacto con dinero real | ⏳ Por probar |
 
 ## Pruébalo
@@ -102,7 +120,7 @@ sequenceDiagram
 | Aplicación | Next.js 15 (App Router) con React 19, TypeScript, Tailwind CSS. Pensada para celular: botones grandes y una acción por pantalla |
 | Cobros | API de Pey: `POST /codi/qr` (QR del mostrador con monto libre y QR de monto exacto) y `POST /codi/pn` (cobro por mensaje) |
 | Confirmación | Webhook en `/api/webhooks/pey`: firma HMAC-SHA256, tolerancia de 5 minutos y cada aviso se procesa una sola vez |
-| Datos | Supabase (Postgres) con Realtime y consulta cada 3 segundos de respaldo. El público solo puede **leer**; todo lo escribe el servidor |
+| Datos | Supabase (Postgres). La app consulta al servidor cada 3 segundos; el público solo puede leer el catálogo de ejemplo y todo lo demás pasa por el servidor |
 | Seguridad | Un pago solo pasa a "pagado" con el webhook firmado de Pey: el servidor nunca acepta ese estado desde el navegador ni deja cambiar el monto de un cobro. `npm audit`: 0 vulnerabilidades |
 | Modo prueba | `?prueba=1` guarda una cookie: sin Pey, sin Supabase y con los datos del celular aparte |
 | Lector de QR | `BarcodeDetector` del navegador con `jsqr` de respaldo |
@@ -112,7 +130,7 @@ sequenceDiagram
 ```bash
 npm install
 npm run dev      # app en http://localhost:3000
-npm test         # pruebas: validación de cobros, firma del webhook y seguridad de pagos
+npm test         # pruebas: validación de cobros, firma del webhook, seguridad de pagos y llave del negocio
 npm run lint     # revisión de código (ESLint)
 ```
 
@@ -128,14 +146,14 @@ Copia `.env.example` a `.env.local`, o ponlas en **Vercel → Settings → Envir
 | `PEY_WEBHOOK_SECRET` | Secreta | Verificar que el aviso de pago viene de Pey (`whsec_...`) |
 | `SUPABASE_SERVICE_ROLE_KEY` | Secreta | Base de datos desde el servidor (obligatoria con Supabase) |
 | `NEXT_PUBLIC_SUPABASE_URL` | Pública | Base de datos |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Pública | Base de datos, solo lectura (Realtime) |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Pública | Base de datos, solo lectura del catálogo de ejemplo |
 | `NEXT_PUBLIC_APP_URL` | Pública | La liga de la app |
 
 > `.env.local` está en `.gitignore`: las llaves nunca se suben a GitHub.
 
 ### Base de datos
 
-En Supabase → **SQL Editor**, pega [`supabase/schema.sql`](supabase/schema.sql) y presiona **Run**. Crea las tablas, los permisos (el público solo lee) y activa Realtime. Se puede correr varias veces.
+En Supabase → **SQL Editor**, pega [`supabase/schema.sql`](supabase/schema.sql) y presiona **Run**. Crea las tablas y los permisos (el público solo lee el catálogo de ejemplo; pagos y pedidos solo los lee el servidor). Se puede correr varias veces. Si ya tenías la base, basta con [`supabase/migracion-privacidad.sql`](supabase/migracion-privacidad.sql).
 
 ### Cuenta de Pey ([docs.pey.mx](https://docs.pey.mx))
 

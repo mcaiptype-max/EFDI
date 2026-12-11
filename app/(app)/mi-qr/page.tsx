@@ -25,7 +25,6 @@ import QRCode from "qrcode";
 import BigButton from "@/components/BigButton";
 import { BottomNav, Header } from "@/components/Header";
 import { guardarPago, listarPagos, nuevoFolio } from "@/lib/store";
-import { supabase } from "@/lib/supabase";
 import { esHoyMx, fechaCortaMx, folioCorto, haceCuanto, horaMx, mxnCorto } from "@/lib/data";
 import {
   audioListo,
@@ -43,6 +42,8 @@ import {
   borrarQrFijo,
   nuevoFolioQrFijo,
   registrarQrFijoEnServidor,
+  registrarQrFijoConLlave,
+  cabecerasLlave,
   type QrFijo,
 } from "@/lib/qr-fijo";
 import { nuevaClaveIdempotencia } from "@/lib/sync";
@@ -99,6 +100,9 @@ export default function MiQrPage() {
 
   // --- Modo caja ---
   const [sinConexion, setSinConexion] = useState(false);
+  // El QR está ligado a otro celular (no tiene la llave del negocio).
+  const [ajeno, setAjeno] = useState(false);
+  const reclamado = useRef(false);
   // Hasta que llegue la primera consulta no se sabe si hay pagos: antes
   // se mostraba "Esperando el primer pago" aunque ya hubiera pagos.
   const [cargandoPagos, setCargandoPagos] = useState(true);
@@ -171,8 +175,26 @@ export default function MiQrPage() {
     if (!qrActual?.peyId || consultaEnCurso.current) return;
     consultaEnCurso.current = true;
     try {
-      const res = await fetch(`/api/mi-qr/pagos?peyId=${encodeURIComponent(qrActual.peyId)}`);
+      const res = await fetch(`/api/mi-qr/pagos?peyId=${encodeURIComponent(qrActual.peyId)}`, {
+        headers: cabecerasLlave(qrActual.peyId),
+      });
+      if (res.status === 403) {
+        // Sin llave: si este celular todavía no la tiene, la pide una vez
+        // (un QR creado antes de las llaves se liga al primer celular que
+        // lo abre). Si el QR ya es de otro celular, se avisa en pantalla.
+        setSinConexion(false);
+        setEnVivo(false);
+        if (!reclamado.current && qrActual.modo === "real") {
+          reclamado.current = true;
+          const r = await registrarQrFijoConLlave(qrActual);
+          if (!r.ajeno) return; // ya con llave: la siguiente consulta funciona
+        }
+        setAjeno(true);
+        ponerPagos([]);
+        return;
+      }
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      setAjeno(false);
       const data = await res.json().catch(() => ({}));
       setSinConexion(false);
       if (data.supabase && Array.isArray(data.pagos)) {
@@ -206,18 +228,9 @@ export default function MiQrPage() {
     if (!qr) return;
     void refrescarPagos(qr);
     const t = setInterval(() => void refrescarPagos(qr), 3000);
-    // Realtime: si hay Supabase, cualquier pago nuevo refresca al instante.
-    let canal: ReturnType<NonNullable<typeof supabase>["channel"]> | null = null;
-    if (supabase) {
-      canal = supabase
-        .channel("pagos-qr-fijo")
-        .on("postgres_changes", { event: "INSERT", schema: "public", table: "payments" }, () => void refrescarPagos(qr))
-        .subscribe();
-    }
-    return () => {
-      clearInterval(t);
-      if (canal && supabase) void supabase.removeChannel(canal);
-    };
+    // Cada 3 s se consulta al servidor (con la llave del negocio). El canal
+    // en vivo directo de Supabase se quitó: la tabla de pagos ya no es pública.
+    return () => clearInterval(t);
   }, [qr, refrescarPagos]);
 
   // Imagen del QR para el letrero (imprimir y descargar).
@@ -708,6 +721,12 @@ export default function MiQrPage() {
       <div className="space-y-4 px-5 pt-4">
         {/* Aviso para lector de pantalla: anuncia CADA pago nuevo. */}
         <p className="sr-only" role="status" aria-live="polite">{aviso}</p>
+
+        {ajeno && (
+          <p role="alert" className="rounded-2xl border-2 border-aviso bg-avisoClaro p-3 text-lg font-bold text-tinta">
+            Este QR está ligado al celular del negocio. Sus cobros solo se ven ahí.
+          </p>
+        )}
 
         {sinConexion && (
           <p role="alert" className="rounded-2xl border-2 border-aviso bg-avisoClaro p-3 text-lg font-bold text-tinta">

@@ -89,3 +89,36 @@ test("un pago ya pagado no se toca", async () => {
   const fila = tablas.payments.find((f) => f.folio === "SC-20261211-0003");
   assert.deepEqual([fila?.status, fila?.amount, fila?.pey_id], ["pagado", 50, "qr-x"]);
 });
+
+// --- Llave del negocio: solo el celular que creó el QR ve sus cobros ---
+
+test("un QR nuevo recibe su llave; en la base solo queda la huella", async () => {
+  const { registrarQrFijo } = await import("../lib/db");
+  const r = await registrarQrFijo({ id: "QR-1", peyId: "IDC-NUEVO", concept: "Pago en mostrador", modo: "real", negocio: "Frutas El Güero" });
+  assert.equal(r.ok, true);
+  assert.ok(r.llave && r.llave.length >= 20);
+  const fila = tablas.qr_fijo.find((f) => f.pey_id === "IDC-NUEVO");
+  assert.ok(fila?.llave_hash);
+  assert.notEqual(fila?.llave_hash, r.llave);
+});
+
+test("otro celular sin la llave no puede tomar el QR ni ver sus cobros", async () => {
+  const { registrarQrFijo, verificarLlaveQr } = await import("../lib/db");
+  const dueno = await registrarQrFijo({ id: "QR-2", peyId: "IDC-DUENO", concept: "x", modo: "real" });
+  const intruso = await registrarQrFijo({ id: "QR-X", peyId: "IDC-DUENO", concept: "x", modo: "real", negocio: "Otro" });
+  assert.equal(intruso.ajeno, true);
+  assert.equal(await verificarLlaveQr("IDC-DUENO", null), "negado");
+  assert.equal(await verificarLlaveQr("IDC-DUENO", "llave-inventada"), "negado");
+  assert.equal(await verificarLlaveQr("IDC-DUENO", dueno.llave ?? ""), "ok");
+  const otraVez = await registrarQrFijo({ id: "QR-2", peyId: "IDC-DUENO", concept: "x", modo: "real" }, dueno.llave);
+  assert.equal(otraVez.ok, true);
+});
+
+test("un QR de antes de las llaves se liga al primer celular que lo abre", async () => {
+  const { registrarQrFijo, verificarLlaveQr } = await import("../lib/db");
+  (tablas.qr_fijo ??= []).push({ id: "QR-VIEJO", pey_id: "IDC-VIEJO", concept: "x", modo: "real", negocio: "Frutas El Güero", llave_hash: null });
+  assert.equal(await verificarLlaveQr("IDC-VIEJO", null), "negado");
+  const r = await registrarQrFijo({ id: "QR-VIEJO", peyId: "IDC-VIEJO", concept: "x", modo: "real" });
+  assert.ok(r.llave);
+  assert.equal(await verificarLlaveQr("IDC-VIEJO", r.llave ?? ""), "ok");
+});

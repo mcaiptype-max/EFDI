@@ -65,19 +65,50 @@ export function nuevoFolioQrFijo(): string {
   return `QR-FIJO-${fecha}-${String(Date.now()).slice(-4)}`;
 }
 
-/** Registra el QR fijo en el servidor (Supabase). Nunca rompe el flujo:
- *  si no hay Supabase, devuelve { supabase: false } y el QR sigue
- *  guardado en localStorage. */
-export async function registrarQrFijoEnServidor(qr: QrFijo): Promise<boolean> {
+/** Llave del negocio para un QR (la da el servidor; ver lib/db.ts). */
+const KEY_LLAVE = "efdi:llave-negocio:";
+export function leerLlave(peyId?: string | null): string | null {
+  if (!peyId || typeof window === "undefined") return null;
+  try {
+    return localStorage.getItem(claveLocal(KEY_LLAVE + peyId));
+  } catch {
+    return null;
+  }
+}
+function guardarLlave(peyId: string, llave: string) {
+  try {
+    localStorage.setItem(claveLocal(KEY_LLAVE + peyId), llave);
+  } catch {
+    /* sin almacenamiento: se pedirá de nuevo */
+  }
+}
+/** Cabeceras para pedir los cobros de un QR con la llave del negocio. */
+export function cabecerasLlave(peyId?: string | null): Record<string, string> {
+  const llave = leerLlave(peyId);
+  return llave ? { "x-efdi-llave": llave } : {};
+}
+
+/** Registra el QR fijo en el servidor (Supabase) y guarda la llave del
+ *  negocio que responde. Nunca rompe el flujo. `ajeno`: ese QR ya está
+ *  ligado a otro celular. */
+export async function registrarQrFijoConLlave(qr: QrFijo): Promise<{ supabase: boolean; ajeno: boolean }> {
   try {
     const res = await fetch("/api/mi-qr", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ qrFijo: qr }),
+      body: JSON.stringify({ qrFijo: qr, llave: leerLlave(qr.peyId) }),
     });
     const data = await res.json().catch(() => ({}));
-    return Boolean(data.supabase);
+    if (typeof data.llave === "string" && qr.peyId) guardarLlave(qr.peyId, data.llave);
+    return { supabase: Boolean(data.supabase), ajeno: Boolean(data.ajeno) };
   } catch {
-    return false;
+    return { supabase: false, ajeno: false };
   }
+}
+
+/** Registra el QR fijo en el servidor (Supabase). Nunca rompe el flujo:
+ *  si no hay Supabase, devuelve { supabase: false } y el QR sigue
+ *  guardado en localStorage. */
+export async function registrarQrFijoEnServidor(qr: QrFijo): Promise<boolean> {
+  return (await registrarQrFijoConLlave(qr)).supabase;
 }

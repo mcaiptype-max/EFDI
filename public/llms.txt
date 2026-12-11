@@ -1,0 +1,25 @@
+# EFDI: Efectivo Digital
+
+> App de cobro para pequeños negocios de México hecha con CoDi y la API de Pey. El negocio imprime su QR una vez; el cliente lo escanea con la app de su banco, escribe el monto como si pagara en efectivo, y el negocio ve el pago confirmado en su celular al momento y entrega la mercancía. Hackatón México 2026 (CoDi + Pey), categoría 1: Negocios que cobran y entregan.
+
+## Cómo funciona
+- Vendo (negocio): crea su QR del mostrador una sola vez (QR CoDi de monto libre). Cada pago llega con monto, hora y número del día, con sonido y vibración. También puede cobrar un monto exacto con un QR de una sola venta.
+- Compro (cliente): paga desde la app de su banco sin instalar nada. Si usa EFDI, escanea el QR y le llega una solicitud de cobro CoDi a su banco para aprobarla.
+- Entrega: en cuanto el pago aparece en el celular del negocio, se entrega la mercancía, sin dudar si le pagaron.
+- El dinero va directo de la cuenta del cliente a la del negocio. EFDI no cobra comisión, no guarda dinero ni datos bancarios.
+
+## Integración con Pey
+- POST https://api.pey.mx/codi/qr: QR del mostrador (monto libre) y QR de monto exacto.
+- POST https://api.pey.mx/codi/pn: solicitud de cobro al celular del cliente.
+- Webhook /api/webhooks/pey: firma HMAC-SHA256 (Standard Webhooks) verificada; eventos codi.qr.payment_received y codi.pn.payment_received.
+
+## Estado
+- Probado con dinero real el 10/12/2026: pago al QR del mostrador y cobro por mensaje, con aviso firmado válido.
+- Solo el aviso firmado de Pey marca un pago como pagado. Límite contra spam. 15 pruebas automáticas, lint sin errores, 0 vulnerabilidades conocidas.
+- Piloto: hoy los cobros llegan a una sola cuenta; el siguiente paso es que cada negocio registre su CLABE en Pey.
+
+## Enlaces
+- Presentación: https://efdi.vercel.app
+- Demo sin dinero: https://efdi.vercel.app/app?prueba=1
+- Código: https://github.com/mcaiptype-max/EFDI
+- Stack: Next.js 15, React 19, TypeScript, Tailwind CSS, Supabase

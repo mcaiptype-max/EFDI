@@ -103,6 +103,9 @@ create table if not exists qr_fijo (
 -- Nombre del negocio del QR (para que un cliente que lo escanea con
 -- EFDI sepa a quién le paga).
 alter table qr_fijo add column if not exists negocio text;
+-- Llave del negocio: huella (SHA-256) de la llave secreta que el servidor
+-- le da al celular que creó el QR. Sin ella no se ven los cobros de ese QR.
+alter table qr_fijo add column if not exists llave_hash text;
 
 -- Migración para bases ya creadas con el esquema viejo:
 -- 1) El monto de un pago puede ser 0 solo como marcador (el QR fijo en
@@ -174,14 +177,14 @@ end $$;
 grant usage on schema public to anon, authenticated, service_role;
 grant all on all tables in schema public to service_role;
 revoke all on all tables in schema public from anon, authenticated;
-grant select on merchants, products, orders, payments to anon, authenticated;
+grant select on merchants, products to anon, authenticated;
 
--- Solo lectura pública. users (tiene PIN), splits, webhook_events y
--- qr_fijo quedan sin política: la llave pública no ve nada de ellas.
+-- Lectura pública SOLO del catálogo de ejemplo (negocios y productos).
+-- Pagos y pedidos ya no son públicos: los lee el servidor, y cada negocio
+-- ve solo los suyos con su llave (ver lib/db.ts, verificarLlaveQr).
+-- users (tiene PIN), splits, webhook_events y qr_fijo tampoco son públicos.
 create policy "publico: leer" on merchants for select using (true);
 create policy "publico: leer" on products for select using (true);
-create policy "publico: leer" on orders for select using (true);
-create policy "publico: leer" on payments for select using (true);
 
 -- Datos semilla: 3 negocios piloto (los mismos de lib/data.ts)
 insert into merchants (slug, nombre, tipo, descripcion, ciudad, distancia, rating, emoji, tiempo) values

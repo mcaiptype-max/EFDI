@@ -143,7 +143,7 @@ export default function Presentacion() {
               Cobra con CoDi como si fuera efectivo.
             </h1>
             <p className="mt-6 max-w-[38rem] text-xl leading-relaxed text-tintaSuave sm:text-2xl">
-              Imprime tu QR una vez y pégalo en el mostrador. Tu cliente lo escanea con la app de su banco, escribe el monto y tú ves el pago en tu celular al momento.
+              Imprime tu QR una vez y pégalo en el mostrador. Tu cliente lo escanea con la app de su banco, escribe el monto y tú ves el pago en tu celular al momento para entregarle su mercancía.
             </p>
             <ul className="mt-6 flex flex-wrap gap-2 text-base font-bold">
               <li className="rounded-full bg-melonClaro px-4 py-2">Sin terminal</li>
@@ -249,8 +249,8 @@ export default function Presentacion() {
               {
                 icono: <BellRing aria-hidden className="h-7 w-7" />,
                 etiqueta: "Paso 3",
-                titulo: "Lo ves al momento",
-                texto: "Pey le avisa a EFDI y tu celular muestra el monto, la hora y el número de pago del día, con sonido y vibración. Si dos clientes pagan lo mismo, los distingues por la hora.",
+                titulo: "Lo ves y entregas al momento",
+                texto: "Tu celular suena y muestra el monto, la hora y el número de pago del día. En cuanto lo ves, entregas la mercancía: sin dudar si te pagaron. Si dos clientes pagan lo mismo, los distingues por la hora.",
                 visual: <CapturaPaso src="/presentacion/aviso.webp" alt="Aviso de un pago de 75 pesos, pago 3 de hoy" />,
               },
               {

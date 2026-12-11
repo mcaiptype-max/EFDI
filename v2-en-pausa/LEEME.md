@@ -18,4 +18,5 @@ negocio), así que estas piezas ya no tienen enlaces y se movieron aquí.
 | `app/pantallas/historial` | Historial de pagos del cliente |
 | `app/pantallas/escanear` | Primer escáner (hoy es `/compro/escanear`) |
 | `app/api/pedidos/avanzar` | Avanzar un pedido: preparando → listo → entregado |
+| `app/api/pedidos/route.ts` | Lista de pedidos y de **todos** los pagos (se retiró: cada negocio ahora ve solo los suyos con su llave) |
 | `components/OrderCard.tsx`, `components/ProgressBar.tsx` | Tarjeta de pedido y barra de progreso |

@@ -54,7 +54,13 @@ export function audioListo(): boolean {
 
 /** Dos notas cortas y brillantes, como el "tin-tin" de una caja. */
 export function sonarPago() {
-  if (!audioCtx || audioCtx.state !== "running") return;
+  if (!audioCtx) return;
+  if (audioCtx.state !== "running") {
+    // Pausado por el navegador (pestaña en segundo plano): se intenta
+    // reanudar y sonar; si no deja, quedan la vibración y el aviso.
+    audioCtx.resume().then(() => { if (audioCtx?.state === "running") sonarPago(); }).catch(() => {});
+    return;
+  }
   const ahora = audioCtx.currentTime;
   const notas: [number, number][] = [
     [1046.5, 0], // Do6

@@ -122,3 +122,25 @@ test("un QR de antes de las llaves se liga al primer celular que lo abre", async
   assert.ok(r.llave);
   assert.equal(await verificarLlaveQr("IDC-VIEJO", r.llave ?? ""), "ok");
 });
+
+test("un pago al QR fijo confirmado por el webhook de Pey queda pagado y aparece en Mi QR", async () => {
+  const { crearPagoQrFijo } = await import("../lib/db");
+  const nuevo = await crearPagoQrFijo({ peyId: "35ff2e309d", transactionId: "01M9SJC1X4ESSSGW375V22EH12", amount: 20, concept: "Pago en mostrador" });
+  const fila = tablas.payments.find((f) => f.folio === "SC-QF-GW375V22EH12");
+  assert.equal(fila?.status, "pagado");
+  assert.equal(fila?.amount, 20);
+  assert.ok(fila?.paid_at);
+  assert.equal(nuevo?.status, "pagado");
+  // Si Pey reintenta el mismo aviso, no se duplica
+  await crearPagoQrFijo({ peyId: "35ff2e309d", transactionId: "01M9SJC1X4ESSSGW375V22EH12", amount: 20, concept: "Pago en mostrador" });
+  assert.equal(tablas.payments.filter((f) => f.folio === "SC-QF-GW375V22EH12").length, 1);
+});
+
+test("si un pago al QR fijo quedó pendiente, el reintento de Pey lo confirma", async () => {
+  const { crearPagoQrFijo } = await import("../lib/db");
+  tablas.payments.push({ folio: "SC-QF-PENDIENTE001", pey_id: "qr-x", amount: 20, concept: "x", status: "pendiente", paid_at: null });
+  await crearPagoQrFijo({ peyId: "qr-x", transactionId: "ZZZZPENDIENTE001", amount: 20, concept: "x" });
+  const fila = tablas.payments.find((f) => f.folio === "SC-QF-PENDIENTE001");
+  assert.equal(fila?.status, "pagado");
+  assert.ok(fila?.paid_at);
+});

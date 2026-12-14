@@ -480,20 +480,38 @@ export async function crearPagoQrFijo(args: {
     ? args.transactionId.replace(/[^A-Za-z0-9]/g, "").slice(-12) || String(Date.now())
     : `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
   const folio = `SC-QF-${sufijo}`.slice(0, 40);
-  const pago: Payment = {
-    id: folio,
-    peyId: args.peyId,
-    merchantNombre: "Mi negocio",
-    concept: args.concept.slice(0, 40),
-    amount: args.amount,
-    status: "pagado",
-    modo: "real",
-    createdAt: new Date().toISOString(),
-    paidAt: new Date().toISOString(),
-    numRef: args.numRef,
-    transactionId: args.transactionId,
-  };
-  return crearPago(pago);
+  // Esta función SOLO la llama el webhook de Pey ya verificado con su
+  // firma, así que aquí sí se guarda como "pagado". No usar crearPago():
+  // esa, por seguridad, guarda todo pago nuevo como "pendiente".
+  const ahora = new Date().toISOString();
+  const { data: existente, error: errorLectura } = await db
+    .from("payments").select("*").eq("folio", folio).maybeSingle();
+  if (errorLectura) { console.error("[db] crearPagoQrFijo (leer):", errorLectura.message); return null; }
+  if (existente) {
+    const fila = existente as unknown as Record<string, unknown>;
+    if (fila.status === "pagado") return filaAPago(fila, "Mi negocio");
+    // Reintento de Pey sobre una fila que quedó pendiente: se confirma.
+    const { data, error } = await db.from("payments")
+      .update({ status: "pagado", paid_at: ahora, amount: args.amount })
+      .eq("folio", folio).select().maybeSingle();
+    if (error) { console.error("[db] crearPagoQrFijo (confirmar):", error.message); return null; }
+    return filaAPago((data ?? fila) as unknown as Record<string, unknown>, "Mi negocio");
+  }
+  const { data, error } = await db
+    .from("payments")
+    .insert({
+      folio,
+      pey_id: args.peyId,
+      concept: args.concept.slice(0, 40),
+      amount: args.amount,
+      status: "pagado",
+      modo: "real",
+      paid_at: ahora,
+    })
+    .select()
+    .single();
+  if (error) { console.error("[db] crearPagoQrFijo:", error.message); return null; }
+  return filaAPago(data as unknown as Record<string, unknown>, "Mi negocio");
 }
 
 // --- Idempotencia del webhook ------------------------------------------------

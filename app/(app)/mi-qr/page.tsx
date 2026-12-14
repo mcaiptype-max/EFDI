@@ -277,23 +277,31 @@ export default function MiQrPage() {
     };
   }, [qr]);
 
-  // Sonido: si la persona lo dejó activado, se desbloquea solo con su
-  // primer toque en la pantalla (regla de los navegadores).
+  // Sonido: si la persona lo dejó activado, la campana se queda encendida.
+  // Los navegadores pausan el audio al cambiar de pestaña o al reabrir la
+  // app: al volver se intenta reanudar solo y, si el navegador pide un
+  // toque, se muestra la franja y basta tocar cualquier parte.
   useEffect(() => {
     if (!sonidoGuardado()) return;
-    // Ya desbloqueado en esta visita (por ejemplo, vienes de Cobros sin
-    // recargar): no hace falta pedir otro toque.
-    if (audioListo()) {
-      setSonidoOn(true);
-      return;
-    }
-    setAudioPendiente(true);
+    setSonidoOn(true);
     const alTocar = () => {
       setAudioPendiente(false);
-      void desbloquearAudio().then((ok) => setSonidoOn(ok));
+      void desbloquearAudio().then((ok) => { if (!ok) setAudioPendiente(true); });
     };
-    window.addEventListener("pointerdown", alTocar, { once: true });
-    return () => window.removeEventListener("pointerdown", alTocar);
+    const revisar = () => {
+      if (document.visibilityState !== "visible" || !sonidoGuardado() || audioListo()) return;
+      void desbloquearAudio().then((ok) => {
+        if (ok) { setAudioPendiente(false); return; }
+        setAudioPendiente(true);
+        window.addEventListener("pointerdown", alTocar, { once: true });
+      });
+    };
+    revisar();
+    document.addEventListener("visibilitychange", revisar);
+    return () => {
+      document.removeEventListener("visibilitychange", revisar);
+      window.removeEventListener("pointerdown", alTocar);
+    };
   }, []);
 
   // Cada QR nuevo empieza sin pagos "conocidos".

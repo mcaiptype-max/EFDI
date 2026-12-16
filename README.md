@@ -202,6 +202,18 @@ super-codi/
 - **Una cuenta por negocio:** que cada negocio registre su CLABE desde la app y Pey le deposite directo (`POST /bank-account` y `bankAccountId`, que EFDI ya sabe enviar).
 - Actualizar a Next.js 16.
 
+## Componentes previos y de terceros
+
+**Código previo:** ninguno. Todo el código de EFDI se escribió durante el hackatón (el repositorio empieza el 2 de diciembre de 2026).
+
+| Tipo | Qué se usó |
+|---|---|
+| Librerías de código abierto | Next.js, React, React DOM, TypeScript, Tailwind CSS, PostCSS, Autoprefixer, @supabase/supabase-js, qrcode, jsQR, lucide-react, ESLint, tsx |
+| Servicios | API de Pey (CoDi): QR de cobro, solicitudes de cobro al celular y webhooks de pago · Supabase (base de datos) · Vercel (hospedaje) · GitHub |
+| Tipografías | Bricolage Grotesque y Atkinson Hyperlegible (SIL Open Font License) |
+| Video | Personajes y fondos generados con IA (ChatGPT, imágenes) · animación con GSAP · captura y edición con Playwright y FFmpeg · música: "In the Hall of the Mountain King", Kevin MacLeod (incompetech.com), Creative Commons BY 4.0 |
+| Asistencia de IA | Claude (Anthropic) como asistente para programar, revisar la seguridad, diseñar la página y editar el video. La idea, las decisiones del producto y las pruebas con dinero real son del autor |
+
 ## Equipo
 
 **Max**, estudiante de Comercio Internacional en la BUAP, Puebla.

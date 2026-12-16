@@ -31,12 +31,13 @@ El dinero va directo de la cuenta del cliente a la cuenta del negocio. **EFDI no
 
 | Qué revisar | Dónde está |
 |---|---|
+| **Video (2:59)** | [youtu.be/K1Ia6SeLbPg](https://youtu.be/K1Ia6SeLbPg): dos pagos reales de $10 con CoDi (1:03 Banco → QR del mostrador, 1:39 EFDI → EFDI) y las 3 formas de cobrar (2:03) |
 | **Usa CoDi con la API de Pey** | [`lib/pey.ts`](lib/pey.ts): `crearCobro()` llama `POST /codi/qr` (QR del mostrador con monto libre y QR de monto exacto) y `crearCobroCelular()` llama `POST /codi/pn` (solicitud de cobro al celular del cliente) |
 | **El pago se confirma solo** | [`app/api/webhooks/pey/route.ts`](app/api/webhooks/pey/route.ts): verifica la firma HMAC-SHA256 del aviso de Pey (`verificarFirmaWebhook()`), procesa cada aviso una sola vez y lo guarda en Supabase |
 | **Categoría 1: cobran y entregan** | El negocio ve el pago confirmado en su celular, con monto, hora y sonido ([`app/(app)/mi-qr/page.tsx`](app/(app)/mi-qr/page.tsx)), y entrega la mercancía en ese momento, sin dudar si le pagaron |
-| **Probado con dinero real** | 10/12/2026: un pago al QR del mostrador (`codi.qr.payment_received`) y un cobro por mensaje (`codi.pn.payment_received`), de $0.10 cada uno, con la firma del aviso válida |
+| **Probado con dinero real** | 10/12/2026: un pago al QR del mostrador (`codi.qr.payment_received`) y un cobro por mensaje (`codi.pn.payment_received`), de $0.10 cada uno. 14/12/2026: los mismos dos flujos con $10 cada uno, grabados en el video. Firma del aviso válida en todos |
 | **Seguridad** | Solo el aviso firmado de Pey marca un pago como pagado: [`lib/db.ts`](lib/db.ts) (`crearPago`) no acepta ese estado desde el navegador ni deja cambiar el monto de un cobro. **Cada negocio ve solo sus cobros** con una llave secreta ligada a su celular (`verificarLlaveQr`); pagos y pedidos no son públicos en Supabase. Límite contra spam ([`lib/limite.ts`](lib/limite.ts)), rutas que solo aceptan peticiones de EFDI y cabeceras de seguridad (CSP, anti-iframe) en [`next.config.js`](next.config.js) y [`middleware.ts`](middleware.ts) |
-| **Calidad** | `npm test`: 18 pruebas (firma del webhook, validaciones, seguridad de pagos, llave del negocio y límite). `npm run lint` sin errores. `npm audit`: 0 vulnerabilidades |
+| **Calidad** | `npm test`: 20 pruebas (firma del webhook, validaciones, seguridad de pagos, pagos al QR del mostrador, llave del negocio y límite). `npm run lint` sin errores. `npm audit`: 0 vulnerabilidades |
 | **Pruébalo sin dinero** | [efdi.vercel.app/app?prueba=1](https://efdi.vercel.app/app?prueba=1) |
 
 ## Así se ve

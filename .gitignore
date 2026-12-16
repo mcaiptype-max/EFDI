@@ -21,3 +21,6 @@ Thumbs.db
 .hallmark/
 .impeccable/
 *.tsbuildinfo
+
+# Videos crudos para el video de la demo (no van a GitHub)
+grabaciones/

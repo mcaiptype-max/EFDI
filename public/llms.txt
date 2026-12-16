@@ -14,11 +14,12 @@
 - Webhook /api/webhooks/pey: firma HMAC-SHA256 (Standard Webhooks) verificada; eventos codi.qr.payment_received y codi.pn.payment_received.
 
 ## Estado
-- Probado con dinero real el 10/12/2026: pago al QR del mostrador y cobro por mensaje, con aviso firmado válido.
-- Solo el aviso firmado de Pey marca un pago como pagado. Límite contra spam. 15 pruebas automáticas, lint sin errores, 0 vulnerabilidades conocidas.
+- Probado con dinero real: el 10/12/2026 ($0.10) y el 14/12/2026 ($10, grabado en el video), pago al QR del mostrador y cobro por mensaje, con aviso firmado válido.
+- Solo el aviso firmado de Pey marca un pago como pagado. Límite contra spam. 20 pruebas automáticas, lint sin errores, 0 vulnerabilidades conocidas.
 - Piloto: hoy los cobros llegan a una sola cuenta; el siguiente paso es que cada negocio registre su CLABE en Pey.
 
 ## Enlaces
+- Video (2:59): https://youtu.be/K1Ia6SeLbPg
 - Presentación: https://efdi.vercel.app
 - Demo sin dinero: https://efdi.vercel.app/app?prueba=1
 - Código: https://github.com/mcaiptype-max/EFDI

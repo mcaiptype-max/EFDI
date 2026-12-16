@@ -7,7 +7,7 @@
 // - El QR se genera UNA vez y se guarda en localStorage + Supabase
 //   (tabla `qr_fijo`, vía POST /api/mi-qr).
 // - Los pagos que llegan a ese QR se listan en vivo: se consulta
-//   GET /api/mi-qr/pagos cada 3 s + Realtime de Supabase; en DEMO se
+//   GET /api/mi-qr/pagos cada 1.5 s + Realtime de Supabase; en DEMO se
 //   usan los pagos locales. Cada cobro es UN pago nuevo con su monto,
 //   hora y folio: por eso dos clientes que pagan lo mismo a la vez se
 //   distinguen por la hora y por la confirmación que enseña el cliente.
@@ -227,7 +227,7 @@ export default function MiQrPage() {
   useEffect(() => {
     if (!qr) return;
     void refrescarPagos(qr);
-    const t = setInterval(() => void refrescarPagos(qr), 3000);
+    const t = setInterval(() => void refrescarPagos(qr), 1500);
     // Cada 3 s se consulta al servidor (con la llave del negocio). El canal
     // en vivo directo de Supabase se quitó: la tabla de pagos ya no es pública.
     return () => clearInterval(t);
@@ -363,7 +363,7 @@ export default function MiQrPage() {
         : nuevos.length > 1
           ? `💰 ${nuevos.length} pagos recibidos`
           : `💰 Recibiste ${mxnCorto(pago.amount)}`;
-    // El regreso al título va en un ref: la consulta de cada 3 s vuelve
+    // El regreso al título va en un ref: la consulta de cada 1.5 s vuelve
     // a correr este efecto y, con un cleanup, el título nunca regresaba.
     if (timerTitulo.current) clearTimeout(timerTitulo.current);
     timerTitulo.current = setTimeout(() => {

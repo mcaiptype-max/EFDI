@@ -6,12 +6,12 @@
  *  normal (youtube.com/watch?v=...), la corta (youtu.be/...) y Shorts.
  *  Súbelo como "No listado" para que solo lo vea quien tenga la liga.
  *  Vacía = la sección del video no aparece. */
-export const VIDEO_URL = "";
+export const VIDEO_URL = "https://youtu.be/K1Ia6SeLbPg";
 
 export const REPO_URL = "https://github.com/mcaiptype-max/EFDI";
 
 /** Fecha de la lista "Qué ya funciona". Cámbiala cuando la actualices. */
-export const ESTADO_FECHA = "11 de diciembre de 2026";
+export const ESTADO_FECHA = "15 de diciembre de 2026";
 
 /** Qué ya se probó y qué falta. Cambia "pendiente" por "probado" (y el
  *  texto) cuando lo pruebes. */

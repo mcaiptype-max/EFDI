@@ -2,7 +2,7 @@
 // Como contar el efectivo de la caja: total de hoy, cada cobro con su hora
 // y, abajo, los días anteriores. Incluye los pagos al QR del mostrador,
 // los de "Cobrar monto exacto" y los que los clientes mandan desde EFDI.
-// Con Supabase consulta el servidor cada 3 s (y Realtime); sin Supabase,
+// Con Supabase consulta el servidor cada 1.5 s (y Realtime); sin Supabase,
 // los datos de este celular (modo de prueba).
 "use client";
 
@@ -100,7 +100,7 @@ export default function Cobros() {
 
   useEffect(() => {
     void refrescar();
-    const t = setInterval(() => void refrescar(), 3000);
+    const t = setInterval(() => void refrescar(), 1500);
     return () => clearInterval(t);
   }, [refrescar]);
 

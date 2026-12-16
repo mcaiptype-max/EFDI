@@ -41,9 +41,29 @@ export async function desbloquearAudio(): Promise<boolean> {
     if (!Ctx) return false;
     if (!audioCtx) audioCtx = new Ctx();
     if (audioCtx.state === "suspended") await audioCtx.resume();
-    return audioCtx.state === "running";
+    const listo = audioCtx.state === "running";
+    if (listo) mantenerDespierto(audioCtx);
+    return listo;
   } catch {
     return false;
+  }
+}
+
+// Un tono inaudible que corre siempre: si el audio queda en silencio, el
+// navegador lo pausa al rato y el "tin-tin" del pago tardaba ~10 s en sonar.
+let despierto: OscillatorNode | null = null;
+function mantenerDespierto(ctx: AudioContext) {
+  if (despierto) return;
+  try {
+    const osc = ctx.createOscillator();
+    const vol = ctx.createGain();
+    vol.gain.value = 0.00001; // no se oye
+    osc.frequency.value = 30;
+    osc.connect(vol).connect(ctx.destination);
+    osc.start();
+    despierto = osc;
+  } catch {
+    // Si no se puede, el sonido sigue funcionando como antes.
   }
 }
 

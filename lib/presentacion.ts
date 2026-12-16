@@ -19,6 +19,7 @@ export const ESTADO: { texto: string; estado: "probado" | "pendiente" }[] = [
   { texto: "Pago real con CoDi al QR del mostrador, con monto libre: el cliente pagó desde la app de su banco.", estado: "probado" },
   { texto: "Aviso firmado de Pey (webhook) verificado y guardado: el pago aparece solo en el panel del negocio.", estado: "probado" },
   { texto: "Cobro por mensaje real: escanear con EFDI, recibir la solicitud en el banco, aprobarla y verla confirmada.", estado: "probado" },
+  { texto: "Cobro real con QR de monto exacto: el negocio escribe la cantidad y el cliente solo confirma en su banco.", estado: "probado" },
   { texto: "Flujo completo en modo prueba, sin dinero: crear el QR, simular pagos, ver Cobros y pagar desde Compro.", estado: "probado" },
   { texto: "Pantallas revisadas con teclado, lector de pantalla y a 320 px de ancho.", estado: "probado" },
   { texto: "Pagos protegidos: solo el aviso firmado de Pey marca un pago como pagado y nadie puede cambiar el monto de un cobro. Con pruebas automáticas.", estado: "probado" },

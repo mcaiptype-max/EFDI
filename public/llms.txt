@@ -14,7 +14,7 @@
 - Webhook /api/webhooks/pey: firma HMAC-SHA256 (Standard Webhooks) verificada; eventos codi.qr.payment_received y codi.pn.payment_received.
 
 ## Estado
-- Probado con dinero real: el 10/12/2026 ($0.10) y el 14/12/2026 ($10, grabado en el video), pago al QR del mostrador y cobro por mensaje, con aviso firmado válido.
+- Probado con dinero real: el 10/12/2026 ($0.10) y el 14/12/2026 ($10, grabado en el video), pago al QR del mostrador y cobro por mensaje; el 15/12/2026, QR de monto exacto ($20). Las 3 formas de cobrar, con aviso firmado válido.
 - Solo el aviso firmado de Pey marca un pago como pagado. Límite contra spam. 20 pruebas automáticas, lint sin errores, 0 vulnerabilidades conocidas.
 - Piloto: hoy los cobros llegan a una sola cuenta; el siguiente paso es que cada negocio registre su CLABE en Pey.
 
